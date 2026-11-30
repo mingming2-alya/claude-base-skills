@@ -1,6 +1,8 @@
 # ROADMAP：deck-architect
 
-> **最新接手點（2026-11-29｜`deck-architect` v5.1 首份真實快速模式端到端實測首稿定案 ✅）**：以一份真實「純 1 頁、內部群組自讀（`delivery: read`、`format: section`）、經驗分享」需求實測 v5.1 快速模式全流程（`fragments.py` 零重讀＋Contract Scribe 子代理＋Gate 1b 一次簽核＋Gate 3 乾淨 Builder 子代理直出 `illustration` 亮底手繪水彩融合頁），實測最低像素對比度 `4.94:1`、9 項動態全過、**首稿即獲使用者定案**；同步紀錄 1 項 `lint.py` 純 1 頁 `section` 軟警告小瑕疵。**下一步：視需要補跑一份帶原始附件的多頁標準模式實測，或直接推進 Phase D（補齊其餘 8 款風格）／Phase E（編修回寫與獨立可編輯 PPTX 轉換技能）。**
+> **最新接手點（2026-11-30｜`deck-architect` v5.1.1：修補 11/29 實測兩項小瑕疵並重打包 ✅）**：修正 `scripts/lint.py` 頁數算術下限計算（已由 `pillars`／`status-table` 多章總覽頁涵蓋之章節不重複計入「每章 1 頁」，消除 `meta.format: section`、`meta.toc: none`、`pages: 1` 純 1 頁總覽誤報 `[WARN] meta.pages`），並於 `SKILL.md` Gate 3 補入遠端／雲端沙盒含 Base64 單檔 HTML 預覽下載或雲端匯出指引；6 項專項單測＋6 份範例 lint＋`v48-regression` 全動態實測（`5.12:1`）全過，重打包 `outputs/deck-architect.skill`（87 檔，356.4 KB，SHA-256 逐位元一致）。**下一步：進行使用者的新一份標準模式多頁真實簡報（無附件），接續補跑帶原始附件的多頁標準模式實測，再進 Phase D／Phase E。**
+>
+> **前一段（2026-11-29｜`deck-architect` v5.1 首份真實快速模式端到端實測首稿定案 ✅）**：以一份真實「純 1 頁、內部群組自讀（`delivery: read`、`format: section`）、經驗分享」需求實測 v5.1 快速模式全流程（`fragments.py` 零重讀＋Contract Scribe 子代理＋Gate 1b 一次簽核＋Gate 3 乾淨 Builder 子代理直出 `illustration` 亮底手繪水彩融合頁），實測最低像素對比度 `4.94:1`、9 項動態全過、**首稿即獲使用者定案**；同步紀錄 1 項 `lint.py` 純 1 頁 `section` 軟警告小瑕疵與遠端單檔 HTML 匯出觀察（已於 v5.1.1 修補）。
 >
 > **前一段（2026-11-28｜`deck-architect` v5.1：前兩步 Round 0 → Gate 1b 零減輪上下文 100% 隔離升級 ✅）**：在使用者追問「前兩步若遇大量附件或多輪對話會不會撐爆上下文、能否在不減輪數下改善」後，針對主柱一真正吃掉 70%–85% Token 的三處熱點完成 **v5.1 升級（原則 #47）**：① **100% 原始附件絕對隔離**——無論檔案大小或格式（含中途補傳），主代理嚴禁直讀原始附件，一律派只讀「偵察官子代理（Pre-Flight Recon Subagent）」產出 `decks/<name>/pre-flight.md`（Round 0 僅回傳 ≤600 tokens 客觀事實，舊稿結構診斷延後防錨定）；② **`scripts/fragments.py` 零重讀原子 CLI**（`add`/`star`/`list`）——在磁碟端保留手動編輯並原子追加，消滅多輪 `O(R²)` 全文重讀副本；③ **Gate 1b 契約起草子代理（Contract Scribe Subagent）**——接手載入形狀規則與範本、撰寫 `brief.md`＋`storyboard.yaml`（`slide_plan`）並跑過 `lint.py` 除錯，僅回傳 `--outline` 清單與軟提醒給主代理簽核。對話輪數與顧問深度 0 刪減。**下一步：拿下一份真實需求驗證 v5.1「多輪深聊不退化 × Draft 1 一稿驚豔」體驗，或推進 Phase D／Phase E。**
 >

@@ -264,6 +264,8 @@ def lint(data, base_dir=None):
     chapter_index = {cid: n for n, cid in enumerate(ids)}
     last_ch = -1
     content_per_ch = {cid: 0 for cid in ids}
+    overview_chapters = set()
+    n_overview_slides = 0
     shock_positions = []
     seen_content = False
     appendix_ids, links = set(), []
@@ -369,6 +371,8 @@ def lint(data, base_dir=None):
         # ---- status-table (deterministic business component)
         if t == "content" and s.get("layout") == "status-table":
             seen_content = True
+            if not is_appendix:
+                n_overview_slides += 1
             stages = s.get("stages") or []
             if not isinstance(stages, list) or not 2 <= len(stages) <= 6:
                 E(where, "status-table 的 stages 需要 2–6 個共用階段（例如 啟動、需求、建置、適配）。")
@@ -381,10 +385,14 @@ def lint(data, base_dir=None):
                     cid = g.get("chapter") or label_to_id.get(str(g.get("name")))
                     if cid in content_per_ch:
                         content_per_ch[cid] += 1
+                        if not is_appendix:
+                            overview_chapters.add(cid)
                         matched = True
             if not matched:
                 for cid in content_per_ch:
                     content_per_ch[cid] += 1
+                    if not is_appendix:
+                        overview_chapters.add(cid)
             for g_i, g in enumerate(s.get("groups") or []):
                 gw = f"{where}.groups[{g_i}]"
                 if not isinstance(g, dict) or not g.get("name"):
@@ -430,6 +438,8 @@ def lint(data, base_dir=None):
         # ---- pillars (deterministic overview component)
         if t == "content" and s.get("layout") == "pillars":
             seen_content = True
+            if not is_appendix:
+                n_overview_slides += 1
             pillars = s.get("pillars") or []
             if not isinstance(pillars, list) or not 2 <= len(pillars) <= 4:
                 E(where, "pillars 需要 2–4 欄。")
@@ -440,6 +450,8 @@ def lint(data, base_dir=None):
                     E(f"{where}.pillars[{k}]", "每欄需要 chapter（chapters 的 id）與 heading。")
                     continue
                 content_per_ch[p["chapter"]] += 1
+                if not is_appendix:
+                    overview_chapters.add(p["chapter"])
                 order.append(chapter_index[p["chapter"]])
                 em = sum(len(EMPH_RE.findall(x)) for x in slide_texts(p))
                 if em > 1:
@@ -626,9 +638,18 @@ def lint(data, base_dir=None):
             E("meta.pages", f"頁數算術超過上限：{formula} > 上限 {budget} 頁。請精簡內容或調整章節／頁數預算。")
         else:
             I("meta.pages", f"頁數算術：{formula}（上限 {budget} 頁）。")
-        min_needed = bd["cover"] + bd["toc"] + len(chapters)
+        uncovered_chapters = [
+            c.get("id") for c in chapters
+            if isinstance(c, dict) and c.get("id") not in overview_chapters
+        ]
+        min_needed = bd["cover"] + bd["toc"] + n_overview_slides + len(uncovered_chapters)
         if min_needed > budget:
-            W("meta.pages", f"頁數上限 {budget} 頁連「封面 + 目錄 + 每章 1 頁」（至少 {min_needed} 頁）都放不下，請在 brief 階段重新對齊頁數定義。")
+            if n_overview_slides > 0:
+                W("meta.pages", f"頁數上限 {budget} 頁連「封面 + 目錄 + 總覽 {n_overview_slides} 頁 + 其餘每章 1 頁」（至少 {min_needed} 頁）都放不下，請在 brief 階段重新對齊頁數定義。")
+            elif bd["cover"] == 0 and bd["toc"] == 0:
+                W("meta.pages", f"頁數上限 {budget} 頁連「每章 1 頁」（至少 {min_needed} 頁）都放不下，請在 brief 階段重新對齊頁數定義。")
+            else:
+                W("meta.pages", f"頁數上限 {budget} 頁連「封面 + 目錄 + 每章 1 頁」（至少 {min_needed} 頁）都放不下，請在 brief 階段重新對齊頁數定義。")
     else:
         I("meta.pages", f"頁數算術：{formula}。")
 

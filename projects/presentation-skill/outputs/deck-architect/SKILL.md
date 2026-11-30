@@ -1,9 +1,9 @@
 ---
 name: deck-architect
-description: 兩大主柱驅動的簡報架構與互動舞台技能（v5.1）：【主柱 1｜架構與內容】100% 派偵察子代理隔離原始附件、以零重讀腳本收原話碎片，不減對話輪數完成破框架構與契約子代理 slide_plan 分鏡；【主柱 2｜排版與呈現】拿最關鍵 1 頁真實內容並行繪製 3 套風格活體比稿與混搭建議，定版 deck.css 活範本確認沒走鐘後，100% 派乾淨 Builder 子代理與單輪 Critic 交付從容慢板互動 HTML 簡報與 PDF。凡規劃、製作或改寫任何簡報、投影片、PPT、deck、提案、報告、演講、發表會、年度成果、週報或教學課程皆適用。Use for any presentation, slides, pitch deck or talk.
+description: 兩大主柱驅動的簡報架構與互動舞台技能（v5.1.1）：【主柱 1｜架構與內容】100% 派偵察子代理隔離原始附件、以零重讀腳本收原話碎片，不減對話輪數完成破框架構與契約子代理 slide_plan 分鏡；【主柱 2｜排版與呈現】拿最關鍵 1 頁真實內容並行繪製 3 套風格活體比稿與混搭建議，定版 deck.css 活範本確認沒走鐘後，100% 派乾淨 Builder 子代理與單輪 Critic 交付從容慢板互動 HTML 簡報與 PDF。凡規劃、製作或改寫任何簡報、投影片、PPT、deck、提案、報告、演講、發表會、年度成果、週報或教學課程皆適用。Use for any presentation, slides, pitch deck or talk.
 ---
 
-# Deck Architect v5.1：兩大主柱 × 透明五關 × 全程零膨脹子代理舞台
+# Deck Architect v5.1.1：兩大主柱 × 透明五關 × 全程零膨脹子代理舞台
 
 ## 兩大核心主柱與職責邊界
 
@@ -108,7 +108,7 @@ decks/<name>/
    - `check.mjs` 嚴守**物理與工程真壞掉**邊界：像素 WCAG 對比、文字溢出、`<18px`（註腳 `<16px`）、JS 錯誤、`#stage > .slide` 非 `absolute`、`<g data-draw>` 無效路徑、以及**全場每一頁 `data-step` 實測並輸出 `check/filmstrip-sXX.jpg` 分鏡條**。必須 0 錯誤通過。
 3. **單輪有界只讀 Critic**：派 **1 位乾淨只讀 Critic 子代理**檢視 `check/slide-*.jpg` ＋ `check/filmstrip-sXX.jpg` ＋ `slide_plan` ＋ `lint.py` 軟提醒（工程指標永遠優先；每關最多派 Builder 自修 1 輪即停）。
 4. **⛔ Gate 3 交付與乾淨收尾在 HTML**：
-   - 交付 `deck.html`、`deck.pdf`、操作快捷鍵（`← →`、`G`、`A`、`L`、`S`、`N`、`B`、`P`）與品管摘要。
+   - 交付 `deck.html`、`deck.pdf`、操作快捷鍵（`← →`、`G`、`A`、`L`、`S`、`N`、`B`、`P`）與品管摘要。若處於遠端／雲端沙盒環境且含 Base64 圖檔的單檔 HTML 體積較大，優先提供可互動預覽下載連結（含 `Content-Disposition: attachment` 下載按鈕）或經授權上傳雲端方便匯出本機，不以純文字貼出原始 HTML。
    - **PPT 轉換邊界（絕不截死圖充數）**：若使用者詢問匯出可編輯 PPTX，明確引導**開啟新對話將定案的 `deck.html` 交給 Agent 獨立轉換為文字與圖塊皆可編輯的原生 PPTX**。
 
 ---

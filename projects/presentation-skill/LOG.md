@@ -1908,3 +1908,15 @@
   2. **遠端環境單檔 HTML 匯出體驗**：1 MB 級含 Base64 底圖的單檔 HTML 不適合純文字貼出，以背景預覽下載伺服器（`.url.json` 搭配 `Content-Disposition: attachment` 按鈕）或授權後雲端上傳最方便使用者一鍵匯出本機。
 - **同步的檔案**：`STATUS.md`、`ROADMAP.md`、`LOG.md`（真實簡報檔案全程留在 repo 外，未入庫）。
 - **下一步**：視需要補跑一份「帶原始附件的多頁標準模式真實簡報」驗證 `pre-flight.md` 偵察子代理與 Gate 2a 三風格並行活體比稿，或直接推進 Phase D（補齊其餘 8 款風格）／Phase E（編修回寫與獨立可編輯 PPTX 轉換技能）。
+
+
+## 2026-11-30｜`deck-architect` v5.1.1：修補 11/29 實測兩項小瑕疵並重打包
+
+- **本輪修改（v5.1.1）**：
+  1. **`outputs/deck-architect/scripts/lint.py`**：新增非附件多章總覽頁（`pillars`／`status-table`）之數量與涵蓋章節追蹤，頁數下限 `min_needed` 改以「`封面 + 目錄 + 總覽頁數 + 未被總覽涵蓋章數`」計算，徹底消除 `meta.format: section`、`meta.toc: none`、`pages: 1`（或 2 頁狀態總覽）的假 `[WARN] meta.pages`，同時完整保留正常多頁與混合簡報低估頁數之警告，並防止附件總覽頁繞過主線頁數預算。
+  2. **`outputs/deck-architect/SKILL.md`**：於 Gate 3 交付步驟補充遠端／雲端沙盒環境交付含 Base64 圖檔大體積單檔 HTML 之慣例（優先透過可互動預覽下載連結含 `Content-Disposition: attachment` 下載按鈕或經授權雲端上傳交付，不以純文字貼出原始 HTML），並更新版本標記至 `v5.1.1`（frontmatter `description` 為 `720 / 1024 UTF-8 bytes`）。
+- **驗證與重打包**：
+  - 6 項 v5.1.1 專項單測（1 頁 `section` `pillars`、2 頁 `section` `status-table`、正常低估頁數、混合低估頁數、附件隔離、`SKILL.md` description 長度）全部通過；6 份既有範例（`v48-regression`、`v45-modular-demo`、`v44-keynote-demo`、`v4-alive-demo`、`v4-demo`、`annual-section`）＋ `v4-alive-demo/brief.md` 零回歸；`v48-regression` 重跑 `lint.py`＋`assemble.py`＋`check.mjs --motion`（最低對比 `5.12:1`、12 項動態全過）。
+  - 重打包 `outputs/deck-architect.skill`（**87 檔，356.4 KB**，零 `__pycache__`，解壓後與原始碼 SHA-256 逐位元一致）。
+- **同步的檔案**：`outputs/deck-architect/{SKILL.md,scripts/lint.py}`、`outputs/deck-architect.skill`、`ROADMAP.md`、`STATUS.md`、`LOG.md`。
+- **下一步**：進行使用者的新一份「無附件多頁標準模式」真實簡報需求（驗證 Gate 1a 多輪深挖與 Gate 2a/2b 三風格並行活體比稿＋防走鐘），再補跑帶附件多頁實測或推進 Phase D／Phase E。
