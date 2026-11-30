@@ -1920,3 +1920,22 @@
   - 重打包 `outputs/deck-architect.skill`（**87 檔，356.4 KB**，零 `__pycache__`，解壓後與原始碼 SHA-256 逐位元一致）。
 - **同步的檔案**：`outputs/deck-architect/{SKILL.md,scripts/lint.py}`、`outputs/deck-architect.skill`、`ROADMAP.md`、`STATUS.md`、`LOG.md`。
 - **下一步**：進行使用者的新一份「無附件多頁標準模式」真實簡報需求（驗證 Gate 1a 多輪深挖與 Gate 2a/2b 三風格並行活體比稿＋防走鐘），再補跑帶附件多頁實測或推進 Phase D／Phase E。
+
+
+## 2026-11-30｜`deck-architect` v5.2：多附件標準模式多頁真實壓測（去敏紀錄）× 4 項第一性原理精煉升級
+
+- **實測條件（完全去敏，真實檔案獨立存於 repo 外工作區，公開 repo 零寫入）**：
+  - 題材與場合：5 頁跨團隊技術業務架構審查提案（`stage_mode: pitch`、`delivery: talk`、`sensitivity: true` 具跨課既有系統歸屬敏感度；無封面與獨立拍板頁，純 5 頁架構圖解）。
+  - 實戰強度：完整跑通 `Round 0 → Gate 1a（含空殼對照表與多輪架構收斂）→ Gate 1b（Contract Scribe 起草雙檔過 lint）→ Gate 2a（counsel × workday 並行活體比稿與 Critic 複核）→ Gate 2b（workday 2 頁定版活範本＋去套框抗疲勞重構）→ Gate 3（全 5 頁構圖零重複組裝＋HTML 295 KB／PDF 3.0 MB 交付）`；過程中接連補傳 **5 份原始附件**（含多版 Markdown 規劃書、寬扁系統架構參考圖 PNG、重複檔核驗與頁面契約檔），累積 43 則素材碎片、超過 20 輪動態收斂。
+- **實戰驗證成果**：
+  - **v5.1 三段隔離完勝長對話壓測**：5 份原始附件 100% 由偵察官子代理隔離讀取（並靠 SHA-256 自動攔截 1 份誤傳的重複檔），43 則碎片全由 `fragments.py` 原子寫入零重讀，主對話全程未退化。
+  - **成品實測指標**：`lint.py` 0 錯誤、`check.mjs --jpg --motion --pdf` 0 錯誤、全場最低文字對比 **`6.28:1`**、4 份步進分鏡條與即時互動開關全過，5 頁空間構圖（左→右英雄中樞 → 橫向流程形狀泳道 → 四欄系統工程管線 → 上下兩層去套框白話卡片 → 水平管線呼應首頁錨點）零重複。
+- **從實戰摩擦點萃取的 4 項第一性原理優化（原則 #48–#50；經使用者確認落盤為 v5.2，零新關卡、零過擬合機械硬錯）**：
+  1. **Gate 1a 去內部術語 ＋ 提案成熟度分級（`references/grill.md`）**：對使用者互動嚴禁外露「重點碎片」「標竿盲點」「Out of Scope」「設計樹前沿」「Grounding」等內部名詞；早期方向／架構對齊期將未定執行細項預設收進 `notes`，一句確認減法而非逐條展開審問。
+  2. **Gate 1b 核心頁 3 行空間骨架預覽 ＋ 講者試唸原則 ＋ 雙軌策略（`references/{grill.md,presentation-rules.md}`、`SKILL.md`）**：核心架構頁在派 Builder 前先對齊 3 行空間分區（防 Gate 2a 畫錯圖形心智模型）；畫布砍修飾形容詞與無畫面抽象詞、改寫為講者順口唸得出的具體功能名詞（規則數字與路由歸 `notes`）；純說理對比頁改以視覺流程形狀取代句子，而使用者提供既有工程架構圖重繪的頁面則忠實保留核心拓樸與關鍵節點、靠寬欄與 ≥16–18px 字級消化密度。
+  3. **單層容器抗疲勞（One-Border Depth）＋ 相鄰頁空間主軸異質律（`references/visual-guidance.md`、`styles/workday.md`、`SKILL.md`）**：卡片內部條列與分欄一律改用 `1px` 細線與開放圓點，禁止框內再套灰底小方塊，底部階段條改開放無框細線；強制相鄰頁切換空間主軸避免看膩；同步將 `styles/workday.md` 字重對齊三階字重呼吸。
+  4. **遠端預覽與交付工程慣例（`SKILL.md`）**：預覽卡片一律直開目標 `deck.html`（禁巢狀 `<iframe>` 避開預覽沙盒阻擋），背景伺服器採支援 `HEAD` 之多執行緒 `ThreadingHTTPServer` 並提供 `Content-Disposition: attachment` 一鍵下載頁，且與阻塞式表單分開回合避免取消表單連帶終止服務。
+- **驗證與重打包**：
+  - `SKILL.md` frontmatter `description` 為 `729 / 1024 UTF-8 bytes`；重打包 `outputs/deck-architect.skill`（**87 檔，358.4 KB**，零 `__pycache__`，解壓後與原始碼 SHA-256 逐位元一致）；全庫自動化去敏掃描 0 洩漏。
+- **同步的檔案**：`outputs/deck-architect/{SKILL.md,references/{grill.md,presentation-rules.md,visual-guidance.md},styles/workday.md}`、`outputs/deck-architect.skill`、`inputs/presentation-principles.md`、`ROADMAP.md`、`STATUS.md`、`LOG.md`。
+- **下一步**：快速模式與多附件標準模式均已完成真實端到端驗證並收斂至 v5.2；可推進 **Phase D（補齊其餘 8 款風格）** 或 **Phase E（編修回寫、獨立可編輯 PPTX 轉換技能與搬進 `skills/` 全域安裝）**。

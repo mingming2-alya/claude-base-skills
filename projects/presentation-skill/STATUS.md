@@ -1,6 +1,20 @@
 # 狀態：presentation-skill（deck-architect）
 
-> **最新接手點（2026-11-30｜`deck-architect` v5.1.1：修補 11/29 實測兩項小瑕疵並重打包 ✅）**：
+> **最新接手點（2026-11-30｜`deck-architect` v5.2：多附件標準模式多頁真實壓測收官 × 4 項第一性原理精煉 ✅）**：
+>
+> - **實測情境（完全去敏，真實檔案獨立存於 repo 外工作區，公開 repo 零寫入）**：以一份真實「5 頁跨團隊技術業務架構審查提案（`stage_mode: pitch`、`delivery: talk`、`sensitivity: true` 具跨課既有系統歸屬敏感度、無封面無拍板頁、全程中途補傳 5 份原始附件含 Markdown／寬扁架構圖 PNG／重複檔／頁面契約檔、超過 20 輪動態收斂）」完整跑通 `Round 0 → Gate 1a → Gate 1b → Gate 2a（counsel × workday 並行活體比稿）→ Gate 2b（workday 2 頁定版活範本＋去套框抗疲勞重構）→ Gate 3（全 5 頁構圖零重複組裝＋HTML 295 KB 與 PDF 3.0 MB 交付）`。
+> - **實戰驗證亮點**：
+>   1. **v5.1 三段隔離經受極限考驗**：5 份原始附件 100% 由偵察官子代理隔離讀取（甚至靠 SHA-256 當場攔截使用者誤傳的重複檔），43 則碎片全由 `fragments.py` 原子追加零重讀，主對話深聊 20+ 輪依然清醒零退化。
+>   2. **Gate 2a 真實頁比稿＋Gate 2b 定版防走鐘價值兌現**：在僅 1–2 頁的低成本階段即抓出「抽象概念圖 vs 真實主頁＋分頁結構」的心智落差、卡片內套框視覺疲勞與抽象名詞過多問題，並交付最低對比 **`6.28:1`**、0 錯誤、5 頁空間構圖全異質的離線 HTML 與 PDF。
+> - **v5.2 四項第一性原理精煉落地（原則 #48–#50，零新關卡、零過擬合機械硬錯）**：
+>   1. **Gate 1a 去內部術語 ＋ 成熟度分級（`references/grill.md`）**：對使用者嚴禁外露技能內部術語（「重點碎片」「標竿盲點」「Out of Scope」一律轉白話）；早期方向／架構對齊期將未定執行細項預設收進 `notes` 一句確認，不逐條審問拖複雜。
+>   2. **Gate 1b 核心頁 3 行空間預覽 ＋ 講者試唸原則 ＋ 雙軌策略（`references/{grill.md,presentation-rules.md}`、`SKILL.md`）**：核心架構頁先對齊 3 行空間結構再派 Builder；畫布砍修飾形容詞與無畫面黑話、規則數字與路由歸 `notes`；說理對比頁改視覺流程形狀，工程參考圖重繪頁保核心拓樸不盲砍成空殼。
+>   3. **單層容器抗視覺疲勞（One-Border Depth）＋ 相鄰頁空間主軸異質律（`references/visual-guidance.md`、`styles/workday.md`、`SKILL.md`）**：卡片內部條列採 `1px` 細線與開放圓點（禁止框內再套灰底小框），底部階段條採開放細線，並強制相鄰頁切換空間構圖軸向；同步對齊 `workday.md` 三階字重呼吸。
+>   4. **遠端預覽與交付工程慣例（`SKILL.md`）**：預覽卡片一律直開目標 `deck.html`（禁巢狀 `<iframe>`）；背景服務採支援 `HEAD` 之多執行緒常駐伺服器提供 `Content-Disposition: attachment` 一鍵下載頁，並與阻塞式表單分開回合避免中斷。
+> - **驗證與重打包**：`SKILL.md` description 為 `729 / 1024 UTF-8 bytes`；重打包 `outputs/deck-architect.skill`（**87 檔，358.4 KB**，零 `__pycache__`，解壓後與原始碼 SHA-256 逐位元一致）；全庫自動化掃描確認零真實內部資訊外洩。
+> - **下一步**：快速模式（11/29）與多附件標準模式（11/30）雙軌真實壓測均已完整過關並收斂至 v5.2；正式推進 **Phase D（補齊其餘 8 款風格與主題配對）** 或 **Phase E（按 `E` 改字回寫、獨立可編輯 PPTX 轉換技能與評估搬進 `skills/` 全域安裝）**。
+>
+> **前一段（2026-11-30｜`deck-architect` v5.1.1：修補 11/29 實測兩項小瑕疵並重打包 ✅）**：
 >
 > - **本輪修補（v5.1.1）**：
 >   1. **`scripts/lint.py` 多章總覽與純 1 頁 `section` 頁數算術修補**：追蹤非附件 `pillars`／`status-table` 總覽頁數量與其涵蓋章節，`min_needed` 改算「`封面 + 目錄 + 總覽頁數 + 未被總覽涵蓋章數`」，徹底消除 `meta.format: section`、`meta.toc: none`、`pages: 1`（或 2 頁狀態總覽）的假 `[WARN] meta.pages`，同時完整保留正常多頁簡報與混合簡報低估頁數的警告，且不讓附件總覽頁繞過主線預算。
@@ -8,7 +22,6 @@
 > - **驗證與重打包**：
 >   - 6 項 v5.1.1 專項單測全過（1 頁 `section` `pillars` 0 誤報、2 頁 `section` `status-table` 0 誤報、正常低估頁數照警、混合簡報低估照警、附件 `pillars` 不繞過預算、`SKILL.md` description 長度）；6 份既有範例（`v48-regression`、`v45-modular-demo`、`v44-keynote-demo`、`v4-alive-demo`、`v4-demo`、`annual-section`）＋ `v4-alive-demo/brief.md` 零回歸；`v48-regression` 重跑 `lint.py`＋`assemble.py`＋`check.mjs --motion` 全 12 項動態與對比（`5.12:1`）通過。
 >   - 重打包 `outputs/deck-architect.skill`（**87 檔，356.4 KB**，零 `__pycache__`，解壓後與原始碼 SHA-256 逐位元一致）。
-> - **下一步**：先跑使用者的新一份「無附件多頁標準模式」真實簡報需求（驗證 Gate 1a 多輪顧問＋Gate 2a/2b 三風格並行活體比稿與定版防走鐘），再補跑帶原始附件的多頁標準模式實測或推進 Phase D／Phase E。
 >
 > **前一段（2026-11-29｜`deck-architect` v5.1 首份真實快速模式端到端實測首稿定案 ✅）**：
 >
@@ -188,8 +201,8 @@ _最後更新：2026-11-30_
 
 | 路徑 | 內容 |
 |---|---|
-| `outputs/deck-architect/` | **v5.1.1 完整版 Skill 原始碼（87 檔）**：透明 5 關雙互動鐵律、前兩步零減輪上下文 100% 隔離（`pre-flight.md` 偵察子代理＋`scripts/fragments.py` 原子 CLI＋Gate 1b Contract Scribe 子代理）、去重 `brief.md`（~14 欄）＋`storyboard.yaml` 7 類 `slide_plan`、關鍵 1 頁 3 風格並行活體比稿＋定版活範本 1 輪防走鐘、解鎖 `counsel` 等 4 款雙密度 Style DNA（保留 8 款規劃中共 12 款）、全風格統一從容慢板動效、100% Builder 子代理職能隔離、4 大底盤真 Bug 修復、純工程 `check.mjs`（測遍全場 `data-step` 並輸出 `filmstrip-sXX.jpg` 分鏡條）＋單輪有界 Critic |
-| `outputs/deck-architect.skill` | **v5.1.1 打包檔（356.4 KB，87 檔，零 `__pycache__`，解壓後與原始碼 SHA-256 逐位元一致）** |
+| `outputs/deck-architect/` | **v5.2 完整版 Skill 原始碼（87 檔）**：透明 5 關雙互動鐵律、前兩步零減輪上下文 100% 隔離（`pre-flight.md` 偵察子代理＋`scripts/fragments.py` 原子 CLI＋Gate 1b Contract Scribe 子代理）、去內部術語＋成熟度分級、核心頁 3 行空間預覽與講者試唸原則、關鍵 1 頁活體比稿＋單層容器抗疲勞定版活範本＋相鄰頁空間主軸異質律、解鎖 4 款雙密度 Style DNA（保留 8 款規劃中共 12 款）、全風格從容慢板動效、100% Builder 子代理隔離、純工程 `check.mjs`（含分鏡條）＋單輪有界 Critic |
+| `outputs/deck-architect.skill` | **v5.2 打包檔（358.4 KB，87 檔，零 `__pycache__`，解壓後與原始碼 SHA-256 逐位元一致）** |
 | `outputs/examples/v48-regression/` | 引擎回歸測試簡報（4 套套件 11 原語、`unlisted`、聚光復原、`templates/deck.css`；9 頁全過，最低 `5.12:1`，含 `filmstrip-s05.jpg`）。改底盤或腳本後先跑這份 |
 | `outputs/examples/v4-alive-demo/{brief.md,fragments.md}` | 示範用 brief 與素材碎片簿（驗證 v5 `lint_brief` 對 v4 舊版 brief 100% 向後相容，0 錯 0 警） |
 | `outputs/examples/v45-modular-demo/` | 三層引擎與模組虛構技術示範（6 頁，最低對比 `4.84:1`，含 `filmstrip-s04.jpg`） |
@@ -198,7 +211,7 @@ _最後更新：2026-11-30_
 | `outputs/examples/v4-visual-benchmark/` | 靜態美感上限重練標竿・去小字極致留白版（6 頁全通過） |
 | `outputs/examples/v4-demo/` | Phase A 初版虛構端到端範例（8 頁，最低 `4.81:1`；`samples/` `--sheet` 相容通過） |
 | `outputs/examples/{example,annual-section,layout-catalogue,progress-overview,test4}/` | v3 時代舊範例（如 `theme: editorial` 等舊欄位），只保留參考，不代表現行流程 |
-| `inputs/presentation-principles.md` | 使用者的簡報原則，第 1–47 條（含 2026-11-28 v5.0 六條第一性原理定案與 v5.1 前兩步零減輪上下文隔離定案） |
+| `inputs/presentation-principles.md` | 使用者的簡報原則，第 1–50 條（含 2026-11-28 v5.0/v5.1 定案與 2026-11-30 v5.2 多附件標準模式壓測三條精煉定案） |
 | `inputs/v1-replay-v410.md` | v4.10 主柱一 v1 四案虛構化全新上下文盲測回放報告（4/4 命中正確架構、輪／題數統計與 v4.10.1 兩項修正紀錄） |
 | `inputs/v410-replay-run2.md`、`inputs/replay-v1-cases/` | 第二組回放報告（4/4 命中，另找到 4 項待修），以及可重跑的虛構回歸測試組：情境、扮演設定、每輪表單與 brief，重跑方法見該資料夾 `README.md` |
 | `inputs/pillar1-review-v490.md`、`inputs/mattpocock-elicitation-study.md` | v4.9.0 主柱一第一性原理複查（7 項缺口）與 `mattpocock/skills` 引導深挖十機制研究（已於 v4.10 落地） |

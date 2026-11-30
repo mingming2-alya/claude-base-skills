@@ -11,21 +11,21 @@
 |---|---|
 | **背景層** | 柔霧冷灰紙底（淺色）或深灰藍石板（深色），搭配極微弱的左上高光與右下色溫呼吸；**不用純白／純黑，不畫網格線** |
 | **圖像層** | **視覺化進度元件就是主視覺**：雙軌甘特對比條（原訂 vs 實際＋紅斜線延遲區）、SVG 圓環完成度、整體完成度大數字＋迷你直條群、條列佇列進度條。不插無關裝飾圖 |
-| **元素層** | 統一圓角 `24–26px` 卡片、1px 細邊框、極輕微層次陰影（不堆重黑影）；狀態膠囊（圓角 `999px`）；風險卡使用淡暖底＋細紅框標示；拍板區用雙欄 A/B 推薦卡 |
-| **文字層** | 頂部左列膠囊分頁導航＋右列週次狀態膠囊（例 `W47`）；**主標題沉穩暗墨色＋一句話結論**（僅卡點詞染風險色）＋右側雙色狀態圖例；**嚴守原則 #26**：每張卡最多兩層資訊（核心數字／狀態＋短標籤），不塞解釋小字段落 |
+| **元素層** | 統一圓角 `18–24px` 卡片、極細 `1px` 邊框、微弱層次陰影（不堆重黑影）；**嚴守單層容器原則**：卡片內部分欄與條列一律用 `1px` 細分隔線＋開放圓點文字，**不在卡片內再套一層灰底／帶框小方塊**或每行重複貼圖示；底部階段或下一步條採開放無框細線橫帶；僅風險／待評區保留單一淡暖虛線標示 |
+| **文字層** | 頂部左列極簡分頁導航＋右列輕量狀態膠囊；**主標題沉穩暗墨色＋一句話具體副標**；**嚴守原則 #26 與講者試唸原則**：每張卡最多兩層資訊（具體功能名＋短定位），砍光無畫面修飾形容詞與解釋長句 |
 
-## 2. 字體與字級（1920×1080 畫布）
+## 2. 字體與字級（1920×1080 畫布 · 三階字重呼吸）
 
-`@fonts family=Noto+Sans+TC:wght@400;500;700;900&family=Archivo:wght@600;700;800;900`
+`@fonts family=Noto+Sans+TC:wght@400;500;600;700;800&family=Archivo:wght@600;700;800`
 
 | 角色 | 字體堆疊（含離線退路） | 字級 |
 |---|---|---|
-| 主標題（最大） | `"Noto Sans TC", var(--font-sans-fallback)` 900 | 56–68 px，中文維持字距 0 |
-| 結論副標 | `"Noto Sans TC", var(--font-sans-fallback)` 600（卡點詞 900 風險色） | 25–28 px |
-| 整體總數大字 | `"Archivo", "Noto Sans TC", var(--font-sans-fallback)` 900 | 88–104 px（`tabular-nums`） |
-| 圓環數字 | `"Archivo", "Noto Sans TC", var(--font-sans-fallback)` 900 | 44–48 px（`tabular-nums`） |
-| 卡片標題／方案名 | `"Noto Sans TC", var(--font-sans-fallback)` 800–900 | 26–28 px |
-| 標籤／膠囊／日期 | `"Noto Sans TC", var(--font-sans-fallback)` 600–700 | 18–21 px（≥18px 硬下限） |
+| 主標題（最大） | `"Noto Sans TC", var(--font-sans-fallback)` 700–800 | 46–64 px，中文維持字距 0 |
+| 結論副標 | `"Noto Sans TC", var(--font-sans-fallback)` 400–600（關鍵詞 700 強調色） | 22–26 px |
+| 整體總數大字 | `"Archivo", "Noto Sans TC", var(--font-sans-fallback)` 800 | 84–100 px（`tabular-nums`） |
+| 圓環數字 | `"Archivo", "Noto Sans TC", var(--font-sans-fallback)` 800 | 44–48 px（`tabular-nums`） |
+| 卡片標題／方案名 | `"Noto Sans TC", var(--font-sans-fallback)` 700 | 22–26 px |
+| 標籤／條列／日期 | `"Noto Sans TC", var(--font-sans-fallback)` 400–600 | 18–20 px（≥18px 硬下限；角標 ≥16px） |
 
 ## 3. 雙語意用色規則（OKLCH）
 

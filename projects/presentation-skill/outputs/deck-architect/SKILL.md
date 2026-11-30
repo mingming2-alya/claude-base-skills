@@ -1,9 +1,9 @@
 ---
 name: deck-architect
-description: 兩大主柱驅動的簡報架構與互動舞台技能（v5.1.1）：【主柱 1｜架構與內容】100% 派偵察子代理隔離原始附件、以零重讀腳本收原話碎片，不減對話輪數完成破框架構與契約子代理 slide_plan 分鏡；【主柱 2｜排版與呈現】拿最關鍵 1 頁真實內容並行繪製 3 套風格活體比稿與混搭建議，定版 deck.css 活範本確認沒走鐘後，100% 派乾淨 Builder 子代理與單輪 Critic 交付從容慢板互動 HTML 簡報與 PDF。凡規劃、製作或改寫任何簡報、投影片、PPT、deck、提案、報告、演講、發表會、年度成果、週報或教學課程皆適用。Use for any presentation, slides, pitch deck or talk.
+description: 兩大主柱驅動的簡報架構與互動舞台技能（v5.2）：【主柱 1｜架構與內容】100% 派偵察子代理隔離原始附件、以零重讀腳本收碎片，白話不露內部術語、依成熟度分級完成破框架構，契約子代理產出 slide_plan 與核心頁空間預覽；【主柱 2｜排版與呈現】拿最關鍵 1 頁真實內容並行畫活體比稿與混搭建議，定版單層抗疲勞活範本後，100% 派乾淨 Builder 與單輪 Critic 交付從容慢板互動 HTML 簡報與 PDF。凡規劃、製作或改寫任何簡報、投影片、PPT、deck、提案、報告、演講、發表會、年度成果、週報或教學課程皆適用。Use for any presentation, slides, pitch deck or talk.
 ---
 
-# Deck Architect v5.1.1：兩大主柱 × 透明五關 × 全程零膨脹子代理舞台
+# Deck Architect v5.2：兩大主柱 × 透明五關 × 全程零膨脹子代理舞台
 
 ## 兩大核心主柱與職責邊界
 
@@ -75,29 +75,29 @@ decks/<name>/
    - 若深挖細節發現某章證據懸空、反方質疑需前置或頁數失衡，**立即回退微調 Gate 1a 骨架**。
    - 與使用者拍板每章反方拆彈、關鍵數字口徑、資產缺口補法，並把長段背景、補充口徑與 `limitations` 收進**內容減法清單**（歸入 `notes` 或 `appendix`）。
 2. **派「契約起草子代理（Contract Scribe Subagent）」分流寫檔與 Lint**：
-   - 主代理**不親自載入範本與寫長篇 YAML**；將已拍板決策摘要交給 **1 位乾淨上下文 Contract Scribe 子代理**，由子代理讀取 `pre-flight.md`、`fragments.md`、`references/content-shapes.md`、`references/presentation-rules.md` 與 `templates/{brief.md,storyboard.yaml}`，撰寫去重版 `brief.md`（~14 欄）與 `storyboard.yaml` 逐頁 `slide_plan`（`job` 7 類：`magnitude | delta | mechanism | triage | demo | resonance | scaffold`、`reveal: 0-step | step(N)`、`zones ≤ 4`、`visual_encoding`、`anchors`），並執行：
+   - 主代理**不親自載入範本與寫長篇 YAML**；將已拍板決策摘要交給 **1 位乾淨上下文 Contract Scribe 子代理**，由子代理讀取 `pre-flight.md`、`fragments.md`、`references/content-shapes.md`、`references/presentation-rules.md` 與 `templates/{brief.md,storyboard.yaml}`，撰寫去重版 `brief.md`（~14 欄）與 `storyboard.yaml` 逐頁 `slide_plan`（`job` 7 類：`magnitude | delta | mechanism | triage | demo | resonance | scaffold`、`reveal: 0-step | step(N)`、`zones ≤ 4`、`visual_encoding`、`anchors` 須通過講者試唸具體名詞原則、去修飾形容詞），並執行：
      ```bash
      python3 <skill>/scripts/lint.py decks/<name>/brief.md
      python3 <skill>/scripts/lint.py decks/<name>/storyboard.yaml --outline
      ```
-   - 子代理修完所有 ERROR 後，**僅將 `--outline` 逐頁清單表與軟提醒摘要（~500 tokens）回傳主代理**。
+   - 子代理修完所有 ERROR 後，**僅將 `--outline` 逐頁清單表、核心架構頁 3 行空間骨架預覽與軟提醒摘要（~500 tokens）回傳主代理**。
 3. **⛔ Gate 1b 表單簽核（含最後一題文字預確認 3 個風格方向）**：
-   - 表單前段簽核內容減法、逐頁 `slide_plan` 清單與最沒把握的一頁；
+   - 表單前段簽核內容減法、逐頁 `slide_plan` 清單（含核心頁空間結構預覽與白話定位）與最沒把握的一頁；
    - **表單最後一題**依 `contexts.md`〈主題類型總表〉推薦，向使用者文字確認：**「下一關準備拿最關鍵的第 X 頁（`signature: true`）真實內容，為您畫哪 3 套風格活體樣張？」**（附推薦理由，並提示可選看磁碟 `assets/style-library.html`），確認後才派代理作畫。
 
 ### Gate 2a｜同題真實內容 3 風格並行活體比稿　⛔ 關卡 2a
 主代理讀 `references/samples.md`（各風格 `styles/<id>.md` 由子代理各自讀取）：
-1. **並行派 3 位乾淨上下文 Builder 子代理**（若使用者在 Gate 1b 已明確鎖定單一風格則派 1 位）：各自只讀負責的那 1 款風格憲法（支援 `airy`／`structured` 雙密度語法）、`styles/color-system.md`、`visual-guidance.md`、`motion-system.md` 與該關鍵頁的 `slide_plan`＋`fragments.md`，各產出一份**可按 `→` 試播從容慢板動效的單頁活體 HTML 樣張**（`samples/opt-{a,b,c}/deck.html`）並跑過 `check.mjs --jpg --motion`。
-2. 派 **1 位只讀 Critic 子代理**掃描 3 張截圖與分鏡條，抓出贅字或動線瑕疵（最多自修 1 輪）。
-3. **⛔ Gate 2a 表單拍板**：展示 3 套真實內容活體樣張，每套附上 **「內容結合亮點」與「跨風格混搭建議」**，讓使用者選擇單一風格或混搭組合、明暗極性與 3 組經驗證的 OKLCH 配色（`oklch.py --palette`）。
+1. **並行派 3 位乾淨上下文 Builder 子代理**（若使用者在 Gate 1b 已指定 1–2 款風格則依指定數量派發）：各自只讀負責的那 1 款風格憲法（嚴守單層容器抗疲勞原則）、`styles/color-system.md`、`visual-guidance.md`、`motion-system.md` 與該關鍵頁的 `slide_plan`＋`fragments.md`，各產出一份**可按 `→` 試播從容慢板動效的單頁活體 HTML 樣張**（`samples/opt-{a,b,c}/deck.html`）並跑過 `check.mjs --jpg --motion`。
+2. 派 **1 位只讀 Critic 子代理**掃描截圖與分鏡條，抓出抽象黑話、套框疲勞或動線瑕疵（最多自修 1 輪）。
+3. **⛔ Gate 2a 表單拍板**：展示真實內容活體樣張（遠端環境一律直開各目標 `deck.html`，禁包巢狀 `<iframe>`），每套附上 **「內容結合亮點」與「跨風格混搭建議」**，讓使用者選擇單一風格或混搭組合、明暗極性與 3 組經驗證的 OKLCH 配色（`oklch.py --palette`）。
 
 ### Gate 2b｜合成 `deck.css` 與定版活範本「沒走鐘」確認　⛔ 關卡 2b
-1. **無論使用者單選或混搭**，派乾淨 Builder 子代理依拍板結果建立最終 `deck.css`（由 `templates/deck.css` 起始）、更新 `storyboard.yaml` 呈現設定，並合成 **定版活範本（`1–2` 張真實頁：`signature` 核心頁 ＋ `keynote` 反極性封面或異構圖頁；若全場主頁 ≤2 頁則直接涵蓋主頁）**，跑過 `check.mjs --jpg --motion` ＋ 單輪 Critic。
-2. **⛔ Gate 2b 表單確認（必花 1 輪，防混搭或換色走鐘）**：請使用者確認這份定版活範本的視覺層次、配色面積與從容慢板動效完全沒走鐘；確認通過後，活範本直接留駐 `slides/` 作為全場標竿。
+1. **無論使用者單選或混搭**，派乾淨 Builder 子代理依拍板結果建立最終 `deck.css`（由 `templates/deck.css` 起始）、更新 `storyboard.yaml` 呈現設定，並合成 **定版活範本（`1–2` 張真實頁：`signature` 核心頁 ＋ 另一種異質構圖頁；若全場主頁 ≤2 頁則直接涵蓋主頁）**，跑過 `check.mjs --jpg --motion` ＋ 單輪 Critic。
+2. **⛔ Gate 2b 表單確認（必花 1 輪，防混搭、套框疲勞或用詞走鐘）**：請使用者確認這份定版活範本的空間構圖異質性、白話定位、單層留白與從容慢板動效完全沒走鐘；確認通過後，活範本直接留駐 `slides/` 作為全場標竿。
 
 ### Gate 3｜100% 子代理精雕 ＋ 單輪有界 Critic → 極致 HTML 與 PDF 收尾　⛔ 關卡 3
 1. **100% Builder 職能隔離（廢除主代理手寫 HTML）**：
-   - 哪怕剩餘僅 1 頁，也一律派**乾淨上下文 Builder 子代理**撰寫 `slides/*.html`（剩餘 >4 頁時每 3–4 頁一批並行）。
+   - 哪怕剩餘僅 1 頁，也一律派**乾淨上下文 Builder 子代理**撰寫 `slides/*.html`（剩餘 >4 頁時每 3–4 頁一批並行；嚴守**相鄰頁空間主軸異質律**與**說理頁圖形化／工程參考圖保拓樸**雙軌原則）。
    - **每位 Builder 子代理必讀 6 項精準輸入**：① `brief.md` ＋ `fragments.md` 原話、② `styles/<selected>.md` ＋ `deck.css`、③ Gate 2b 已確認的 `slides/` 活範本 HTML、④ `references/visual-guidance.md` ＋ `references/motion-system.md`、⑤ 負責頁之 `storyboard.yaml`（含 `slide_plan`）、⑥ 對應 `references/recipes/*.md` 或 `references/modules/*.md`。
 2. **組裝與純工程機械體檢**：
    ```bash
@@ -108,7 +108,7 @@ decks/<name>/
    - `check.mjs` 嚴守**物理與工程真壞掉**邊界：像素 WCAG 對比、文字溢出、`<18px`（註腳 `<16px`）、JS 錯誤、`#stage > .slide` 非 `absolute`、`<g data-draw>` 無效路徑、以及**全場每一頁 `data-step` 實測並輸出 `check/filmstrip-sXX.jpg` 分鏡條**。必須 0 錯誤通過。
 3. **單輪有界只讀 Critic**：派 **1 位乾淨只讀 Critic 子代理**檢視 `check/slide-*.jpg` ＋ `check/filmstrip-sXX.jpg` ＋ `slide_plan` ＋ `lint.py` 軟提醒（工程指標永遠優先；每關最多派 Builder 自修 1 輪即停）。
 4. **⛔ Gate 3 交付與乾淨收尾在 HTML**：
-   - 交付 `deck.html`、`deck.pdf`、操作快捷鍵（`← →`、`G`、`A`、`L`、`S`、`N`、`B`、`P`）與品管摘要。若處於遠端／雲端沙盒環境且含 Base64 圖檔的單檔 HTML 體積較大，優先提供可互動預覽下載連結（含 `Content-Disposition: attachment` 下載按鈕）或經授權上傳雲端方便匯出本機，不以純文字貼出原始 HTML。
+   - 交付 `deck.html`、`deck.pdf`、操作快捷鍵（`← →`、`G`、`A`、`L`、`S`、`N`、`B`、`P`）與品管摘要。若處於遠端／雲端沙盒環境，預覽卡片一律直開目標 `deck.html`（禁巢狀 `<iframe>`），並以支援 `HEAD` 之多執行緒常駐伺服器提供 `Content-Disposition: attachment` 一鍵下載頁（與阻塞式表單分開回合避免中斷）或經授權上傳雲端交付，不以純文字貼出原始 HTML。
    - **PPT 轉換邊界（絕不截死圖充數）**：若使用者詢問匯出可編輯 PPTX，明確引導**開啟新對話將定案的 `deck.html` 交給 Agent 獨立轉換為文字與圖塊皆可編輯的原生 PPTX**。
 
 ---
@@ -118,10 +118,10 @@ decks/<name>/
 1. **透明導覽、同意才推進**：Round 0 亮全圖、進關先講目的與驗收點、未獲表單同意絕不跨關。
 2. **單一真相來源與去重契約**：章節、導航、`slide_plan` 與 `notes` 只寫在 `storyboard.yaml` 一處；`brief.md` 只留 ~14 個承重決策欄位，不重複抄寫長文。
 3. **總結永遠不當主標題**：主標題只寫路標（≤12 字）且為全頁最大字；核心結論放副標或錨點。
-4. **畫布留視覺錨點，口白與補充口徑歸 `notes`／`appendix`**：一般卡片嚴守 ≤2 層文字；`limitations` 與口徑註腳放 `notes` 或 `appendix` 即合規。
+4. **畫布留具體視覺錨點，口白與補充口徑歸 `notes`／`appendix`**：一般卡片嚴守 ≤2 層文字並通過講者試唸具體名詞原則（砍修飾形容詞與無畫面黑話；規則數字與路由歸 `notes`）；`limitations` 放 `notes` 或 `appendix` 即合規；說理對比頁改視覺流程形狀，工程參考圖重繪頁保核心拓樸不盲砍。
 5. **全風格敘事動效唯一標配「從容慢板」**：描線／生長 `800–1,200ms`、群組交錯 `220–320ms`、因果演變舊態停頓 `0.6s`；直接操控互動維持 `~200ms` 即時跟手、翻頁零鎖死可打斷。
 6. **`0-step` 與 `data-step` 正交判準**：`briefing`/`read` 預設 `0-step`；`talk`/`discuss` 凡單頁具 ≥3 個依序推導區塊（防破梗或防聽讀分心）即啟用 `data-step`（≤5 拍）。
-7. **三階字重呼吸與 75–20–5 色彩平衡**：拒絕全頁 `900` 粗黑與亮底大塊死黑壓迫；禁純白純黑底、禁紫主調（OKLCH H 280–335）。
+7. **三階字重呼吸、單層容器抗疲勞與 75–20–5 色彩平衡**：拒絕全頁 `900` 粗黑與亮底大塊死黑壓迫；卡片內用 `1px` 細線與開放圓點（禁止框內再套灰底小框）且相鄰頁空間主軸異質；禁純白純黑底、禁紫主調（OKLCH H 280–335）。
 8. **全程 100% 職能與上下文隔離**：主代理不直接讀原始附件（交 Recon 子代理）、不每輪重讀碎片簿（交 `fragments.py`）、不手寫 YAML（交 Scribe 子代理）、不手寫 HTML（交 Builder 子代理），美感與去贅字交單輪只讀 Critic，確保多輪顧問對話永不因上下文膨脹退化。
 9. **100% 確定性靜態終態**：`?still=1`、`B` 鍵與列印 PDF 下所有圖表、數字與多步 `data-step` 皆完整展開且像素 WCAG 達標。
 
