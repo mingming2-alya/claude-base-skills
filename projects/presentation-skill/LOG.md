@@ -1893,3 +1893,18 @@
 - **同步的檔案**：`outputs/deck-architect/{SKILL.md,references/grill.md,scripts/fragments.py,templates/{pre-flight.md,fragments.md}}`、`outputs/deck-architect.skill`、`inputs/presentation-principles.md`、`ROADMAP.md`、`STATUS.md`、`LOG.md`。
 - **下一步**：以真實簡報需求實測 v5.1「多輪深聊零膨脹 × Draft 1 一稿驚豔」完整體驗，或推進 Phase D／Phase E。
 
+
+## 2026-11-29｜`deck-architect` v5.1 首份真實快速模式端到端實測（去敏紀錄）
+
+- **實測條件（完全去敏，真實檔案獨立存於 repo 外工作區）**：
+  - 題材類型：內部經驗分享（純 1 頁總覽、`meta.format: section`、`meta.toc: none`、`limit: 1`、`delivery: read` 群組自讀、`stage_mode: briefing`）。
+  - 執行路徑：快速模式全流程（Round 0 四題起手 → Gate 1b 前置對焦收素材與情境 → `fragments.py` 零重讀記 9 則原話碎片 → Contract Scribe 子代理起草 `brief.md`＋`storyboard.yaml` 過 `lint.py` → ⛔ Gate 1b 單輪簽核 → ⛔ Gate 3 乾淨 Builder 子代理直出 HTML／PDF／JPG）。
+- **實戰驗證亮點（Draft 1 首稿一次定案）**：
+  1. **v5.1 職能與上下文隔離順暢運作**：主代理全程僅載入主柱一核心參考檔，零重讀碎片簿、零手寫 YAML/HTML；Contract Scribe 僅回傳 ~350 tokens 摘要卻準確抓出「中欄細項較多恐破壞三欄等寬平衡」的關鍵取捨交由 Gate 1b 裁奪。
+  2. **顧問重構＋防被動同意具實效**：將 4 塊不等量原始筆記沿流程推進軸重組為「三欄等寬推進＋底部貫穿全程同步護欄」；使用者在 Gate 1b 採納單軸結構、主動拍板精簡中欄配對至 3 組換取三欄等寬留白（其餘移入 `notes`），並選定 `illustration` 亮底風格。
+  3. **`illustration` 亮底真實無字 AI 手繪融合首戰一次過關**：Builder 子代理生成單一連續 16:9 無字水彩手繪紙面（中央大面積留白＋外緣輕量小物插畫），搭配 OKLCH 驗證之暖紙／陶土橘／鼠尾草綠雙語意配色與 `motion-story` 立體書從容展開；`check.mjs --jpg --motion --pdf` 0 錯誤通過（最低像素對比度 `4.94:1`、全部字級 ≥ 18px、9 項動態與 390px 手機縮放全過），經兩輪截圖目視微調斷行與卡高後交付，使用者直接確認定案。
+- **實測抓到的 2 點待評估小改進**：
+  1. **`lint.py` 單頁 `section` 軟警告誤報**：`meta.format: section` 且 `meta.toc: none`、`limit: 1` 時，仍觸發多頁簡報的 `[WARN] meta.pages: 頁數上限 1 頁連「封面 + 目錄 + 每章 1 頁」都放不下`（待下次工具修補時針對 `section` 單頁豁免）。
+  2. **遠端環境單檔 HTML 匯出體驗**：1 MB 級含 Base64 底圖的單檔 HTML 不適合純文字貼出，以背景預覽下載伺服器（`.url.json` 搭配 `Content-Disposition: attachment` 按鈕）或授權後雲端上傳最方便使用者一鍵匯出本機。
+- **同步的檔案**：`STATUS.md`、`ROADMAP.md`、`LOG.md`（真實簡報檔案全程留在 repo 外，未入庫）。
+- **下一步**：視需要補跑一份「帶原始附件的多頁標準模式真實簡報」驗證 `pre-flight.md` 偵察子代理與 Gate 2a 三風格並行活體比稿，或直接推進 Phase D（補齊其餘 8 款風格）／Phase E（編修回寫與獨立可編輯 PPTX 轉換技能）。
