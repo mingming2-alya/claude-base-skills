@@ -175,6 +175,7 @@ def expand(data):
         ):
             per_ch[s["chapter"]].append(s)
 
+    no_tabs_ids = {c["id"] for c in all_chapters if isinstance(c, dict) and c.get("tabs") is False}
     out, started, agenda_done = [], set(), mode != "agenda"
     for s in flow:
         t = s.get("type", "content")
@@ -196,8 +197,11 @@ def expand(data):
                     out.append({"kind": "toc", "chi": chi, "src": None})
                 started.add(cid)
                 siblings = per_ch.get(cid, [])
-                tab_idx = siblings.index(s) if s in siblings else 0
-                out.append({"kind": "content", "chi": chi, "src": s, "tab": tab_idx, "tabs": len(siblings)})
+                if cid in no_tabs_ids:
+                    out.append({"kind": "content", "chi": chi, "src": s, "tab": 0, "tabs": 1})
+                else:
+                    tab_idx = siblings.index(s) if s in siblings else 0
+                    out.append({"kind": "content", "chi": chi, "src": s, "tab": tab_idx, "tabs": len(siblings)})
         else:
             rec = {"kind": t, "chi": -1, "src": s}
             if s.get("unlisted"):
@@ -1362,7 +1366,7 @@ def assemble_deck(data, base_dir):
         "fx": layers["used_fx"],
         "chapters": [c["label"] for c in listed],
         "tabs": [
-            [(s.get("tab") or s.get("title")) for s in ch_sources[i]]
+            [] if listed[i].get("tabs") is False else [(s.get("tab") or s.get("title")) for s in ch_sources[i]]
             for i in range(len(listed))
         ],
         "motion": motion,
@@ -1495,9 +1499,12 @@ def _wrap_sample_fragment(sample_path, samples_dir, sb_data, man, deck_css, item
     tab_idx = 0
     tabs_cnt = 1
     if 0 <= chi < len(ch_sources) and ch_sources[chi]:
-        tabs_cnt = len(ch_sources[chi])
-        if src_slide in ch_sources[chi]:
-            tab_idx = ch_sources[chi].index(src_slide)
+        if listed[chi].get("tabs") is False:
+            tabs_cnt = 1
+        else:
+            tabs_cnt = len(ch_sources[chi])
+            if src_slide in ch_sources[chi]:
+                tab_idx = ch_sources[chi].index(src_slide)
 
     src_copy = dict(src_slide)
     for k in ("surface", "nav", "transition"):
@@ -1526,7 +1533,7 @@ def _wrap_sample_fragment(sample_path, samples_dir, sb_data, man, deck_css, item
         "fx": layers["used_fx"],
         "chapters": [c.get("label") or c.get("name") or c.get("id", "") for c in listed],
         "tabs": [
-            [(s.get("tab") or s.get("title") or "") for s in ch_sources[i]]
+            [] if listed[i].get("tabs") is False else [(s.get("tab") or s.get("title") or "") for s in ch_sources[i]]
             for i in range(len(listed))
         ],
         "motion": motion,

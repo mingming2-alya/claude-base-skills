@@ -250,6 +250,8 @@ def lint(data, base_dir=None):
             E(f"chapters[{i}]", "缺少 label。")
         elif not c.get("unlisted") and visible_len(lab) > 10:
             W(f"chapters[{i}]", f"「{lab}」太長（{visible_len(lab)} 字）。章節名稱會放在導航列上，盡量 8 字以內。")
+        if "tabs" in c and not isinstance(c.get("tabs"), bool):
+            E(f"chapters[{i}].tabs", "只接受 true 或 false（設 false 可於頁內自訂定位條時隱藏系統 #tabs）。")
     if listed_labels and all(listed_labels):
         lens = [visible_len(x) for x in listed_labels]
         if max(lens) > 2 * min(lens) and max(lens) - min(lens) > 3:
@@ -601,11 +603,15 @@ def lint(data, base_dir=None):
         W("appendix", f"附件頁有 {n_app} 頁，相對主線 {n_main} 頁過多。附件只放「現場被追問才點入的補充」，不可用來規避主線頁數上限。")
 
     # ---- chapters coverage
+    ch_by_id = {c.get("id"): c for c in chapters if isinstance(c, dict) and c.get("id")}
     for cid, count in content_per_ch.items():
         if count == 0:
             E(f"chapters[{cid}]", "這章沒有任何內容頁。")
         elif count > 2:
-            I(f"chapters[{cid}]", f"這章有 {count} 頁，會自動顯示頁籤標示位置。")
+            if ch_by_id.get(cid, {}).get("tabs") is False:
+                I(f"chapters[{cid}]", f"這章有 {count} 頁，已設 tabs: false 隱藏系統頁籤（改用頁內自訂定位）。")
+            else:
+                I(f"chapters[{cid}]", f"這章有 {count} 頁，會自動顯示頁籤標示位置。")
 
     # ---- shocks spacing
     if len(shock_positions) > 2:

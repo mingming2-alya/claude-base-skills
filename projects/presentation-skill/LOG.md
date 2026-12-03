@@ -2077,3 +2077,21 @@
   3. **去形容詞與去內部方法論術語之即時檢驗**：使用者直接要求「扣除形容詞與補充說明字詞」，並拒絕照搬內部治理文件裡過重的工程名詞上投影片，印證 v5.2「講者試唸具體名詞原則」對高階主管簡報至關重要。
 - **同步的檔案**：`STATUS.md`、`LOG.md`。
 - **下一步**：進入 **Gate 2a**，並行派 3 位乾淨 Builder 子代理產出 P6 三套互動風格活體比稿並經單輪只讀 Critic 複核。
+
+
+## 2026-12-03｜`deck-architect` v5.3：跨 5 場實測第一性原理覆盤與最小高槓桿升級重打包 ✅
+
+- **決策與防火牆（見 `inputs/v52-multi-run-first-principles-review.md`）**：
+  - 使用者檢視連跑多場實戰反覆修改的經驗，要求以第一性原理評估流程調整，並嚴格防範 **Overfitting**（不將「議程去分鐘」「進度表去日期」「封面 144px」「固定 2 層或 5 類 17 列」等個案偏好寫死成全域規則）與 **Underfitting**（修補跨題材重複出現的資訊物理與工程缺口）。經互動表單拍板：**先寫入去敏覆盤報告，並立即落盤 4 項優化升級為 v5.3（原則 #51–#53）與重打包**。
+- **v5.3 四大最小高槓桿變更（零新關卡、零機械審美硬錯）**：
+  1. **頁面角色分級 × 既有順序分流 × 增量偵察防雷 × 可轉 PPTX 設計傾向（`SKILL.md`、`references/grill.md`、`templates/{pre-flight.md,storyboard.yaml}`）**：早期標清 `[實作]`／`[留框待填]`／`[對稱轉場]`／`[他組接手]`，Gate 2a 比稿優先選實作頁；主管已鎖定章節順序時三候選明文收斂為開場定位與包裝比較；多批補檔採 `pre-flight-batchN.md` 並在主檔列索引（SHA-256 防重複），異常數據只報警不擅改；Round 0 硬限制新增「後續是否需轉可編輯 PPTX」輕量設計傾向旗標。
+  2. **抽象海拔鎖 × 兩層語氣分離 × 既有親筆摘要優先權（`SKILL.md`、`references/{grill.md,presentation-rules.md}`、`templates/storyboard.yaml`）**：Gate 1b 先鎖定每頁抽象高度（`governance`/`org-value`/`project`/`technical`）與上台正式語氣尺度（與幕後顧問銳利推演分層）；附件中已有使用者親筆總結條列時預設忠實承接其事實骨架。
+  3. **零元文字律 × 同格同尺度綁定 × 大舞台視覺比例（`SKILL.md`、`references/{visual-guidance.md,presentation-rules.md}`）**：畫布預設清掉 UI 操作提示字（「點擊展開」）、補充說明括號、冗餘來源小字與重複圖例；比例條／分段環與文字標籤強制置於同欄 Grid 且同排維持相同衡量單位；Critic 新增 1920×1080 遠距投影視角檢查封面與單核頁主角佔比（不寫死 px）。
+  4. **底盤原生支援章節級 `chapters[].tabs: false`（`scripts/{assemble.py,lint.py}`、`templates/storyboard.yaml`、`references/presentation-rules.md`）**：同章 >2 頁且頁內採自訂定位控鍵時，宣告 `tabs: false` 即可原生隱藏系統 `#tabs` 與多餘頂部留白（`lint.py` 驗證布林型別並給出精準提示），無須以 `deck.css` `!important` 硬蓋。
+- **驗證與重打包**：
+  - `SKILL.md` frontmatter `description`：**`748 / 1024 UTF-8 bytes`**。
+  - `chapters[].tabs: false` 專項單測（`false` 隱藏 `#tabs` 與 `DECK.tabs=[]`、非布林值報錯、預設省略 100% 向後相容）＋ 無頭 Chromium CDP E2E（`5.80:1`、0 錯誤、8/8 動態全過）全部通過。
+  - 6 份既有範例（`v48-regression`、`v45-modular-demo`、`v44-keynote-demo`、`v4-alive-demo`、`v4-demo`、`annual-section`）＋ `v4-alive-demo/brief.md` 零回歸；`v48-regression` 全動態實測（`5.12:1`、12/12 動態全過）通過。
+  - 重打包 `outputs/deck-architect.skill`（**87 檔，360.5 KB**，零 `__pycache__`，解壓後與原始碼 SHA-256 逐位元一致）；全量自動化去敏掃描 0 洩漏。
+- **同步的檔案**：`inputs/v52-multi-run-first-principles-review.md`、`inputs/presentation-principles.md`、`outputs/deck-architect/{SKILL.md,references/{grill.md,visual-guidance.md,presentation-rules.md},scripts/{assemble.py,lint.py},templates/{pre-flight.md,storyboard.yaml}}`、`outputs/deck-architect.skill`、`ROADMAP.md`、`STATUS.md`、`LOG.md`。
+- **下一步**：續跑實測 #2 Gate 2a–3，接著推進 **Phase D（補齊其餘 8 款風格）** 或 **Phase E（獨立「HTML → 原生可編輯 PPTX」轉換技能與搬進 `skills/` 全域安裝）**。
