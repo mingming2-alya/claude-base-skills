@@ -532,6 +532,8 @@ def lint(data, base_dir=None):
                         W(f"{where}.slide_plan.visual_encoding", "建議寫明用哪種幾何／圖解直接取代哪段解釋文字。")
                     if "anchors" in sp_raw and sp_raw.get("anchors") is not None and not isinstance(sp_raw.get("anchors"), list):
                         E(f"{where}.slide_plan.anchors", "anchors 必須是字串清單（list）。")
+                    if "interaction" in sp_raw and sp_raw.get("interaction") is not None and not isinstance(sp_raw.get("interaction"), dict):
+                        E(f"{where}.slide_plan.interaction", "interaction 必須是 mapping（含 default_focus／clickable_vs_static／group_merge）。")
 
             chars = sum(visible_len(x) for x in texts) - visible_len(title)
             html_chars = 0

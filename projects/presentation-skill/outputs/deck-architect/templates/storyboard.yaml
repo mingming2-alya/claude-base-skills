@@ -1,4 +1,4 @@
-# storyboard.yaml（deck-architect v5.3）：架構、章節導航、逐頁 slide_plan 分鏡、講者備註與 constraints 的唯一真相來源。
+# storyboard.yaml（deck-architect v5.3.1）：架構、章節導航、逐頁 slide_plan 分鏡、講者備註與 constraints 的唯一真相來源。
 # Gate 1b 簽核本檔（含 slide_plan）與 brief.md；自由編排頁寫於 slides/<NN>-*.html，由 lint.py 與 check.mjs 雙軌把關後再跑 assemble.py。
 # 未寫客製檔的頁面由輕底盤元件渲染。
 
@@ -57,10 +57,14 @@ chapters:
 #                   demo 實證操演 / resonance 共鳴停頓 / scaffold 教學演練・正反範例・步驟清單）
 # - slide_plan.readiness（可選）：filled（實作）/ placeholder（留框待填）/ transition（對稱轉場）/ delegated（他組接手）
 # - slide_plan.altitude（可選）：governance（治理佈局）/ org-value（組織價值）/ project（專案進度）/ technical（技術細節）
-# - slide_plan.reveal：0-step（進頁從容自動展開）或 step(N)（≥3 依序推導防破梗，N ≤ 5）
+# - slide_plan.reveal：0-step（進頁依 zones 切 3–4 大拍從容展開）或 step(N)（≥3 依序推導防破梗，N ≤ 5）
 # - slide_plan.zones：≤4 個空間分區配比 ＋ 單向視線動線 1→2→3
 # - slide_plan.visual_encoding：寫明用哪種幾何／圖解直接取代哪段解釋文字
 # - slide_plan.anchors：畫布核心短錨點（每卡 ≤2 層字，零元文字提示，背景與口徑說明一律放 notes）
+# - slide_plan.interaction（條件選填，僅頁內含點擊切換／篩選／聚光時填寫；靜態頁完全省略）：
+#     default_focus: <預設展開項目，禁盲取清單 index 0>
+#     clickable_vs_static: <可點開細節項 vs 靜態顯示列之邊界>
+#     group_merge: <同類細項是否合併為單一細節群組，無則寫「無」>
 # - signature: true 標記最關鍵的 1 頁（優先挑 readiness: filled 實作頁，供 Gate 2a 並行活體比稿）
 
 slides:

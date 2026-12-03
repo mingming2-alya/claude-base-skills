@@ -2095,3 +2095,20 @@
   - 重打包 `outputs/deck-architect.skill`（**87 檔，360.5 KB**，零 `__pycache__`，解壓後與原始碼 SHA-256 逐位元一致）；全量自動化去敏掃描 0 洩漏。
 - **同步的檔案**：`inputs/v52-multi-run-first-principles-review.md`、`inputs/presentation-principles.md`、`outputs/deck-architect/{SKILL.md,references/{grill.md,visual-guidance.md,presentation-rules.md},scripts/{assemble.py,lint.py},templates/{pre-flight.md,storyboard.yaml}}`、`outputs/deck-architect.skill`、`ROADMAP.md`、`STATUS.md`、`LOG.md`。
 - **下一步**：續跑實測 #2 Gate 2a–3，接著推進 **Phase D（補齊其餘 8 款風格）** 或 **Phase E（獨立「HTML → 原生可編輯 PPTX」轉換技能與搬進 `skills/` 全域安裝）**。
+
+
+## 2026-12-03｜`deck-architect` v5.3.1：互動契約 × 自明編碼三律 × `0-step` 閱讀拍序補完重打包 ✅
+
+- **脈絡與互補設計（見 `inputs/v531-interaction-encoding-review.md`）**：
+  - 承接同日稍早落盤的 v5.3（`ff30494`，原則 #51–#53），將使用者於實測 #3 覆盤拍板之 4 組第一性原理方案與 v5.3 無衝突合流——100% 保留 v5.3 全部資產，僅補齊 4 項正交、零過擬合之互補缺口（**原則 #54–#55**，零新關卡、零美感硬報錯、特殊能力 100% 條件觸發）：
+    1. **Gate 1b `≤10` 行 ASCII 視覺線框 × 條件式 3 行 `slide_plan.interaction` 契約（`references/grill.md`、`templates/storyboard.yaml`、`scripts/lint.py`、`SKILL.md`）**：核心實作頁升級為 `≤10` 行 ASCII 線框草圖並明寫每區視覺載體（分段圓環／工作日月曆／漏斗／矩陣／留框等），先對齊心智模型防 Gate 2a 錯畫文字牆；**僅於頁內具點擊切換／篩選／聚光時**填寫 `slide_plan.interaction`（`default_focus` 禁盲取 index 0、`clickable_vs_static` 可點與靜態列邊界、`group_merge` 同類細項合併），`lint.py` 僅在填寫時驗證型別為 mapping，純靜態頁 0 警告 0 負擔。
+    2. **自明視覺編碼三律補完 × 視距字級軟階梯（`references/visual-guidance.md`、`references/contexts.md`、`SKILL.md`）**：在 v5.3 零元文字與同格同尺度基礎上，補齊「**狀態色點直接嵌進頂部既有統計文字**」與「**刻度等比真實**（柱長／弧長嚴格對應數值比例不人為拉伸）」，並建立「遠距會議室投影（`talk`/`discuss`）vs 桌面自讀（`read`/`scaffold`）」軟性視距階梯（Builder 先驗參考＋單輪 Critic 目視複核，不寫死於 `check.mjs`）。
+    3. **`0-step` 全頁閱讀拍序契約（`references/motion-system.md`、`references/visual-guidance.md`、`SKILL.md`）**：明確要求 `0-step` 自由畫布進場須依 `slide_plan.zones` `1→2→3` 切 3–4 個大拍（大拍距 `≥350–500ms`、同拍子項 `220–280ms`），禁止全頁 `delay=0` 同秒齊發或以 `200ms` 操控過渡取代進場慢板。
+    4. **零腦補推論護欄 × 兩項條件協議（`templates/pre-flight.md`、`references/grill.md`、`references/contexts.md`、`SKILL.md`）**：原檔空白格、未定義符號（如 `★`／色標）或跨檔同名只列客觀事實交使用者定名，嚴禁私自推論負面狀態或縫合口徑；上傳色稿／母簡報時於 `pre-flight.md` 第 5 節條件觸發「裝飾原色＋OKLCH 同色相 `≥4.7:1` 文字色」雙軌表；`製作節奏 = 定期更新` 時於 Gate 3 條件觸發單一頂層 JSON 資料層（預留可選 `%` 自動重算）。
+- **驗證與重打包**：
+  - `SKILL.md` frontmatter `description`：**`731 / 1024 UTF-8 bytes`**。
+  - v5.3.1 專項正反向單測全過（`chapters[].tabs: false` 含 `--sheet` 預覽與商務元件省略 `.stabs`/`.tabbed`、`slide_plan.interaction` 合法 mapping 0 錯 0 警與非法字串報 `[ERROR]`、Case A `check.mjs` 通過）。
+  - 6 份既有 repo 範例＋`v4-alive-demo/brief.md`＋實測 #3 `storyboard.yaml` 全部 `lint.py` 0 錯誤零回歸；`v48-regression` 重跑 `assemble.py`＋`check.mjs --motion` 通過（最低像素對比 **`5.12:1`**、**12/12** 項動態全過）。
+  - 重打包 `outputs/deck-architect.skill`（**87 檔，363.7 KB**，零 `__pycache__`，解壓後與原始碼 SHA-256 逐位元一致）；全量自動化去敏掃描 0 洩漏。
+- **同步的檔案**：`inputs/v531-interaction-encoding-review.md`、`inputs/presentation-principles.md`、`outputs/deck-architect/{SKILL.md,references/{grill.md,visual-guidance.md,motion-system.md,contexts.md},scripts/lint.py,templates/{pre-flight.md,storyboard.yaml}}`、`outputs/deck-architect.skill`、`ROADMAP.md`、`STATUS.md`、`LOG.md`。
+- **下一步**：以實測 #2 正要啟動的 Gate 2a → Gate 3 核心互動頁作為獨立 **Hold-out 驗證集**驗證 v5.3.1，隨後推進 **Phase D（補齊其餘 8 款風格）** 或 **Phase E（獨立「HTML → 原生可編輯 PPTX」轉換技能與搬進 `skills/` 全域安裝）**。

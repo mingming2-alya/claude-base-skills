@@ -1,17 +1,18 @@
 # 狀態：presentation-skill（deck-architect）
 
-> **最新接手點（2026-12-03｜`deck-architect` v5.3 跨實測第一性原理升級重打包完成 ✅；實測 #1、#3 已交付、實測 #2 進行 Gate 2a 🔄）**：
+> **最新接手點（2026-12-03｜`deck-architect` v5.3.1 互動契約・自明編碼・閱讀拍序補完重打包 ✅；實測 #1、#3 已交付、實測 #2 進行 Gate 2a Hold-out 驗證 🔄）**：
 >
-> - **`deck-architect` v5.3 正式升級與重打包（原則 #51–#53，零新關卡、零過擬合機械硬錯）**：
->   - 依 11/28–12/03 五場跨場景真實壓測歸納去敏報告 `inputs/v52-multi-run-first-principles-review.md`（含防 Overfitting／Underfitting 判斷防火牆），落盤 4 項最小高槓桿優化：① **頁面角色分級（`filled`/`placeholder`/`transition`/`delegated`）× 主管鎖序分流 × 多批增量偵察防雷（`pre-flight-batchN.md`、異常只報警不擅改）× Round 0 可轉 PPTX 傾向旗標**；② **抽象海拔鎖（`governance`/`org-value`/`project`/`technical`）× 兩層語氣分離 × 既有親筆摘要優先權**；③ **零元文字律（Zero Meta-Text）× 比例圖文同格綁定與同排同尺度律 × 1920 大舞台主角佔比目視檢核**；④ **`assemble.py`/`lint.py` 新增章節級 `chapters[].tabs: false`** 原生隱藏系統 `#tabs`。
->   - 驗證與重打包：`SKILL.md` description `748 / 1024 UTF-8 bytes`；`tabs: false` 單元與無頭 Chromium CDP E2E（`5.80:1`、0 錯誤）全過；6 份既有範例＋`v4-alive-demo/brief.md` 零回歸；`v48-regression` 全動態實測（`5.12:1`、12/12 動態）通過；重打包 `outputs/deck-architect.skill`（**87 檔，360.5 KB**，零 `__pycache__`，SHA-256 逐位元一致）。
+> - **`deck-architect` v5.3.1 互補升級與重打包（原則 #54–#55，承接同日 v5.3 `ff30494` 原則 #51–#53，零新關卡、零過擬合機械硬錯）**：
+>   - 去敏紀錄見 `inputs/v531-interaction-encoding-review.md`（與 `inputs/v52-multi-run-first-principles-review.md` 互補合流），補齊 4 項高槓桿能力：① **Gate 1b `≤10` 行 ASCII 視覺線框（明寫每區視覺載體）＋條件式 3 行 `slide_plan.interaction` 契約**（僅互動頁填 `default_focus`/`clickable_vs_static`/`group_merge`，`lint.py` 驗證型別，靜態頁 0 警告 0 負擔）；② **自明視覺編碼三律補完（刻度等比真實＋狀態色點直嵌既有統計文字）× 軟性視距字級階梯**（遠距會議室投影 vs 桌面自讀，純 Builder 先驗＋Critic 目視複核）；③ **`0-step` 全頁閱讀拍序契約**（`references/motion-system.md`：自由畫布依 `zones 1→2→3` 切 3–4 大拍、大拍距 `≥350–500ms`，禁同秒齊發）；④ **零腦補推論護欄**（空白格／未定義符號／跨檔同名只列事實不猜負面狀態）× **兩項條件協議**（上傳色稿／母簡報時 Recon 產出 OKLCH 裝飾原色＋`≥4.7:1` 文字色雙軌表；`製作節奏 = 定期更新` 時資料抽離為單一頂層 JSON 並預留可選 `%` 自動重算）。
+>   - 驗證與重打包：`SKILL.md` description **`731 / 1024 UTF-8 bytes`**；`tabs: false`（含 `--sheet` 預覽與商務元件去 `.stabs`/`.tabbed`）＋`slide_plan.interaction` 正反向單測與無頭 Chromium CDP 實測全過；6 份 repo 範例＋`v4-alive-demo/brief.md`＋本案真實 `storyboard.yaml` 零回歸；`v48-regression` 全動態實測（`5.12:1`、12/12 動態）通過；重打包 `outputs/deck-architect.skill`（**87 檔，363.7 KB**，零 `__pycache__`，SHA-256 逐位元一致）。
+> - **`deck-architect` v5.3（同日稍早 `ff30494`，原則 #51–#53，已 100% 保留於 v5.3.1）**：頁面角色分級（`filled`/`placeholder`/`transition`/`delegated`）× 主管鎖序分流 × 多批增量偵察防雷（`pre-flight-batchN.md`、異常只報警不擅改）× Round 0 可轉 PPTX 傾向旗標；抽象海拔鎖（`governance`/`org-value`/`project`/`technical`）× 兩層語氣分離 × 既有親筆摘要優先權；零元文字律 × 比例圖文同格綁定與同排同尺度律 × 1920 大舞台主角佔比目視檢核；`chapters[].tabs: false` 原生隱藏系統 `#tabs`。
 > - **實測 #1（跨單位 AI 推動例會 × 集團高階主管首次列席，標準模式｜Round 0 → Gate 3 全 15 頁交付＋全 15 頁原生可編輯 PPTX 轉換驗證完成 ✅）**：
 >   - 4 批共 6 份原始附件＋1 份遠端看板參考專案 100% 偵察子代理隔離解析，交付 100% 離線 `deck.html`（2.3 MB）、1920×1080 `deck.pdf`（5.5 MB），並完成 Phase E 先導實測：**整份 15 頁轉為 100% 原生可編輯 `.pptx`（303 KB、1,056 原生形狀、353 文字框、84 原生跳頁超連結、15 頁講者備註、第 3–15 頁 0 點陣貼圖、+12% 字寬檢測 0 溢出 0 碰撞）**，真實檔案全留 repo 外 `~/decks/`。
 > - **實測 #3（跨團隊緊急高階行動總覽 × 固定每週更新，標準模式｜Round 0 → Gate 3 全 6 頁交付完成 ✅）**：
 >   - 6 份附件＋2 份遠端看板參考專案隔離偵察；交付離線 `deck.html`（424 KB）與 `deck.pdf`（3.9 MB），`lint.py` 與 `check.mjs` 皆 0 錯 0 警（`4.64:1`、9/9 動效全通）、Critic **6/6 PASS**。
-> - **實測 #2（課級年度成果與次年規劃匯報 × 向副總級高階主管，標準模式｜Gate 1b 已定稿簽核 → 進入 Gate 2a 🔄）**：
->   - 累計 3 批隔離偵察（28 KB ASR 逐字稿＋2 遠端分支），`fragments.py` 累積 51 則碎片；Gate 1b 定稿 11 頁（`brief.md` 0 錯 0 警、`storyboard.yaml` 0 錯）。下一步進行 **Gate 2a** 三風格活體比稿。
-> - **整體下一步**：續完實測 #2 後，可推進 **Phase D（補齊其餘 8 款風格）** 或 **Phase E（將本輪驗證成功的原生可編輯 PPTX 轉換抽成獨立技能、按 `E` 改字回寫與搬進 `skills/` 全域安裝）**。
+> - **實測 #2（課級年度成果與次年規劃匯報 × 向副總級高階主管，標準模式｜Gate 1b 已定稿簽核 → 進入 Gate 2a Hold-out 驗證 🔄）**：
+>   - 累計 3 批隔離偵察（28 KB ASR 逐字稿＋2 遠端分支），`fragments.py` 累積 51 則碎片；Gate 1b 定稿 11 頁（`brief.md` 0 錯 0 警、`storyboard.yaml` 0 錯）。下一步直接作為 v5.3.1 獨立 **Hold-out 驗證集**進行 **Gate 2a** 核心互動頁三風格活體比稿。
+> - **整體下一步**：續完實測 #2 Hold-out 驗證後，推進 **Phase D（補齊其餘 8 款風格）** 或 **Phase E（將實測 #1 驗證成功的原生可編輯 PPTX 轉換抽成獨立技能、按 `E` 改字回寫與搬進 `skills/` 全域安裝）**。
 >
 > **前一段（2026-11-30｜`deck-architect` v5.2：多附件標準模式多頁真實壓測收官 × 4 項第一性原理精煉 ✅）**：
 >
@@ -181,7 +182,7 @@ _最後更新：2026-12-03_
 | **Phase B 預研** | **動態技術路線研究與定案**：實查 14 個 GitHub Repo（`inputs/motion-research.md`），定案 **方案 1｜分層混合** | ✅ 定案 |
 | **Phase B / B.2 / B.3** | **反寫靜態工藝與原則 #26 ＋ 60fps 動態引擎 ＋ 視覺指引規格與原語（v4.3）**：`v4-alive-demo` 8 頁靜態＋7 項動態實測全過 | ✅ |
 | **Phase C.1** | **真實旗艦標竿對照 ＋ v4.4-spec 規格與 Grill v2 全面升級**：三段式舞台光譜、設計樹 Grill v2（融合 `mattpocock/skills`）、原則 #27–#30、9 份核心規格反寫並重打包 | ✅ |
-| **Phase C.2 / v5.3** | **v4.4→v5.3 跨五場真實多場景端到端壓測與第一性原理精煉**：完成三層按需引擎、v1 四案盲測 4/4 命中，並歷經五場真實壓測（高密度商務、快速 1 頁、多附件架構提案、實測 #1 15 頁＋全原生可編輯 PPTX 驗證、實測 #3 每週高階行動總覽、實測 #2 年度成果進行中）收斂升級至 **v5.3**（透明 5 關、前兩步零減輪多批增量隔離、頁面角色分級與主管鎖序分流、抽象海拔與兩層語氣分離、零元文字與比例圖文同格同尺度、`chapters[].tabs: false` 原生關閉系統分頁列、1920 大舞台主角佔比目視檢核、Round 0 可轉 PPTX 傾向旗標、單輪有界 Critic） | ✅ v5.3 升級收官（實測 #2 Gate 2a 進行中）→ 下一步：Phase D／Phase E |
+| **Phase C.2 / v5.3.1** | **v4.4→v5.3.1 跨五場真實多場景端到端壓測與第一性原理精煉**：完成三層按需引擎、v1 四案盲測 4/4 命中，並歷經五場真實壓測（高密度商務、快速 1 頁、多附件架構提案、實測 #1 15 頁＋全原生可編輯 PPTX 驗證、實測 #3 每週高階行動總覽、實測 #2 年度成果進行中）收斂升級至 **v5.3.1**（原則 #41–#55：透明 5 關、前兩步零減輪多批增量隔離異常防雷零腦補、頁面角色分級與主管鎖序分流、抽象海拔與兩層語氣分離、Gate 1b `≤10` 行 ASCII 視覺線框與條件式 3 行 `interaction` 契約、自明視覺編碼三律與視距軟階梯、`0-step` 閱讀拍序、`chapters[].tabs: false` 原生關閉系統分頁列、色稿雙軌取色與定期更新單一 JSON 條件協議、Round 0 可轉 PPTX 傾向旗標、單輪有界 Critic） | ✅ v5.3.1 升級收官（實測 #2 Gate 2a Hold-out 驗證中）→ 下一步：Phase D／Phase E |
 | **Phase D** | **多元風格庫全面成形**：補齊其餘 8 款「靜態×動態一體」Style DNA（各含淺深規則與風格動態套件並上架 `style-library.html`）、整理插畫 15 種畫風配方表、外觀帳本 | 未開始 |
 | **Phase E** | **交付、修改閉環與記憶**：成品按 `E` 改字回寫、畫面上點選留言修改、獨立的「`deck.html` → 原生文字與圖塊可編輯 PPTX」轉換技能（已在實測 #1 驗證 15 頁 100% 原生形狀與文字轉換可行性）、品味記憶、評估搬進 `skills/` 正式安裝（雙螢幕講者模式 `S` 已於 v4.5 完成，單輪有界 Critic 已於 v5.0 完成） | 未開始 |
 
@@ -204,7 +205,7 @@ _最後更新：2026-12-03_
 | **可檢查產出＋關卡拍板**（取代「不能檢查的規則不寫」）；真實簡報 PK 只用在開發階段 | 11-26 | `ROADMAP.md` 專案原則、`scripts/lint.py`（brief＋自由畫布 HTML 檢查＋`--outline`） |
 | **v5.0 淨負複雜度重構定案**：透明 5 關雙互動鐵律、去重 `brief`（~14 欄）＋7 類 `slide_plan`（含 `scaffold`）＋`notes`/`appendix` 放行與軟提醒、關鍵 1 頁 3 風格活體比稿＋1 輪防走鐘、解鎖 4 款雙密度 Style DNA（保留 12 款架構）、全風格統一從容慢板×正交 `data-step`、100% 子代理隔離＋純工程 `check.mjs`（含 `filmstrip-sXX.jpg`）＋單輪 Critic、乾淨收尾在 HTML | 11-28 | 原則 #41–#46、`SKILL.md`、`references/*`、`styles/*`、`scripts/*`、`assets/*` |
 | **v5.1 前兩步零減輪上下文 100% 隔離定案**：不刪減任何顧問對話輪數；無論檔案大小或格式一律派偵察官子代理讀取附件寫 `pre-flight.md`（Round 0 僅回 ≤600 tokens 客觀事實，第 4 節結構診斷延後防錨定）；`scripts/fragments.py` 磁碟原子追加消滅 `O(R²)` 重讀副本；Gate 1b 由 Contract Scribe 子代理寫 `brief.md`＋`storyboard.yaml` 並跑完 `lint.py` | 11-28 | 原則 #47、`SKILL.md`、`references/grill.md`、`scripts/fragments.py`、`templates/{pre-flight.md,fragments.md}` |
-| **v5.2–v5.3 跨五場實測第一性原理精煉定案（防過擬合／欠擬合）**：去內部術語＋成熟度分級、3 行空間預覽與講者試唸、單層容器抗疲勞與相鄰頁空間異質律；v5.3 再補頁面角色分級（`filled`/`placeholder`/`transition`/`delegated`）×主管鎖序分流×多批增量偵察異常只報警、抽象海拔鎖與兩層語氣分離×親筆摘要優先、零元文字律×比例圖文同格同尺度×1920 大舞台主角佔比目視檢核、`chapters[].tabs: false` 原生關閉系統 `#tabs`、Round 0 輕量可轉 PPTX 傾向旗標（完整 PPTX 轉換維持獨立 Phase E 技能） | 11-30 / 12-03 | 原則 #48–#53、`inputs/v52-multi-run-first-principles-review.md`、`SKILL.md`、`references/{grill.md,presentation-rules.md,visual-guidance.md}`、`scripts/{assemble.py,lint.py}`、`templates/{pre-flight.md,storyboard.yaml}` |
+| **v5.2–v5.3.1 跨五場實測第一性原理精煉定案（防過擬合／欠擬合）**：去內部術語＋成熟度分級、講者試唸、單層容器抗疲勞與相鄰頁空間異質律；v5.3 補頁面角色分級×鎖序分流×多批增量偵察異常只報警、抽象海拔鎖與兩層語氣分離×親筆摘要優先、零元文字律×比例圖文同格同尺度×1920 大舞台主角佔比、`chapters[].tabs: false`、Round 0 可轉 PPTX 傾向旗標；v5.3.1 再補 Gate 1b `≤10` 行 ASCII 視覺線框與條件式 3 行 `slide_plan.interaction` 契約、零腦補推論護欄、刻度等比與色點內嵌自明、視距軟階梯、`0-step` 閱讀拍序（3–4 大拍 `≥350–500ms`）、色稿雙軌取色與定期更新單一 JSON 條件協議 | 11-30 / 12-03 | 原則 #48–#55、`inputs/{v52-multi-run-first-principles-review.md,v531-interaction-encoding-review.md}`、`SKILL.md`、`references/{grill.md,presentation-rules.md,visual-guidance.md,motion-system.md,contexts.md}`、`scripts/{assemble.py,lint.py}`、`templates/{pre-flight.md,storyboard.yaml}` |
 | **預設零等待全自動產出＋可選 `IMAGE_UPGRADE.md`** | 11-23 | 原則 #25、`scripts/assemble.py` |
 | **四大靜態視覺工藝標準＋原則 #26（含四項合法豁免）＋靜態×動態融合第一鐵律** | 11-23 / 11-28 | 原則 #26、#42、`references/{presentation-rules.md,motion-system.md,visual-guidance.md}` |
 | **視覺指引（主柱二核心）＋ Phase B.3 六大 Takeaway 固化** | 11-23 / 11-26 | `assets/runtime.js`、`assets/modules/motion/*.{css,js}`、`references/visual-guidance.md`、`scripts/check.mjs` |
@@ -215,8 +216,8 @@ _最後更新：2026-12-03_
 
 | 路徑 | 內容 |
 |---|---|
-| `outputs/deck-architect/` | **v5.3 完整版 Skill 原始碼（87 檔）**：透明 5 關雙互動鐵律、前兩步零減輪多批增量隔離（`pre-flight*.md` 異常只報警＋`scripts/fragments.py` 原子 CLI＋Gate 1b Contract Scribe）、頁面角色分級與主管鎖序分流、抽象海拔與兩層語氣分離＋既有親筆摘要優先、零元文字律＋比例圖文同格同尺度＋單層容器抗疲勞與相鄰頁異質律、`chapters[].tabs: false` 原生關閉系統分頁列、1920 大舞台主角佔比目視檢核、Round 0 可轉 PPTX 傾向旗標、解鎖 4 款雙密度 Style DNA（保留 8 款規劃中共 12 款）、全風格從容慢板動效、100% Builder 子代理隔離、純工程 `check.mjs`（含分鏡條）＋單輪有界 Critic |
-| `outputs/deck-architect.skill` | **v5.3 打包檔（360.5 KB，87 檔，零 `__pycache__`，解壓後與原始碼 SHA-256 逐位元一致）** |
+| `outputs/deck-architect/` | **v5.3.1 完整版 Skill 原始碼（87 檔）**：透明 5 關雙互動鐵律、前兩步零減輪多批增量隔離（`pre-flight*.md` 異常防雷零腦補＋條件色稿雙軌取色＋`scripts/fragments.py` 原子 CLI＋Gate 1b Contract Scribe）、頁面角色分級與鎖序分流、抽象海拔與兩層語氣分離＋既有親筆摘要優先、Gate 1b `≤10` 行 ASCII 視覺線框與條件式 3 行 `slide_plan.interaction` 契約、自明視覺編碼三律（零補丁色點內嵌＋同格同尺度＋刻度等比）×視距軟階梯×單層容器抗疲勞與相鄰頁異質律、`0-step` 閱讀拍序、`chapters[].tabs: false` 原生關閉系統分頁列、定期更新單一 JSON 條件協議、Round 0 可轉 PPTX 傾向旗標、解鎖 4 款雙密度 Style DNA（保留 8 款規劃中共 12 款）、全風格從容慢板動效、100% Builder 子代理隔離、純工程 `check.mjs`（含分鏡條）＋單輪有界 Critic |
+| `outputs/deck-architect.skill` | **v5.3.1 打包檔（363.7 KB，87 檔，零 `__pycache__`，解壓後與原始碼 SHA-256 逐位元一致）** |
 | `outputs/examples/v48-regression/` | 引擎回歸測試簡報（4 套套件 11 原語、`unlisted`、聚光復原、`templates/deck.css`；9 頁全過，最低 `5.12:1`，含 `filmstrip-s05.jpg`）。改底盤或腳本後先跑這份 |
 | `outputs/examples/v4-alive-demo/{brief.md,fragments.md}` | 示範用 brief 與素材碎片簿（驗證 v5 `lint_brief` 對 v4 舊版 brief 100% 向後相容，0 錯 0 警） |
 | `outputs/examples/v45-modular-demo/` | 三層引擎與模組虛構技術示範（6 頁，最低對比 `4.84:1`，含 `filmstrip-s04.jpg`） |
@@ -225,8 +226,8 @@ _最後更新：2026-12-03_
 | `outputs/examples/v4-visual-benchmark/` | 靜態美感上限重練標竿・去小字極致留白版（6 頁全通過） |
 | `outputs/examples/v4-demo/` | Phase A 初版虛構端到端範例（8 頁，最低 `4.81:1`；`samples/` `--sheet` 相容通過） |
 | `outputs/examples/{example,annual-section,layout-catalogue,progress-overview,test4}/` | v3 時代舊範例（如 `theme: editorial` 等舊欄位），只保留參考，不代表現行流程 |
-| `inputs/presentation-principles.md` | 使用者的簡報原則，第 1–53 條（含 2026-11-28 v5.0/v5.1、2026-11-30 v5.2 與 2026-12-03 v5.3 跨五場實測第一性原理精煉定案） |
-| `inputs/v52-multi-run-first-principles-review.md` | 11/28–12/03 五場跨場景真實壓測去敏第一性原理覆盤報告：5 類反覆返工根因、Overfitting vs. Underfitting Bias-Variance 防火牆與 v5.3 最小高槓桿升級清單 |
+| `inputs/presentation-principles.md` | 使用者的簡報原則，第 1–55 條（含 2026-11-28 v5.0/v5.1、2026-11-30 v5.2 與 2026-12-03 v5.3／v5.3.1 跨五場實測第一性原理精煉定案） |
+| `inputs/v52-multi-run-first-principles-review.md`、`inputs/v531-interaction-encoding-review.md` | 11/28–12/03 五場跨場景真實壓測去敏第一性原理覆盤報告與 v5.3.1 互動契約／自明編碼／閱讀拍序補完筆記（含 Hold-out 驗證規劃） |
 | `inputs/v1-replay-v410.md` | v4.10 主柱一 v1 四案虛構化全新上下文盲測回放報告（4/4 命中正確架構、輪／題數統計與 v4.10.1 兩項修正紀錄） |
 | `inputs/v410-replay-run2.md`、`inputs/replay-v1-cases/` | 第二組回放報告（4/4 命中，另找到 4 項待修），以及可重跑的虛構回歸測試組：情境、扮演設定、每輪表單與 brief，重跑方法見該資料夾 `README.md` |
 | `inputs/pillar1-review-v490.md`、`inputs/mattpocock-elicitation-study.md` | v4.9.0 主柱一第一性原理複查（7 項缺口）與 `mattpocock/skills` 引導深挖十機制研究（已於 v4.10 落地） |
