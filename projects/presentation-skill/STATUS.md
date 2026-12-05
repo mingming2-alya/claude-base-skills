@@ -1,19 +1,20 @@
 # 狀態：presentation-skill（deck-architect）
 
-> **最新接手點（2026-12-03｜`deck-architect` v5.3.1 重打包完成 ✅；實測 #1、#2、#3 三線真實簡報全數交付完成 ✅）**：
+> **最新接手點（2026-12-05｜`deck-architect` v5.3.1 實測 #2 Hold-out 瑞士旗艦全冊 11 頁升級交付完成 ✅；三線真實簡報全數交付完成 ✅）**：
 >
-> - **`deck-architect` v5.3.1 互補升級與重打包（原則 #54–#55，承接同日 v5.3 `ff30494` 原則 #51–#53，零新關卡、零過擬合機械硬錯）**：
+> - **實測 #2（v5.3.1 Hold-out 全冊 11 頁瑞士極簡旗艦版升級交付 ✅；課級年度成果與次年規劃匯報 × 向副總級高階主管）**：
+>   - 承接 12/03 v5.2 初版交付後的使用者深度審美與閱讀回饋，於 **v5.3.1** 下執行完整根因回溯與 4 輪活體精修：① 徹底拔除主畫布週報進度 `%` 與 AI 制式卡片感，三套去 AI 味視覺世界（插畫編輯／瑞士海報／白棚極簡）活體比稿後鎖定**高留白瑞士包浩斯亮棚旗艦風（畫廊白 × 水藍 × 鉻黃 × 醇墨、全程零暗黑底、零細框儀表板）**；② 嚴格將「推動架構（去案例純策略）」、「當年實績（關鍵英雄頁＋待補成果位）」、「次年完整閉環（補齊盤點起點＋專屬追蹤平台主軸、移除多餘產能雜訊）」拆頁敘事；③ 全冊導入**正文 `≥24px` 強制易讀律**（瀏覽器實測全 11 頁 DOM／SVG 與 8 組互動抽屜 **0 處 `<24px`**，以減字換大氣量體）。
+>   - **獨立全冊只讀 Critic 抓出 1 項高價值底盤 P0 真 Bug（待回補技能底盤）**：`shell.css` 中 `#stage > .slide { position: absolute; inset: 0; }`（權重 `1,1,0`）覆蓋了 `@media print .slide { position: relative; break-after: page; }`（權重 `0,1,0`），導致 Chromium 列印 PDF 時全 11 頁疊縮成 1 頁；於本案 `deck.css` 以高權重 `@media print` 修補並以 `pdfinfo` 與 `pdftoppm` 逐頁目視確認 **11/11 頁滿版 1920×1080 向量 PDF**。
+>   - 實測指標：`lint.py` **0 錯誤**、`check.mjs --jpg --motion --pdf` **11/11 頁 0 錯誤 0 警告**、**9/9 項動態與列印檢核全過**（67 條 SVG 描線／20 處方向揭露）、全冊正文 `≥24px` 零違規、全場 0 禁用詞、0 週報 `%` 外洩；交付離線 `deck.html`（291 KB）、11 頁 `deck.pdf`（1.58 MB）與一鍵下載頁（真實檔案全留 repo 外 `~/decks/`）。詳情去敏記於 `LOG.md`。
+> - **`deck-architect` v5.3.1 互補升級與重打包（2026-12-03，原則 #54–#55，承接同日 v5.3 `ff30494` 原則 #51–#53，零新關卡、零過擬合機械硬錯）**：
 >   - 去敏紀錄見 `inputs/v531-interaction-encoding-review.md`（與 `inputs/v52-multi-run-first-principles-review.md` 互補合流），補齊 4 項高槓桿能力：① **Gate 1b `≤10` 行 ASCII 視覺線框（明寫每區視覺載體）＋條件式 3 行 `slide_plan.interaction` 契約**（僅互動頁填 `default_focus`/`clickable_vs_static`/`group_merge`，`lint.py` 驗證型別，靜態頁 0 警告 0 負擔）；② **自明視覺編碼三律補完（刻度等比真實＋狀態色點直嵌既有統計文字）× 軟性視距字級階梯**（遠距會議室投影 vs 桌面自讀，純 Builder 先驗＋Critic 目視複核）；③ **`0-step` 全頁閱讀拍序契約**（`references/motion-system.md`：自由畫布依 `zones 1→2→3` 切 3–4 大拍、大拍距 `≥350–500ms`，禁同秒齊發）；④ **零腦補推論護欄**（空白格／未定義符號／跨檔同名只列事實不猜負面狀態）× **兩項條件協議**（上傳色稿／母簡報時 Recon 產出 OKLCH 裝飾原色＋`≥4.7:1` 文字色雙軌表；`製作節奏 = 定期更新` 時資料抽離為單一頂層 JSON 並預留可選 `%` 自動重算）。
 >   - 驗證與重打包：`SKILL.md` description **`731 / 1024 UTF-8 bytes`**；`tabs: false`（含 `--sheet` 預覽與商務元件去 `.stabs`/`.tabbed`）＋`slide_plan.interaction` 正反向單測與無頭 Chromium CDP 實測全過；6 份 repo 範例＋`v4-alive-demo/brief.md`＋本案真實 `storyboard.yaml` 零回歸；`v48-regression` 全動態實測（`5.12:1`、12/12 動態）通過；重打包 `outputs/deck-architect.skill`（**87 檔，363.7 KB**，零 `__pycache__`，SHA-256 逐位元一致）。
-> - **`deck-architect` v5.3（同日稍早 `ff30494`，原則 #51–#53，已 100% 保留於 v5.3.1）**：頁面角色分級（`filled`/`placeholder`/`transition`/`delegated`）× 主管鎖序分流 × 多批增量偵察防雷（`pre-flight-batchN.md`、異常只報警不擅改）× Round 0 可轉 PPTX 傾向旗標；抽象海拔鎖（`governance`/`org-value`/`project`/`technical`）× 兩層語氣分離 × 既有親筆摘要優先權；零元文字律 × 比例圖文同格綁定與同排同尺度律 × 1920 大舞台主角佔比目視檢核；`chapters[].tabs: false` 原生隱藏系統 `#tabs`。
+> - **`deck-architect` v5.3（2026-12-03 `ff30494`，原則 #51–#53，已 100% 保留於 v5.3.1）**：頁面角色分級（`filled`/`placeholder`/`transition`/`delegated`）× 主管鎖序分流 × 多批增量偵察防雷（`pre-flight-batchN.md`、異常只報警不擅改）× Round 0 可轉 PPTX 傾向旗標；抽象海拔鎖（`governance`/`org-value`/`project`/`technical`）× 兩層語氣分離 × 既有親筆摘要優先權；零元文字律 × 比例圖文同格綁定與同排同尺度律 × 1920 大舞台主角佔比目視檢核；`chapters[].tabs: false` 原生隱藏系統 `#tabs`。
 > - **實測 #1（跨單位 AI 推動例會 × 集團高階主管首次列席，標準模式｜Round 0 → Gate 3 全 15 頁交付＋全 15 頁原生可編輯 PPTX 轉換驗證完成 ✅）**：
 >   - 4 批共 6 份原始附件＋1 份遠端看板參考專案 100% 偵察子代理隔離解析，交付 100% 離線 `deck.html`（2.3 MB）、1920×1080 `deck.pdf`（5.5 MB），並完成 Phase E 先導實測：**整份 15 頁轉為 100% 原生可編輯 `.pptx`（303 KB、1,056 原生形狀、353 文字框、84 原生跳頁超連結、15 頁講者備註、第 3–15 頁 0 點陣貼圖、+12% 字寬檢測 0 溢出 0 碰撞）**，真實檔案全留 repo 外 `~/decks/`。
 > - **實測 #3（跨團隊緊急高階行動總覽 × 固定每週更新，標準模式｜Round 0 → Gate 3 全 6 頁交付完成 ✅）**：
 >   - 6 份附件＋2 份遠端看板參考專案隔離偵察；交付離線 `deck.html`（424 KB）與 `deck.pdf`（3.9 MB），`lint.py` 與 `check.mjs` 皆 0 錯 0 警（`4.64:1`、9/9 動效全通）、Critic **6/6 PASS**。
-> - **實測 #2（課級年度成果與次年規劃匯報 × 向副總級高階主管，標準模式｜Round 0 → Gate 3 全 11 頁交付完成 ✅）**：
->   - 全程 3 批隔離偵察（28 KB 會議 ASR 逐字稿＋2 遠端規劃／看板分支）、`fragments.py` 原子累積 53 則碎片、完整跑通 `Gate 2a（三風格活體比稿＋單輪 Critic 精修）→ Gate 2b（回應使用者「避免日常進度表、建立高階視覺記憶點」回饋，徹底重構核心頁為四階遞升能力階梯＋價值先行對照頁＋暗底轉場 3 頁活範本一次過關）→ Gate 3（兩批並行展開剩餘 7 頁＋單輪全本只讀 Critic 抓出 5 項 P0 並單輪精修）`。
->   - 實測指標：`lint.py` 0 錯誤、`check.mjs --jpg --motion --pdf` **11/11 頁 0 錯誤 0 警告**、最低像素對比 **`5.73:1`**、**11/11 項動態實測全過**（含 3 步展開分鏡條與 20 條 SVG 描線）、全場 0 禁用詞，交付離線 `deck.html`（307 KB）與 `deck.pdf`（3.8 MB）並附一鍵下載頁（真實檔案全留 repo 外 `~/decks/`）。實戰觀察已去敏記於 `LOG.md`。
-> - **整體下一步**：三線真實實測（#1、#2、#3）全數端到端交付完成，可正式推進 **Phase D（補齊其餘 8 款風格）** 或 **Phase E（將實測 #1 驗證成功的原生可編輯 PPTX 轉換抽成獨立技能、按 `E` 改字回寫與搬進 `skills/` 全域安裝）**。
+> - **整體下一步**：優先修補本次實測 #2 抓到的 **`shell.css` `@media print` 選擇器權重導致多頁 PDF 疊成 1 頁之底盤 Bug**（與 `check.mjs --pdf` 自動驗證 PDF 頁數等於投影片頁數），接著推進 **Phase D（補齊其餘 8 款風格）** 或 **Phase E（原生可編輯 PPTX 獨立技能與搬進 `skills/` 全域安裝）**。
 >
 > **前一段（2026-11-30｜`deck-architect` v5.2：多附件標準模式多頁真實壓測收官 × 4 項第一性原理精煉 ✅）**：
 >
