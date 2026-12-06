@@ -1881,6 +1881,14 @@ async function runDeckOrSingleMode(driver, targetFile, opts) {
   const outDir = path.join(path.dirname(filePath), 'check');
   fs.mkdirSync(outDir, { recursive: true });
   const count = await driver.evaluate(() => window.__deck.count);
+  // Clear leftovers from earlier runs. A reviewer reads this folder as the truth; a filmstrip or a
+  // screenshot of a page that has since moved or gone would be reviewed as if it were current.
+  for (const f of fs.readdirSync(outDir)) {
+    const shot = /^slide-(\d+)\.(jpg|png)$/.exec(f);
+    if ((opts.motion && /^filmstrip-s\d+\.jpg$/.test(f)) || (shot && Number(shot[1]) > count)) {
+      try { fs.unlinkSync(path.join(outDir, f)); } catch {}
+    }
+  }
   const problems = [];
   const allWarnings = [];
   const allSlots = [];
