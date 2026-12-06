@@ -96,6 +96,19 @@
 
   // Apple critically damped & expo-out compositor curves (2-keyframe GPU-only -> locked 60/120fps)
   const EASE_SPRING = 'cubic-bezier(0.22, 1, 0.36, 1)';
+
+  // Deck-wide tempo for narrative motion. `:root { --motion-tempo: 1.5 }` in deck.css stretches every
+  // default duration and gap by 1.5x (clamped to 0.5-3). Values an author wrote explicitly (data-dur,
+  // data-stagger, data-beat-gap, --stagger-base) stay as written, and operating controls (toggles,
+  // sliders, page turns) are never slowed: they must keep following the hand.
+  let tempoCache = null;
+  const tempoMs = ms => {
+    if (tempoCache === null) {
+      const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--motion-tempo'));
+      tempoCache = Number.isFinite(v) && v > 0 ? Math.min(3, Math.max(0.5, v)) : 1;
+    }
+    return Math.round(ms * tempoCache);
+  };
   const EASE_CRISP = 'cubic-bezier(0.16, 1, 0.3, 1)';
   const EASE_CINEMA = 'cubic-bezier(0.32, 0.72, 0, 1)';
 
@@ -399,7 +412,7 @@
   function slideMotion(sl) {
     const cs = getComputedStyle(sl);
     const mode = (sl.dataset.motionMode || cs.getPropertyValue('--motion-mode') || 'spring').trim();
-    const staggerBase = parseFloat(cs.getPropertyValue('--stagger-base')) || 240;
+    const staggerBase = parseFloat(cs.getPropertyValue('--stagger-base')) || tempoMs(240);
     const morphMs = parseFloat(cs.getPropertyValue('--morph-ms')) || 780;
     const rawEase = cs.getPropertyValue('--enter-easing').trim();
     const ease = rawEase || EASE_SPRING;
@@ -475,8 +488,8 @@
       if (!wasVis && nowVis) {
         el.dataset.stepHidden = '0';
         const fromT = stepFromTransform(el);
-        const stepDur = fromT === 'none' ? 420 : 580;
-        const revealDelay = fromT === 'none' ? 120 : 340;
+        const stepDur = tempoMs(fromT === 'none' ? 420 : 580);
+        const revealDelay = tempoMs(fromT === 'none' ? 120 : 340);
         const anim = trackAnim(el.animate(
           [{ opacity: 0, transform: fromT }, { opacity: 1, transform: 'none' }],
           { duration: stepDur, easing: cfg.ease, fill: 'backwards' }
@@ -502,7 +515,7 @@
     updateCtrlBar();
     if (!silent) {
       stage.dispatchEvent(new CustomEvent('deck:stepchange', {
-        detail: { index: cur, slide: sl, step: curStep, totalSteps: maxS, dir, revealDelay: dir >= 0 ? 340 : 0 },
+        detail: { index: cur, slide: sl, step: curStep, totalSteps: maxS, dir, revealDelay: dir >= 0 ? tempoMs(340) : 0 },
       }));
     }
   }
@@ -648,7 +661,7 @@
     if (b) {
       const n = parseInt(b, 10);
       if (sl && sl.dataset.beatGap && n >= 1) {
-        const gap = parseFloat(sl.dataset.beatGap) || 1360;
+        const gap = parseFloat(sl.dataset.beatGap) || tempoMs(1360);
         return 120 + (n - 1) * gap;
       }
       if (BEAT_MS[b] !== undefined) return BEAT_MS[b];
@@ -693,7 +706,7 @@
         const d = gDelay + Math.round(stepMs * Math.pow(i, 0.85));
         trackAnim(el.animate(
           [{ opacity: 0, transform: 'translate3d(0,16px,0)' }, { opacity: 1, transform: 'none' }],
-          { duration: 680, delay: d, easing: cfg.ease, fill: 'backwards' }
+          { duration: tempoMs(680), delay: d, easing: cfg.ease, fill: 'backwards' }
         ));
       });
     });
@@ -719,7 +732,7 @@
         : 'translate3d(0,18px,0)';
       trackAnim(el.animate(
         [{ opacity: 0, transform: fromT }, { opacity: 1, transform: 'none' }],
-        { duration: 720, delay: d, easing: cfg.ease, fill: 'backwards' }
+        { duration: tempoMs(720), delay: d, easing: cfg.ease, fill: 'backwards' }
       ));
     });
 
@@ -746,7 +759,7 @@
       const hasComma = numRaw.includes(',');
       const dec = numRaw.includes('.') ? numRaw.split('.')[1].length : 0;
       const target = parseFloat(numRaw.replace(/,/g, ''));
-      const dur = parseFloat(el.dataset.dur) || 960;
+      const dur = parseFloat(el.dataset.dur) || tempoMs(960);
       const delay = baseDelay + beatDelay(el, skipDeferred ? 280 : 60, sl);
       const fmt = v => {
         let s = dec > 0 ? v.toFixed(dec) : String(Math.round(v));
@@ -777,7 +790,7 @@
     // 5. True SVG stroke draw & progress rings ([data-draw])
     q('[data-draw]').forEach(el => {
       const delay = baseDelay + beatDelay(el, skipDeferred ? 280 : 80, sl);
-      const dur = parseFloat(el.dataset.dur) || 980;
+      const dur = parseFloat(el.dataset.dur) || tempoMs(980);
       if (el.getAttribute('data-draw') === 'ring') {
         const circ = parseFloat(el.dataset.circ || '0');
         const fin = parseFloat(el.dataset.ringFinal || '0');
@@ -807,7 +820,7 @@
     q('[data-grow]').forEach((el, idx) => {
       const dir = (el.getAttribute('data-grow') || 'x').toLowerCase();
       const delay = baseDelay + beatDelay(el, (skipDeferred ? 220 : 60) + idx * 120, sl);
-      const dur = parseFloat(el.dataset.dur) || 920;
+      const dur = parseFloat(el.dataset.dur) || tempoMs(920);
       if (el instanceof SVGElement) el.style.transformBox = 'fill-box';
       if (dir === 'x-left') {
         el.style.transformOrigin = 'right center';
@@ -828,7 +841,7 @@
     q('[data-wipe]').forEach(el => {
       const dir = (el.getAttribute('data-wipe') || 'right').toLowerCase();
       const delay = baseDelay + beatDelay(el, skipDeferred ? 280 : 60, sl);
-      const dur = parseFloat(el.dataset.dur) || 860;
+      const dur = parseFloat(el.dataset.dur) || tempoMs(860);
       const fromClip = dir === 'left' ? 'inset(0 0 0 100%)'
         : dir === 'down' ? 'inset(0 0 100% 0)'
         : dir === 'up' ? 'inset(100% 0 0 0)'
@@ -842,7 +855,7 @@
     // 8. Endpoint dot / arrowhead / badge crisp pop ([data-pop])
     q('[data-pop]').forEach(el => {
       const delay = baseDelay + beatDelay(el, skipDeferred ? 320 : 120, sl);
-      const dur = parseFloat(el.dataset.dur) || 440;
+      const dur = parseFloat(el.dataset.dur) || tempoMs(440);
       if (el instanceof SVGElement) {
         el.style.transformBox = 'fill-box';
         el.style.transformOrigin = 'center center';
@@ -856,7 +869,7 @@
     // 9. Target-lock concentric ripple ([data-ripple])
     q('[data-ripple]').forEach(el => {
       const delay = baseDelay + beatDelay(el, skipDeferred ? 560 : 160, sl);
-      const dur = parseFloat(el.dataset.dur) || 1050;
+      const dur = parseFloat(el.dataset.dur) || tempoMs(1050);
       const anim = trackAnim(el.animate(
         [
           { opacity: 0, transform: 'scale(0.35)' },
@@ -873,7 +886,7 @@
       const axis = (el.getAttribute('data-travel') || 'x').toLowerCase();
       const dist = parseFloat(el.dataset.travelDist || '800');
       const delay = baseDelay + beatDelay(el, skipDeferred ? 320 : 100, sl);
-      const dur = parseFloat(el.dataset.dur) || 2400;
+      const dur = parseFloat(el.dataset.dur) || tempoMs(2400);
       const p0 = 'translate3d(0,0,0)';
       const p1 = axis === 'y'
         ? 'translate3d(0,' + (dist * 0.05).toFixed(1) + 'px,0)'
@@ -897,7 +910,7 @@
     q('[data-nudge]').forEach(el => {
       const axis = (el.getAttribute('data-nudge') || 'x').toLowerCase();
       const delay = baseDelay + beatDelay(el, 1100, sl);
-      const dur = parseFloat(el.dataset.dur) || 920;
+      const dur = parseFloat(el.dataset.dur) || tempoMs(920);
       const frames = axis === 'y'
         ? [
             { transform: 'translate3d(0,0,0)' },
@@ -993,6 +1006,31 @@
       dstKids[i].style.fontWeight = kcs.fontWeight;
       dstKids[i].style.color = kcs.color;
       dstKids[i].style.marginLeft = kcs.marginLeft;
+    }
+    // A clone flies in #morph-layer, outside its slide, so rules scoped to that slide's own <style>
+    // no longer match it. For a composite element (one with element children) carry the layout and
+    // paint of the root and of every descendant inline, or the clone collapses mid-flight.
+    // Pseudo-elements cannot be carried this way: give those their styles in deck.css.
+    const sAll = src.querySelectorAll('*'), dAll = dst.querySelectorAll('*');
+    if (sAll.length && sAll.length === dAll.length && sAll.length <= 60) {
+      const rootExtra = ['boxSizing', 'backgroundImage', 'backgroundSize', 'backgroundPosition', 'backgroundRepeat',
+        'boxShadow', 'flexDirection', 'flexWrap', 'gridTemplateColumns', 'gridTemplateRows', 'overflow'];
+      for (const p of rootExtra) dst.style[p] = cs[p];
+      const deep = ['display', 'position', 'top', 'right', 'bottom', 'left', 'width', 'height', 'margin', 'padding',
+        'boxSizing', 'backgroundColor', 'backgroundImage', 'backgroundSize', 'backgroundPosition', 'backgroundRepeat',
+        'border', 'borderRadius', 'boxShadow', 'opacity', 'flexDirection', 'flexWrap', 'flex', 'alignItems', 'alignSelf',
+        'justifyContent', 'justifySelf', 'gap', 'gridTemplateColumns', 'gridTemplateRows', 'gridColumn', 'gridRow',
+        'transform', 'transformOrigin', 'overflow', 'whiteSpace', 'fontFamily', 'fontSize', 'fontWeight', 'fontStyle',
+        'letterSpacing', 'lineHeight', 'textAlign', 'color', 'fill', 'stroke', 'strokeWidth'];
+      for (let i = 0; i < sAll.length; i++) {
+        if (sAll[i].namespaceURI !== 'http://www.w3.org/1999/xhtml' && !(sAll[i] instanceof SVGElement)) continue;
+        const dcs = getComputedStyle(sAll[i]);
+        const html = !(sAll[i] instanceof SVGElement);
+        for (const p of deep) {
+          if (!html && (p === 'width' || p === 'height' || p === 'display' || p === 'position')) continue;
+          dAll[i].style[p] = dcs[p];
+        }
+      }
     }
   }
 

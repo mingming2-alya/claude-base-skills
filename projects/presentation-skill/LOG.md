@@ -2177,3 +2177,19 @@
   - 重打包 `outputs/deck-architect.skill`（87 檔，373.0 KB，與原始碼逐檔 SHA-256 一致）。
 - **同步的檔案**：`inputs/v6-revision-proposal.md`、`outputs/deck-architect-v6-draft/SKILL.md`、`CANDIDATES.md`、`outputs/deck-architect/{SKILL.md,assets/shell.css,scripts/check.mjs,templates/storyboard.yaml,references/motion-system.md}`、`outputs/deck-architect.skill`、`ROADMAP.md`、`STATUS.md`、`LOG.md`。
 - **下一步**：見 `STATUS.md`。白話版草稿要先通過「兩個模型 × 三種題型」的驗收才取代現行版。
+
+
+## 2026-12-06｜同日第二段：問答不設上限寫回草稿 × 動態倍速與變形複本樣式 × references 數字規則盤點 × 驗收延後 ✅
+
+- **使用者的修正與決定**：
+  1. 指出「新訂的四題」不能變成第一段問答的上限，原本 Gate 1a／1b 的問法本來就不限題數。確認：四題是給審查成品的一方用的；草稿第一段已改寫為「照 `grill.md` 問，不設輪數與題數上限，四件事是下限，敘事骨架與逐頁清單是兩次確認」。
+  2. 同意用一個子代理做獨立審查。
+  3. 驗收題型四種都選（技術／架構審查提案、跨單位例會匯報、定期進度更新、一頁式經驗分享），但指出目前沒有其他真實需求，用過去經驗模擬會有誤差。決定：**驗收延後**，等下一份不同題型的真實簡報，直接用白話版草稿跑，當作第一次跨題型驗收。
+- **本段落地**：
+  - `assets/runtime.js`：新增 `--motion-tempo`（範圍 0.5–3）。影響描線、生長、揭露、計數、圓點、分拍、交錯與按鍵步進的預設時長；`data-dur` 等明寫的值不變。實測：`v48-regression` 預設描線 980ms、生長 920ms，設 2 之後為 1,960ms、1,840ms。
+  - `assets/runtime.js`：跨頁變形複本改為帶上根元素與所有子孫（最多 60 個）的版面與外觀。實測：把一個含三條色線的複合記號的樣式限定在投影片範圍內，飛行中的複本子元素仍有正確的尺寸與底色（修改前會塌成 0）。
+  - `references/motion-system.md`：補 `--motion-tempo` 說明，並註明表中數字是預設值不是上限；更新變形複本的說明。
+  - `inputs/v6-references-rule-audit.md`：數字規則盤點與分類建議。其中「與實測衝突」五項：動效時長上限、`0-step` 拍距、正文 18px 下限、移動亮球反模式、按鍵步數上限。
+  - 回歸：四份範例重新組裝後 `check.mjs --jpg --motion --pdf` 全數 0 錯誤、動態檢核全過。重打包 `outputs/deck-architect.skill`。
+- **同步的檔案**：`outputs/deck-architect/{assets/runtime.js,references/motion-system.md}`、`outputs/deck-architect.skill`、`outputs/deck-architect-v6-draft/SKILL.md`、`inputs/v6-references-rule-audit.md`、`CANDIDATES.md`、`STATUS.md`、`LOG.md`。
+- **下一步**：獨立審查結果回來後，記錄四題的鑑別力並修簡報；references 先改「與實測衝突」一類（待使用者同意）。
