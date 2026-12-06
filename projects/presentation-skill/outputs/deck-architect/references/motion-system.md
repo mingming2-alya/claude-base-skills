@@ -65,6 +65,11 @@
 | `data-morph="key"` | 前後頁同 `key` 元素跨頁 FLIP 平滑變形 | `--morph-ms`（預設 `780`） | 各自正常顯示 |
 | `.live-ctrl` ＋ `.live-only` | 現場互動控件防誤翻隔離＋列印自動隱藏控制列 | 頁內 `<script>` 監聽 `input` 即時重算 | 隱藏 `.live-only` 外殼 |
 
+**兩個寫頁面時會踩到的底盤行為（實測 #2 第三輪發現）**
+
+- **`data-morph` 元素的樣式要寫在 `deck.css`，不要只寫在頁內 `<style>`。** 跨頁變形時，飛行中的複本掛在投影片外的 `#morph-layer`，頁內樣式的作用範圍只到該頁，複本吃不到：根元素只保留字體、顏色、背景、邊框與內距，子元素只保留字體與顏色，偽元素（`::before`／`::after`）完全不保留。沒照做的結果是換頁瞬間元素變形或消失。純文字元素不受影響。
+- **頁內 `<script>` 不要用 `document.currentScript.closest('.slide')` 找自己那一頁。** 組裝後腳本被搬到文件尾端統一執行，這個寫法會拿到 `null`。改用該頁才有的選擇器往上找，例如 `document.querySelector('.my-chart').closest('.slide')`。
+
 ---
 
 ## 五、三層按需引擎與外掛生命週期契約

@@ -2149,3 +2149,31 @@
 - **同步的檔案**：`STATUS.md`、`LOG.md`。
 - **下一步**：擇期將上述 `shell.css` 列印權重修補＋`check.mjs --pdf` 頁數驗證回補至 `deck-architect` 底盤並重打包，隨後推進 **Phase D（補齊其餘 8 款風格）** 或 **Phase E（原生可編輯 PPTX 獨立技能與搬進 `skills/` 全域安裝）**。
 
+
+
+## 2026-12-06｜實測 #2 第三輪重做（去敏紀錄）× v6 改版方向定案 × 底盤四項客觀檢查與列印修補 ✅
+
+- **背景（完全去敏，真實檔案與成品全數留在 repo 外，公開 repo 零寫入）**：使用者認為實測 #2 既有成品沒有給高階主管年度報告的專業感，改在另一個環境、用另一個模型重做。骨架由使用者指定為「業務全貌 → 三條並列路線（各自成果與次年規劃）→ 分工與需要協助」，共 21 頁。
+- **使用者的回饋（依時間，去敏）**：
+  1. 太素，風格套到別的單位也適用，看不出軟體研發的特色。
+  2. 三條路線要各有特色；之後又指出三個章節開場頁「只是換了顏色」。
+  3. 模型跳過了技能的多位 Builder 步驟，動效也用得太少、太快。
+  4. 審查時看到缺點卻沒有先修就交出來。
+  5. 全貌頁動畫的出現順序跟內容順序不合。
+  6. 章內各頁看不出跟開場頁的關係；不想講完一個案例再翻回開場頁。
+  7. 標題附近的小字太多；前面講過的概念後面不要再講。
+  8. 某一頁左邊很擠、右邊很空；清單頁亂亂的、空空的。
+- **流程面的三件事**：主模型跳過多位 Builder 步驟而沒人發現；子代理把使用者的用量額度用完，工作中斷，之後改由主模型自己做；工作紀錄因為當時只有唯讀權限，沒能同步回 repo（本段補記）。
+- **收尾時的討論與決策**：
+  - 使用者問技能該怎麼改。初版提案是「把規則換成看成品的測試」，並把頁首等做成共用元件、流程縮成三條、空白比例寫進腳本。
+  - 使用者指出初版提案在題目上過擬合（把主角寫死成「單位」）。修正為「主角」隨題型而定，並承認這一輪的教訓全部來自同一份簡報，只能先當候選。
+  - 使用者帶來另一個模型的評審。接受它的三點反對（共用外殼會有模板味、流程不能砍掉對焦故事、留白比例不該硬驗），並補回它在改寫時掉了的三樣（換主角測試、跨頁重複、動畫出現順序）與兩個洞（子代理條件少了用量、篇幅上限只管 `SKILL.md`）。
+  - **使用者決定**：四件事都做（合併版提案、白話版草稿、工程修補與四項檢查、候選清單），並由模型直接更新 repo；子代理每次開工都用表單問一次。
+- **本段落地**：
+  - `assets/shell.css`：列印規則補上與舞台規則同權重的 `#stage > .slide`，並讓最後一頁不多出空白頁。
+  - `scripts/check.mjs`：Playwright 後端列印完還原螢幕媒體；新增 `loadDeckConfig`（讀同資料夾 `storyboard.yaml` 的 `meta.min_font` 與 `constraints.forbidden`，旗標 `--min-font`、`--forbid` 可覆寫）；PDF 頁數核對；禁用詞全文掃描；文字重疊（用字的實際範圍算，疊放卡片、比較圖層、被裁切或模糊的背景字不算，刻意疊放可加 `data-overlap-ok`）；可調字級下限。
+  - `templates/storyboard.yaml`：補 `meta.min_font` 註解。`references/motion-system.md`：補兩個寫頁面會踩到的底盤行為。`SKILL.md`：Gate 3 補一句說明四項新檢查。
+  - 驗證：`v48-regression`、`v45-modular-demo`、`v44-keynote-demo`、`v4-alive-demo`、`annual-section` 五份範例重新組裝後跑 `check.mjs --jpg --motion --pdf`，PDF 頁數 9／6／7／8／4 全對，前四份 0 錯誤；`annual-section` 的 3 項對比不足在修補前就存在。21 頁真實簡報設 `min_font: 24`、6 項禁用詞，移除簡報自己的列印修補後重跑，0 錯誤、PDF 21 頁、最低對比 4.63:1。文字重疊檢查第一版在兩份範例誤報（疊放卡片、比較圖層），加上圖層判斷後 0 誤報。
+  - 重打包 `outputs/deck-architect.skill`（87 檔，373.0 KB，與原始碼逐檔 SHA-256 一致）。
+- **同步的檔案**：`inputs/v6-revision-proposal.md`、`outputs/deck-architect-v6-draft/SKILL.md`、`CANDIDATES.md`、`outputs/deck-architect/{SKILL.md,assets/shell.css,scripts/check.mjs,templates/storyboard.yaml,references/motion-system.md}`、`outputs/deck-architect.skill`、`ROADMAP.md`、`STATUS.md`、`LOG.md`。
+- **下一步**：見 `STATUS.md`。白話版草稿要先通過「兩個模型 × 三種題型」的驗收才取代現行版。

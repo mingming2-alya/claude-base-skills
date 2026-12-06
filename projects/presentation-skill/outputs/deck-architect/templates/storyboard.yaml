@@ -29,6 +29,7 @@ structure:
   direction: 過去 → 未來
   axis_note: ""
   sensitivity: false                 # 有人際顧慮設 true（禁止價值軸並警告「你們」）
+  # min_font: 24                    # 選填：正文最小字級下限（px）。預設 18；遠距投影、大會議室設 24。check.mjs 會照這個值驗
 
 # 來自 brief.md 的限制與地雷：limitations 與補充口徑放 notes 或 appendix 即通過，不強迫塞入主頁畫布
 constraints:

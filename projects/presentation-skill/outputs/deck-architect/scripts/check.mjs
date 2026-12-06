@@ -21,7 +21,7 @@
  * to a zero-dependency Chromium CDP driver (Node 22+ built-in WebSocket + system Chromium).
  */
 import { createRequire } from 'module';
-import { spawn } from 'child_process';
+import { spawn, execFileSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 import { pathToFileURL } from 'url';
@@ -115,6 +115,8 @@ async function createPlaywrightDriver() {
     async pdf(outPath) {
       await page.emulateMedia({ media: 'print' });
       await page.pdf({ path: outPath, width: '1920px', height: '1080px', printBackground: true });
+      // Restore screen media: later checks (e.g. the 390px mobile fit) must not run under print styles.
+      await page.emulateMedia({ media: 'screen' });
     },
     async close() { await browser.close(); },
   };
@@ -284,6 +286,28 @@ async function createCdpDriver() {
   };
 }
 
+// Per-deck check settings. Read from the storyboard.yaml next to deck.html (never embedded in
+// deck.html itself, so the forbidden list does not travel with the deliverable); CLI flags override.
+function loadDeckConfig(filePath, argv = []) {
+  const cfg = { minFont: 18, minFontFrom: '預設', forbidden: [], forbiddenFrom: '' };
+  const sb = path.join(path.dirname(path.resolve(filePath)), 'storyboard.yaml');
+  if (fs.existsSync(sb)) {
+    const py = "import sys,json,yaml\nd=yaml.safe_load(open(sys.argv[1],encoding='utf-8')) or {}\nm=d.get('meta') or {}\nc=d.get('constraints') or {}\nprint(json.dumps({'min_font':m.get('min_font'),'forbidden':[str(x).strip() for x in (c.get('forbidden') or []) if str(x).strip()]}))";
+    try {
+      const j = JSON.parse(execFileSync('python3', ['-c', py, sb], { encoding: 'utf8', timeout: 15000, stdio: ['ignore', 'pipe', 'ignore'] }));
+      const mf = Number(j.min_font);
+      if (Number.isFinite(mf) && mf >= 12 && mf <= 96) { cfg.minFont = mf; cfg.minFontFrom = 'meta.min_font'; }
+      if (Array.isArray(j.forbidden) && j.forbidden.length) { cfg.forbidden = j.forbidden; cfg.forbiddenFrom = 'constraints.forbidden'; }
+    } catch { /* no python / no yaml / malformed storyboard: keep defaults, lint.py reports the real problem */ }
+  }
+  const flag = name => { const i = argv.indexOf(name); return i >= 0 ? argv[i + 1] : undefined; };
+  const mf = Number(flag('--min-font'));
+  if (Number.isFinite(mf) && mf >= 12 && mf <= 96) { cfg.minFont = mf; cfg.minFontFrom = '--min-font'; }
+  const fb = flag('--forbid');
+  if (fb) { cfg.forbidden = fb.split(',').map(x => x.trim()).filter(Boolean); cfg.forbiddenFrom = '--forbid'; }
+  return cfg;
+}
+
 async function openDriver() {
   const pw = await createPlaywrightDriver();
   return pw || createCdpDriver();
@@ -336,11 +360,12 @@ function parseColorStops(bgImage) {
 }
 
 // ----------------------------------------------------------------------------- slide inspection
-async function auditCurrentSlide(driver, shotPath, shotType = 'png') {
+async function auditCurrentSlide(driver, shotPath, shotType = 'png', cfg = {}) {
   await driver.evaluate(() => { if (typeof window.__deckFit === 'function') window.__deckFit(); }).catch(() => {});
   await driver.wait(120);
 
-  const meta = await driver.evaluate(() => {
+  const meta = await driver.evaluate((auditCfg) => {
+    const MIN_FS = (auditCfg && Number(auditCfg.minFont)) || 18;
     const sl = document.querySelector('.slide.active') || document.querySelector('.slide');
     if (!sl) return { missing: true };
     const sr = sl.getBoundingClientRect();
@@ -470,6 +495,26 @@ async function auditCurrentSlide(driver, shotPath, shotType = 'png') {
     const runs = [];
     const seenBounds = new Set();
     const seenSmall = new Set();
+    const inkBoxes = [];
+    const effOpacity = el => { let o = 1; for (let n = el; n && n !== sl.parentElement; n = n.parentElement) o *= parseFloat(getComputedStyle(n).opacity || '1'); return o; };
+    // Layered surfaces are not collisions: stacked cards, compare layers and toggled panels put one
+    // run on an opaque (or clipped) surface that sits over the other run on purpose.
+    const layeredOver = (X, Y) => {
+      const cx = (Y.l + Y.r) / 2, cy = (Y.t + Y.b) / 2;
+      for (let n = X.el; n && n !== sl && !n.contains(Y.el); n = n.parentElement) {
+        const c = getComputedStyle(n);
+        if (c.visibility === 'hidden' || c.display === 'none') return true;
+        if (c.clipPath && c.clipPath !== 'none') return true;
+        if (c.filter && c.filter.includes('blur(')) return true;   // defocused backdrop, not meant to be read
+        const bg = toRgba(c.backgroundColor);
+        const solid = (bg && bg[3] >= 0.6) || (c.backgroundImage && c.backgroundImage !== 'none')
+          || (c.backdropFilter && c.backdropFilter !== 'none');
+        if (!solid) continue;
+        const r = n.getBoundingClientRect();
+        if (cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom) return true;
+      }
+      return false;
+    };
     const collectRunsIn = (root, isChrome) => {
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
       while (walker.nextNode()) {
@@ -489,9 +534,18 @@ async function auditCurrentSlide(driver, shotPath, shotType = 'png') {
         const fs = parseFloat(cs.fontSize) / scale;
         const fw = parseInt(cs.fontWeight, 10) || 400;
         const isFinePrint = isChrome || Boolean(el.closest('.source,.pageno,.foot,[data-role="source"],figcaption,small'));
-        if (fs < (isFinePrint ? 16 : 18) && !seenSmall.has(txt.slice(0, 14))) {
+        if (fs < (isFinePrint ? 16 : MIN_FS) - 0.25 && !seenSmall.has(txt.slice(0, 14))) {
           seenSmall.add(txt.slice(0, 14));
-          issues.push(`文字太小（${fs.toFixed(0)}px）：「${txt.slice(0, 18)}」`);
+          issues.push(`文字太小（${fs.toFixed(0)}px，下限 ${isFinePrint ? 16 : MIN_FS}px）：「${txt.slice(0, 18)}」`);
+        }
+        // Glyph boxes for the text-collision check: the line box is taller than the glyphs, so two
+        // tight lines "overlap" by their boxes while the ink never touches. Keep ~0.9em around the middle.
+        if (!isChrome && txt.length >= 2 && !el.closest('[data-step-only], [data-overlap-ok], [data-bleed], svg.scene, .asset-slot, [data-typewriter]')) {
+          const half = fs * scale * 0.45;
+          for (const r of rects) {
+            const mid = (r.top + r.bottom) / 2;
+            inkBoxes.push({ el, text: txt.slice(0, 14), fs, l: r.left + 1, r: r.right - 1, t: mid - half, b: mid + half });
+          }
         }
         for (const r of rects) {
           // Trim CJK font ascent/descent box padding for fair boundary check
@@ -532,6 +586,33 @@ async function auditCurrentSlide(driver, shotPath, shotType = 'png') {
       }
     };
     collectRunsIn(sl, false);
+
+    // 6b. Text-on-text collisions (glyph boxes of two different, non-nested text elements)
+    const seenPair = new Set();
+    let hardHits = 0, softHits = 0;
+    for (let a = 0; a < inkBoxes.length; a++) {
+      for (let b = a + 1; b < inkBoxes.length; b++) {
+        const A = inkBoxes[a], B = inkBoxes[b];
+        if (A.el === B.el || A.el.contains(B.el) || B.el.contains(A.el)) continue;
+        const w = Math.min(A.r, B.r) - Math.max(A.l, B.l);
+        const h = Math.min(A.b, B.b) - Math.max(A.t, B.t);
+        if (w <= 2 || h <= 2) continue;
+        const share = (w * h) / Math.min((A.r - A.l) * (A.b - A.t), (B.r - B.l) * (B.b - B.t));
+        if (share < 0.2) continue;
+        const key = A.text + '|' + B.text;
+        if (seenPair.has(key)) continue;
+        seenPair.add(key);
+        if (effOpacity(A.el) < 0.35 || effOpacity(B.el) < 0.35) continue;      // faded backdrop text
+        if (layeredOver(A, B) || layeredOver(B, A)) continue;
+        const bigOverSmall = Math.max(A.fs, B.fs) / Math.min(A.fs, B.fs) >= 3;   // oversized backdrop numeral
+        if (share >= 0.5 && !bigOverSmall) {
+          if (hardHits++ < 3) issues.push(`文字互相重疊（${Math.round(share * 100)}%）：「${A.text}」×「${B.text}」`);
+        } else if (softHits++ < 3) {
+          warnings.push(`文字可能相疊（${Math.round(share * 100)}%）：「${A.text}」×「${B.text}」；若為刻意疊放，加 data-overlap-ok`);
+        }
+      }
+    }
+
     const stageEl = document.getElementById('stage');
     if (stageEl && !stageEl.classList.contains('hide-nav')) {
       for (const navId of ['nav', 'tabs']) {
@@ -548,7 +629,7 @@ async function auditCurrentSlide(driver, shotPath, shotType = 'png') {
     const slots = [...sl.querySelectorAll('[data-slot]')].map(e => e.getAttribute('data-slot'));
 
     return { missing: false, kind, issues, warnings, runs, slots };
-  });
+  }, { minFont: cfg.minFont || 18 });
 
   if (meta.missing) return { kind: 'none', issues: ['找不到 .slide 元素'], warnings: [], minContrast: 0, runs: 0, slots: [] };
 
@@ -1788,7 +1869,7 @@ async function runDeckOrSingleMode(driver, targetFile, opts) {
 
   if (!isDeck) {
     const outImg = opts.out ? path.resolve(opts.out) : filePath.replace(/\.html$/, opts.jpg ? '.jpg' : '.png');
-    const res = await auditCurrentSlide(driver, outImg, opts.jpg ? 'jpeg' : 'png');
+    const res = await auditCurrentSlide(driver, outImg, opts.jpg ? 'jpeg' : 'png', opts.cfg);
     const jsErrs = driver.getErrors();
     if (jsErrs.length) res.issues.push(...jsErrs.map(e => `腳本錯誤：${e}`));
     console.log(`${path.basename(filePath)}  ${res.issues.length ? 'FAIL' : 'OK'}  (min contrast ${res.minContrast.toFixed(2)}, ${res.runs} runs)`);
@@ -1810,16 +1891,54 @@ async function runDeckOrSingleMode(driver, targetFile, opts) {
     await driver.wait(120);
     const ext = opts.jpg ? 'jpg' : 'png';
     const shot = path.join(outDir, `slide-${String(i + 1).padStart(2, '0')}.${ext}`);
-    const res = await auditCurrentSlide(driver, shot, opts.jpg ? 'jpeg' : 'png');
+    const res = await auditCurrentSlide(driver, shot, opts.jpg ? 'jpeg' : 'png', opts.cfg);
     if (res.minContrast > 0) minDeckContrast = Math.min(minDeckContrast, res.minContrast);
     if (res.issues.length) problems.push({ slide: i + 1, kind: res.kind, issues: res.issues, minContrast: res.minContrast });
     if (res.warnings.length) allWarnings.push({ slide: i + 1, warnings: res.warnings });
     if (res.slots.length) allSlots.push(...res.slots.map(s => `第 ${i + 1} 頁：${s}`));
   }
 
+  const deckIssues = [];
+  const deckFacts = [];
   if (opts.pdf) {
-    await driver.pdf(path.join(path.dirname(filePath), 'deck.pdf'));
+    const pdfPath = path.join(path.dirname(filePath), 'deck.pdf');
+    await driver.pdf(pdfPath);
+    // One page per slide. A print rule that loses to the stage's absolute positioning stacks the
+    // whole deck onto a single sheet without any error, so count the page objects.
+    const raw = fs.readFileSync(pdfPath).toString('latin1');
+    const pages = (raw.match(/\/Type\s*\/Page(?![A-Za-z])/g) || []).length;
+    if (!pages) deckFacts.push('PDF 頁數：無法從檔案判讀（頁面物件被壓縮），請人工確認');
+    else if (pages !== count) deckIssues.push(`PDF 頁數 ${pages} 不等於投影片頁數 ${count}：列印樣式沒有讓每張投影片各佔一頁（檢查 @media print 的 .slide 規則是否被舞台定位蓋過）`);
+    else deckFacts.push(`PDF 頁數 ${pages}＝投影片頁數 ${count}`);
   }
+
+  const cfg = opts.cfg || {};
+  if (cfg.forbidden && cfg.forbidden.length) {
+    // Whole document, not just what is on screen: drawers, step-hidden blocks, speaker notes,
+    // embedded data and accessibility labels all ship inside deck.html.
+    const hits = await driver.evaluate((words) => {
+      const ATTR = /^(aria-label|title|alt|placeholder|value|data-(note|notes|label|tip|title|text|caption|count-suffix|count-prefix))$/;
+      const textOf = root => {
+        let s = root.textContent || '';
+        const els = root.querySelectorAll ? [root, ...root.querySelectorAll('*')] : [];
+        for (const n of els) for (const at of (n.attributes || [])) if (ATTR.test(at.name)) s += '\n' + at.value;
+        return s;
+      };
+      const slides = (window.__deck && window.__deck.slides) || [...document.querySelectorAll('.slide')];
+      const perSlide = slides.map(textOf);
+      const whole = textOf(document.documentElement);
+      const out = [];
+      for (const w of words) {
+        const at = perSlide.map((t, i) => (t.includes(w) ? i + 1 : 0)).filter(Boolean);
+        if (at.length) out.push({ word: w, where: at.map(n => `第 ${n} 頁`).join('、') });
+        else if (whole.includes(w)) out.push({ word: w, where: '投影片以外（講者備註、抽屜或內嵌資料）' });
+      }
+      return out;
+    }, cfg.forbidden);
+    for (const h of hits) deckIssues.push(`出現禁用說法「${h.word}」：${h.where}（含畫面外的隱藏區塊與備註）`);
+    deckFacts.push(`禁用詞 ${cfg.forbidden.length} 項（${cfg.forbiddenFrom}）：全文命中 ${hits.length} 項`);
+  }
+  deckFacts.push(`正文最小字級下限 ${cfg.minFont || 18}px（${cfg.minFontFrom || '預設'}）`);
 
   const liveliness = await driver.evaluate(() => {
     const sls = window.__deck.slides.filter(s => s.dataset.appendix !== '1');
@@ -1914,11 +2033,13 @@ async function runDeckOrSingleMode(driver, targetFile, opts) {
     `後端：${driver.name}｜共 ${count} 頁（\`?still=1\` 靜態定格實測），截圖在 \`check/\`。全簡報最低文字對比：${Number.isFinite(minDeckContrast) ? minDeckContrast.toFixed(2) + ':1' : '—'}。`,
     '',
   ];
+  if (deckFacts.length) lines.push(...deckFacts.map(f => `- ${f}`), '');
   if (jsErrs.length) lines.push('## 主控台／腳本錯誤', ...jsErrs.map(e => `- ${e}`), '');
   const notices = typeof driver.getNotices === 'function' ? driver.getNotices() : [];
   if (notices.length) lines.push('## 提示', ...notices.map(n => `- ${n}`), '');
-  if (problems.length) {
+  if (problems.length || deckIssues.length) {
     lines.push('## 問題（需修正）');
+    for (const d of deckIssues) lines.push(`- 全冊：${d}`);
     for (const p of problems) {
       lines.push(`- 第 ${p.slide} 頁（${p.kind}，最低對比 ${p.minContrast.toFixed(2)}:1）`);
       for (const x of p.issues) lines.push(`  - ${x}`);
@@ -1980,7 +2101,7 @@ async function runDeckOrSingleMode(driver, targetFile, opts) {
   fs.writeFileSync(path.join(outDir, 'report.md'), reportText);
   console.log(reportText);
   const motionFailed = motionReport ? motionReport.failures.length > 0 : false;
-  return (problems.length || jsErrs.length || motionFailed) ? 1 : 0;
+  return (problems.length || deckIssues.length || jsErrs.length || motionFailed) ? 1 : 0;
 }
 
 // ----------------------------------------------------------------------------- CLI
@@ -2002,12 +2123,13 @@ async function main() {
       await driver.close();
       process.exit(code);
     }
-    const target = argv.find((a, idx) => !a.startsWith('--') && !(outIdx >= 0 && idx === outIdx + 1));
+    const valueFlags = ['--out', '--min-font', '--forbid'];
+    const target = argv.find((a, idx) => !a.startsWith('--') && !(idx > 0 && valueFlags.includes(argv[idx - 1])));
     if (!target) {
-      console.error('用法：node check.mjs path/to/deck.html [--motion] [--pdf] [--jpg] | node check.mjs --sheet path/to/samples_dir');
+      console.error('用法：node check.mjs path/to/deck.html [--motion] [--pdf] [--jpg] [--min-font 24] [--forbid 詞1,詞2] | node check.mjs --sheet path/to/samples_dir');
       process.exit(2);
     }
-    const code = await runDeckOrSingleMode(driver, target, { pdf, jpg, motion, out });
+    const code = await runDeckOrSingleMode(driver, target, { pdf, jpg, motion, out, cfg: loadDeckConfig(target, argv) });
     await driver.close();
     process.exit(code);
   } catch (err) {

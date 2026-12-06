@@ -853,6 +853,11 @@ body.hide-ctrl #deck-progress {
     transform: none !important;
     clip-path: none !important;
   }
+  /* The stage rule `#stage > .slide { position: absolute; inset: 0 }` outranks the plain `.slide`
+     selector above. Without this same-weight override every slide stays stacked at the top of the
+     first sheet and a multi-page deck prints as one page. */
+  #stage > .slide { position: relative; inset: auto; break-after: page; page-break-after: always; }
+  #stage > .slide:last-of-type { break-after: auto; page-break-after: auto; }
   .slide * { animation: none !important; transition: none !important; }
   .slide [data-focus] { opacity: 1 !important; transform: none !important; box-shadow: none !important; }
   .slide [data-step-hidden="1"] { display: none !important; }

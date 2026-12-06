@@ -105,7 +105,7 @@ decks/<name>/
    python3 <skill>/scripts/assemble.py decks/<name>/storyboard.yaml --write-upgrade-list
    node <skill>/scripts/check.mjs decks/<name>/deck.html --jpg --motion --pdf
    ```
-   - `check.mjs` 嚴守**物理與工程真壞掉**邊界（像素 WCAG、溢出、`<18px`、JS 錯誤、`#stage > .slide` 非 `absolute`、禁 `<g data-draw>`、全場 `data-step` 實測與 `check/filmstrip-sXX.jpg` 分鏡條）。必須 0 錯誤通過。
+   - `check.mjs` 嚴守**物理與工程真壞掉**邊界（像素 WCAG、溢出、`<18px`、JS 錯誤、`#stage > .slide` 非 `absolute`、禁 `<g data-draw>`、全場 `data-step` 實測與 `check/filmstrip-sXX.jpg` 分鏡條）。必須 0 錯誤通過。另有四項全冊客觀檢查：`--pdf` 核對 PDF 頁數等於投影片頁數；同資料夾 `storyboard.yaml` 的 `constraints.forbidden` 全文掃描（含抽屜、隱藏步驟、講者備註、無障礙標籤）；文字互相重疊；`meta.min_font` 可調正文字級下限（預設 `18`，遠距投影設 `24`）。
 3. **單輪有界只讀 Critic**：派 **1 位乾淨只讀 Critic 子代理**檢視 `check/slide-*.jpg` ＋ `check/filmstrip-sXX.jpg` ＋ `slide_plan` ＋ `lint.py` 軟提醒（重點把關自明三律、視距階梯大舞台佔比、`0-step` 閱讀拍序與單一導航控鍵；每關最多派 Builder 自修 1 輪即停）。
 4. **⛔ Gate 3 交付與乾淨收尾在 HTML**：
    - 交付 `deck.html`、`deck.pdf`、操作快捷鍵（`← →`、`G`、`A`、`L`、`S`、`N`、`B`、`P`）與品管摘要。遠端／雲端沙盒環境下，預覽卡片直開目標 `deck.html`（禁巢狀 `<iframe>`），以支援 `HEAD` 之多執行緒常駐伺服器提供 `Content-Disposition: attachment` 一鍵下載頁（與阻塞式表單分開回合避免中斷）或經授權上傳雲端交付。
