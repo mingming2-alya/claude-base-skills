@@ -2206,3 +2206,13 @@
 - **本段落地**：`outputs/deck-architect-v6-draft/SKILL.md` 的審查題改寫為逐頁四題（瞇眼、換主角、新資訊、動線）＋整份四題（目標對照、跨頁一致、承接、換色），並寫明要給審查者哪些材料；`scripts/check.mjs` 開跑前清掉舊分鏡與超出頁數的舊截圖；`CANDIDATES.md` 記下每題的實測結果與四個新的工程項目（每步一格的分鏡、元素出現順序清單、樣式撞名檢查）。重打包 `outputs/deck-architect.skill`。
 - **提醒**：這仍是同一份簡報、同一位審查者的一次結果。題目的改寫留在草稿與候選清單，要在另一種題型再測。
 - **同步的檔案**：`outputs/deck-architect-v6-draft/SKILL.md`、`outputs/deck-architect/scripts/check.mjs`、`outputs/deck-architect.skill`、`CANDIDATES.md`、`STATUS.md`、`LOG.md`。
+
+
+## 2026-12-07｜審查後的決定 × references 盤點更正（這一輪不改 references）✅
+
+- **使用者的決定（去敏）**：一頁的主角由工程指標改成落地結果；拿掉長條圖旁一欄會引來追問的數字；三張留框頁維持（照原決定，同結構留框給窗口填）；開場頁負責人維持原位置；兩頁的兩套名詞是上下層關係，已在案例頁標出所屬。
+- **使用者的提問**：「references 那五條改了會不會過擬合？」
+- **重看後的更正**：初版把五條列為「與實測衝突、建議優先改」，其中三條分類錯誤。拍距 ≥350–500ms 是下限，實測的 1,200ms 符合；按鍵步數上限 5，實測只用到 4；移動亮球只有一個反例。真正衝突的兩條（動效時長範圍、18px 下限）已在前一段用放寬的方式處理（`--motion-tempo`、`meta.min_font`，預設值都沒變）。
+- **記下的判斷方式**：把寫死的數字放寬成可調的預設值，不會過擬合；依一份簡報的反例改寫規則或加條件，才會。
+- **決定**：references 這一輪不改。移動亮球的反例記進 `CANDIDATES.md`。
+- **同步的檔案**：`inputs/v6-references-rule-audit.md`、`CANDIDATES.md`、`STATUS.md`、`LOG.md`。
