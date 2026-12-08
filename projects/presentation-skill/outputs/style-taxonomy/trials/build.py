@@ -4,7 +4,18 @@ import pathlib
 
 HERE = pathlib.Path(__file__).parent
 
+# 選配外掛的載入方式：cdn（播放時連網載入，檔案小）或 inline（包進檔案，離線也能播）。
+# python3 build.py          → index.html（cdn）
+# python3 build.py --inline → index-offline.html（inline，約多 0.6 MB）
+PLUGIN_CDN = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
+PLUGIN_FILE = "vendor/three-r128.min.js"
+EXTRA = {
+    "ex3": '<button type="button" id="ex3-toggle" hidden>合起來／拆開</button><span class="st" id="ex3-status">外掛載入中；載入前顯示的是基本做法。</span>',
+}
+
 TRIALS = [
+    ("ex3", "拆解製圖：3D 拆解模型＋選配外掛", "外掛：瀏覽器裡的真 3D（three.js）｜沒載入時退回下一張的平面等角圖",
+     "同一頁內容接上選配外掛。模型可以拖曳轉動，按鈕可以合起來再拆開。沒有網路或開不了 3D 時，顯示的就是基本做法。"),
     ("ex", "拆解製圖：3D 拆解模型", "材料：架構與組成、流程步驟｜帶點創意｜場面一般",
      "原本的媒材是產品的拆解圖。一個東西一層一層浮開，每層拉一條引線標出名稱與規格。"),
     ("as", "拆解製圖：ASCII 字元圖", "材料：架構與組成、流程步驟｜帶點創意｜場面一般",
@@ -45,7 +56,8 @@ h1{font-size:28px;font-weight:900;line-height:1.3}
 .trial>p{margin:6px 0 12px;color:var(--sub);max-width:42em}
 .shell{position:relative;aspect-ratio:16/9;width:100%;overflow:hidden;background:#000;border-radius:6px}
 .scale{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
-.ctl{display:flex;gap:10px;margin-top:10px}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px}
+.ctl .st{font-size:14.5px;color:var(--sub)}
 .ctl button{font:inherit;font-weight:700;font-size:15px;padding:8px 16px;border:1px solid var(--accent);border-radius:999px;background:var(--accent);color:var(--bg);cursor:pointer}
 .ctl button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -54,7 +66,7 @@ h1{font-size:28px;font-weight:900;line-height:1.3}
 <body>
 <main>
 <h1>招牌頁試作：每一張的骨架都從原本的媒材長出來</h1>
-<p class="lead">每張是一頁 16:9 簡報，內容是虛構的示範。畫面先顯示完成的樣子，按「播放動態」看進場順序。手機橫放看比較清楚。最上面三張是這一批新做的，下面三張是先前的試作。</p>
+<p class="lead">每張是一頁 16:9 簡報，內容是虛構的示範。畫面先顯示完成的樣子，按「播放動態」看進場順序。手機橫放看比較清楚。第一張是選配外掛的試作，接著三張是這一批新做的，最後三張是先前的試作。</p>
 """
 
 SECTION = """
@@ -64,7 +76,7 @@ SECTION = """
   <div class="shell"><div class="scale">
 {body}
   </div></div>
-  <div class="ctl"><button type="button" id="play-{key}" data-play="t-{key}">播放動態</button></div>
+  <div class="ctl"><button type="button" id="play-{key}" data-play="t-{key}">播放動態</button>{extra}</div>
 </section>
 """
 
@@ -95,13 +107,22 @@ TAIL = """
 """
 
 def main():
+    import sys
+    inline = "--inline" in sys.argv
     parts = [HEAD]
     for key, name, tags, how in TRIALS:
         body = (HERE / f"{key}.html").read_text(encoding="utf-8")
-        parts.append(SECTION.format(key=key, name=name, tags=tags, how=how, body=body))
-    parts.append(TAIL)
-    (HERE / "index.html").write_text("".join(parts), encoding="utf-8")
-    print("built", len(TRIALS))
+        parts.append(SECTION.format(key=key, name=name, tags=tags, how=how, body=body, extra=EXTRA.get(key, "")))
+    if inline:
+        lib = (HERE / PLUGIN_FILE).read_text(encoding="utf-8")
+        assert "</script" not in lib
+        plugin = "<script>\n" + lib + "\n</script>\n<script>window.__ex3init && window.__ex3init();</script>\n"
+    else:
+        plugin = f'<script src="{PLUGIN_CDN}" async onload="window.__ex3init && window.__ex3init()" onerror="window.__ex3fail && window.__ex3fail()"></script>\n'
+    parts.append(TAIL.replace("</main>", plugin + "</main>"))
+    out = "index-offline.html" if inline else "index.html"
+    (HERE / out).write_text("".join(parts), encoding="utf-8")
+    print("built", len(TRIALS), out)
 
 if __name__ == "__main__":
     main()

@@ -24,7 +24,8 @@ h1{font-size:28px;font-weight:900;line-height:1.3}
 .trial>p{margin:6px 0 12px;color:var(--sub);max-width:42em}
 .shell{position:relative;aspect-ratio:16/9;width:100%;overflow:hidden;background:#000;border-radius:6px}
 .scale{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
-.ctl{display:flex;gap:10px;margin-top:10px}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px}
+.ctl .st{font-size:14.5px;color:var(--sub)}
 .ctl button{font:inherit;font-weight:700;font-size:15px;padding:8px 16px;border:1px solid var(--accent);border-radius:999px;background:var(--accent);color:var(--bg);cursor:pointer}
 .ctl button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -33,7 +34,113 @@ h1{font-size:28px;font-weight:900;line-height:1.3}
 <body>
 <main>
 <h1>招牌頁試作：每一張的骨架都從原本的媒材長出來</h1>
-<p class="lead">每張是一頁 16:9 簡報，內容是虛構的示範。畫面先顯示完成的樣子，按「播放動態」看進場順序。手機橫放看比較清楚。最上面三張是這一批新做的，下面三張是先前的試作。</p>
+<p class="lead">每張是一頁 16:9 簡報，內容是虛構的示範。畫面先顯示完成的樣子，按「播放動態」看進場順序。手機橫放看比較清楚。第一張是選配外掛的試作，接著三張是這一批新做的，最後三張是先前的試作。</p>
+
+<section class="trial" id="t-ex3">
+  <h2>拆解製圖：3D 拆解模型＋選配外掛<small>外掛：瀏覽器裡的真 3D（three.js）｜沒載入時退回下一張的平面等角圖</small></h2>
+  <p>同一頁內容接上選配外掛。模型可以拖曳轉動，按鈕可以合起來再拆開。沒有網路或開不了 3D 時，顯示的就是基本做法。</p>
+  <div class="shell"><div class="scale">
+<style>
+/* 拆解製圖・3D 拆解模型＋選配外掛（three.js）：模型可以拖曳轉動、合起與拆開。外掛沒載入時退回平面等角圖。 */
+.ex3 .gl{position:absolute;left:370px;top:0;width:900px;height:1080px;display:none}
+.ex3 .gl canvas{display:block;touch-action:pan-y;cursor:grab}
+.ex3 .dyn{display:none;pointer-events:none}
+.ex3 .dyn line{stroke:#1E2328;stroke-width:3}
+.ex3 .dyn circle{fill:#1E2328}
+.ex3 .hint{position:absolute;left:96px;top:872px;font-size:28px;font-weight:700;color:#4A5158;display:none}
+.ex3.on3d .gl,.ex3.on3d .dyn,.ex3.on3d .hint{display:block}
+.ex3.on3d .fb{display:none}
+</style>
+<div class="ex ex3" id="ex3">
+  <svg class="fb" viewBox="0 0 1920 1080" aria-label="空氣感測器的五層拆解圖"><g class="ly l4"><polygon points="540,880 820,1020 820,1060 540,920" fill="#878D96"/><polygon points="820,1020 1100,880 1100,920 820,1060" fill="#9FA5AD"/><polygon points="820,740 1100,880 820,1020 540,880" fill="#BCC1C8"/><ellipse cx="820" cy="800" rx="22" ry="11" fill="#5F656D"/><ellipse cx="970" cy="880" rx="22" ry="11" fill="#5F656D"/><ellipse cx="820" cy="960" rx="22" ry="11" fill="#5F656D"/><ellipse cx="670" cy="880" rx="22" ry="11" fill="#5F656D"/></g><g class="ly l3"><polygon points="540,690 820,830 820,890 540,750" fill="#C97F17"/><polygon points="820,830 1100,690 1100,750 820,890" fill="#E0952A"/><polygon points="820,550 1100,690 820,830 540,690" fill="#F5AE45"/><polygon points="790,690 820,675 850,690 820,705" fill="#7A4A05"/></g><g class="ly l2"><polygon points="540,520 820,660 820,680 540,540" fill="#1D5A42"/><polygon points="820,660 1100,520 1100,540 820,680" fill="#256B4F"/><polygon points="820,380 1100,520 820,660 540,520" fill="#2F8060"/><polygon points="760,500 830,465 900,500 830,535" fill="#1B1F24"/><polygon points="670,525 710,505 750,525 710,545" fill="#D9A21B"/><polyline points="930,530 970,510 950,500 990,480" fill="none" stroke="#D9E7DF" stroke-width="6"/></g><g class="ly l1"><polygon points="540,340 820,480 820,524 540,384" fill="#B4BAC2"/><polygon points="820,480 1100,340 1100,384 820,524" fill="#CBD0D6"/><polygon points="820,200 1100,340 820,480 540,340" fill="#E4E7EB"/><ellipse cx="820" cy="340" rx="92" ry="46" fill="#9AA1AA"/><rect x="728" y="314" width="184" height="26" fill="#9AA1AA"/><ellipse cx="820" cy="314" rx="92" ry="46" fill="#D5D9DE"/><ellipse cx="820" cy="314" rx="44" ry="22" fill="#3A4047"/></g><g class="ly l0"><polygon points="540,170 820,310 820,344 540,204" fill="#C5CAD0"/><polygon points="820,310 1100,170 1100,204 820,344" fill="#DADEE3"/><polygon points="820,30 1100,170 820,310 540,170" fill="#F6F7F8"/><line x1="730" y1="165" x2="830" y2="115" stroke="#8E949C" stroke-width="10" stroke-linecap="round"/><line x1="780" y1="190" x2="880" y2="140" stroke="#8E949C" stroke-width="10" stroke-linecap="round"/><line x1="830" y1="215" x2="930" y2="165" stroke="#8E949C" stroke-width="10" stroke-linecap="round"/></g><g class="ld d0"><circle cx="1100" cy="187" r="8" fill="#1E2328"/><line x1="1100" y1="187" x2="1190" y2="187" stroke="#1E2328" stroke-width="3" pathLength="1"/></g><g class="ld d1"><circle cx="1100" cy="362" r="8" fill="#1E2328"/><line x1="1100" y1="362" x2="1190" y2="362" stroke="#1E2328" stroke-width="3" pathLength="1"/></g><g class="ld d2"><circle cx="1100" cy="530" r="8" fill="#1E2328"/><line x1="1100" y1="530" x2="1190" y2="530" stroke="#1E2328" stroke-width="3" pathLength="1"/></g><g class="ld d3"><circle cx="1100" cy="720" r="8" fill="#1E2328"/><line x1="1100" y1="720" x2="1190" y2="720" stroke="#1E2328" stroke-width="3" pathLength="1"/></g><g class="ld d4"><circle cx="1100" cy="900" r="8" fill="#1E2328"/><line x1="1100" y1="900" x2="1190" y2="900" stroke="#1E2328" stroke-width="3" pathLength="1"/></g></svg>
+  <div class="gl"></div>
+  <svg class="dyn" viewBox="0 0 1920 1080" aria-hidden="true"></svg>
+  <div class="ttl">空氣感測器<br>拆開看五層</div>
+  <div class="hint">拖曳模型可以轉動</div>
+  <div class="dim">實際高度 42 mm　直徑 86 mm</div>
+  <div class="lb b0" style="top:137px"><i>01</i><div><b>上蓋</b><span>進氣孔 3 道</span></div></div><div class="lb b1" style="top:312px"><i>02</i><div><b>感測模組</b><span>量 PM2.5 與溫濕度</span></div></div><div class="lb b2" style="top:480px"><i>03</i><div><b>主機板</b><span>藍牙傳到手機</span></div></div><div class="lb b3 hot" style="top:670px"><i>04</i><div><b>電池</b><span>一顆用 18 個月</span></div></div><div class="lb b4" style="top:850px"><i>05</i><div><b>底座</b><span>磁吸，可貼牆</span></div></div>
+</div>
+<script>
+(function(){
+  var root = document.getElementById('ex3'), ready = false;
+  function say(t){ var st = document.getElementById('ex3-status'); if (st) st.textContent = t; }
+  window.__ex3fail = function(){ if (!ready) say('外掛沒有載入，現在顯示的是基本做法（平面等角圖）。'); };
+  setTimeout(window.__ex3fail, 6000);   // 連不上又沒有回報錯誤時，6 秒後也當作沒載入
+  window.__ex3init = function(){
+    var T = window.THREE, W = 900, H = 1080, LEFT = 370, S = 6.4;
+    if (!T) return window.__ex3fail();
+    var r;
+    try { r = new T.WebGLRenderer({ antialias: true, alpha: true }); }
+    catch (e) { say('這個瀏覽器開不了 3D，現在顯示的是基本做法（平面等角圖）。'); return; }
+    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); r.setSize(W, H);
+    root.querySelector('.gl').appendChild(r.domElement);
+    var scene = new T.Scene(), cam = new T.OrthographicCamera(-S, S, S * H / W, -S * H / W, 0.1, 100);
+    cam.position.set(10, 8.2, 10); cam.lookAt(0, 0, 0); cam.updateMatrixWorld();
+    scene.add(new T.AmbientLight(0xffffff, 0.6));
+    var sun = new T.DirectionalLight(0xffffff, 0.5); sun.position.set(-6, 12, 8); scene.add(sun);
+    var grp = new T.Group(); scene.add(grp);
+    function box(w, h, d, c){ return new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshLambertMaterial({ color: c })); }
+    function cyl(rad, h, c){ return new T.Mesh(new T.CylinderGeometry(rad, rad, h, 40), new T.MeshLambertMaterial({ color: c })); }
+    var L = [{c:0xF6F7F8,h:0.34,off:4.17,ly:187},{c:0xE4E7EB,h:0.44,off:2.17,ly:362},{c:0x2F8060,h:0.20,off:0.00,ly:530},{c:0xF5AE45,h:0.60,off:-2.00,ly:720},{c:0xBCC1C8,h:0.40,off:-4.17,ly:900}], total = 0, layers = [];
+    L.forEach(function(l){ total += l.h; });
+    var top = total / 2;
+    L.forEach(function(l, i){
+      var g = new T.Group(), slab = box(5.6, l.h, 5.6, l.c); g.add(slab);
+      var y = l.h / 2, m;
+      if (i === 0) [-0.8, 0, 0.8].forEach(function(z){ m = box(2.2, 0.03, 0.24, 0x8E949C); m.position.set(0, y, z); g.add(m); });
+      if (i === 1) { m = cyl(0.95, 0.28, 0xB9BFC7); m.position.y = y + 0.14; g.add(m); m = cyl(0.45, 0.03, 0x3A4047); m.position.y = y + 0.29; g.add(m); }
+      if (i === 2) { m = box(1.3, 0.14, 1.3, 0x1B1F24); m.position.set(0.3, y + 0.07, -0.3); g.add(m); m = box(0.7, 0.1, 0.7, 0xD9A21B); m.position.set(-1.6, y + 0.05, 0.9); g.add(m); m = box(0.12, 0.05, 1.6, 0xD9E7DF); m.position.set(1.9, y + 0.03, 1.2); g.add(m); }
+      if (i === 3) { m = box(0.6, 0.03, 0.6, 0x7A4A05); m.position.y = y; g.add(m); }
+      if (i === 4) [[-2, -2], [2, -2], [-2, 2], [2, 2]].forEach(function(p){ m = cyl(0.24, 0.05, 0x5F656D); m.position.set(p[0], y, p[1]); g.add(m); });
+      g.userData = { base: top - l.h / 2, off: l.off, ly: l.ly };
+      top -= l.h; grp.add(g); layers.push(g);
+    });
+    var dyn = root.querySelector('.dyn'), NS = 'http://www.w3.org/2000/svg', marks = [];
+    layers.forEach(function(){
+      var ln = document.createElementNS(NS, 'line'), c = document.createElementNS(NS, 'circle');
+      c.setAttribute('r', 8); dyn.appendChild(ln); dyn.appendChild(c); marks.push([ln, c]);
+    });
+    var e = 1, v = new T.Vector3(), R = 4.05 / (2 * S) * W;
+    function draw(){
+      layers.forEach(function(g, i){
+        g.position.y = g.userData.base + e * g.userData.off;
+        v.set(0, g.position.y, 0).project(cam);
+        var ax = LEFT + (v.x + 1) / 2 * W + R, ay = (1 - v.y) / 2 * H;
+        marks[i][0].setAttribute('x1', ax); marks[i][0].setAttribute('y1', ay);
+        marks[i][0].setAttribute('x2', 1190); marks[i][0].setAttribute('y2', g.userData.ly);
+        marks[i][1].setAttribute('cx', ax); marks[i][1].setAttribute('cy', ay);
+      });
+      r.render(scene, cam);
+    }
+    var raf = 0, still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function tween(to, ms, then){
+      cancelAnimationFrame(raf);
+      if (still) { e = to; draw(); if (then) then(); return; }
+      var from = e, t0 = performance.now();
+      (function step(now){
+        var k = Math.min(1, (now - t0) / ms), q = 1 - Math.pow(1 - k, 3);
+        e = from + (to - from) * q; draw();
+        if (k < 1) raf = requestAnimationFrame(step); else if (then) then();
+      })(t0);
+    }
+    var down = false, px = 0, cv = r.domElement;
+    cv.addEventListener('pointerdown', function(ev){ down = true; px = ev.clientX; cv.setPointerCapture(ev.pointerId); cv.style.cursor = 'grabbing'; });
+    cv.addEventListener('pointermove', function(ev){ if (!down) return; grp.rotation.y += (ev.clientX - px) * 0.009; px = ev.clientX; draw(); });
+    function up(){ down = false; cv.style.cursor = 'grab'; }
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    var tg = document.getElementById('ex3-toggle');
+    if (tg) { tg.hidden = false; tg.addEventListener('click', function(){ tween(e > 0.5 ? 0 : 1, 1600); }); }
+    var pl = document.getElementById('play-ex3');
+    if (pl) pl.addEventListener('click', function(){ e = 0; draw(); setTimeout(function(){ tween(1, 1800); }, 500); });
+    ready = true; root.classList.add('on3d'); draw();
+    say('外掛已載入：真 3D，可以拖曳轉動、合起與拆開。');
+  };
+})();
+</script>
+
+  </div></div>
+  <div class="ctl"><button type="button" id="play-ex3" data-play="t-ex3">播放動態</button><button type="button" id="ex3-toggle" hidden>合起來／拆開</button><span class="st" id="ex3-status">外掛載入中；載入前顯示的是基本做法。</span></div>
+</section>
 
 <section class="trial" id="t-ex">
   <h2>拆解製圖：3D 拆解模型<small>材料：架構與組成、流程步驟｜帶點創意｜場面一般</small></h2>
@@ -500,6 +607,7 @@ h1{font-size:28px;font-weight:900;line-height:1.3}
   });
 })();
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" async onload="window.__ex3init && window.__ex3init()" onerror="window.__ex3fail && window.__ex3fail()"></script>
 </main>
 </body>
 </html>

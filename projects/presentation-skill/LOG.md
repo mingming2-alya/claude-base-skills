@@ -2355,3 +2355,13 @@
 - **檢查與修正**：截圖目視三張加重看兩張舊的。修掉一個撞名錯誤：片段裡的 `t`、`bar` 與外層頁面的樣式同名，ASCII 框的上緣因此跑版；外層改名為 `trial`、`ctl`，片段改用 `top`、`bot`、`ts`、`tbar`。ASCII 框的邊線改成兩端固定字元、中間填滿，不依賴字寬。
 - **同步的檔案**：`STATUS.md`、`LOG.md`、`outputs/style-taxonomy/trials/`（`ex.html`、`gen_ex.py`、`as.html`、`tm.html`、`build.py`、`index.html`）。
 
+
+## 2026-12-08｜Phase D：選配外掛的想法與第一個試作（3D 拆解接真 3D）
+
+- **使用者的想法**：各風格能不能選擇性接上外掛，例如 3D 拆解接 Blender 的 MCP、ASCII 接專門的動效庫。
+- **模型的回覆**：可以，但要做成選配。外掛分兩種：放進簡報裡的程式庫、製作時才用的工具。查到的現況：Blender 有官方實驗室的 MCP 伺服器與數個社群版本，都要在 Blender 裡裝附加元件、由本機連線溝通；ASCII 動效的網頁程式庫有現成的（例如 tte.js、ascii.rest、ASCIIGround）。三個代價：外掛不能變成必要、單一檔案離線播放的原則、每加一個外掛就多一組要驗的東西。
+- **使用者的決定**：先試一個，行得通再擴大；先試 3D 拆解接瀏覽器裡的真 3D；程式庫的帶法連網載入與包進檔案兩種都支援。
+- **做了什麼**：`gen_ex.py` 多產生 `ex3.html`。真 3D 用 three.js r128（從 npm 套件取出瀏覽器版，放 `trials/vendor/`，MIT 授權檔一併放入）。模型五層對應平面版的五層，引線由投影位置即時算；只在拖曳、合起、拆開時重畫，畫完就靜止；尊重減少動態的系統設定。`build.py` 加 `--inline` 產生離線版。
+- **測試**：無頭瀏覽器跑兩條路。包進檔案：真 3D 啟動、拖曳與合起拆開無錯誤。連網載入但連不到：6 秒後判定沒載入，顯示平面等角圖與說明文字。修掉的問題：狀態文字在腳本執行時還沒出現在頁面上所以沒更新；拆開方向上下顛倒；第一格畫面引線位置錯（相機矩陣還沒更新）。
+- **同步的檔案**：`STATUS.md`、`LOG.md`、`outputs/style-taxonomy/trials/`（`gen_ex.py`、`ex.html`、`ex3.html`、`build.py`、`index.html`、`.gitignore`、`vendor/three-r128.min.js`、`vendor/three-LICENSE.txt`）。
+
