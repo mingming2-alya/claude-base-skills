@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>風格分類牆</title>
-<meta name="claude:search" content="簡報風格庫的分類牆。把 28 款簡報風格逐一列出：現有的意象圖、它原本的媒材、天生擅長怎麼講事情、骨架該長什麼樣、現有圖哪裡沒發揮、最容易跟哪一款撞。用來討論每款風格的獨特性格，可以切換四種分組方式來看，像一份逐款檢討的風格圖鑑。">
+<meta name="claude:search" content="簡報風格庫的分類牆。把 27 款簡報風格逐一列出：現有的意象圖、它原本的媒材、天生擅長怎麼講事情、骨架該長什麼樣、現有圖哪裡沒發揮、最容易跟哪一款撞。用來討論每款風格的獨特性格，可以切換四種分組方式來看，像一份逐款檢討的風格圖鑑。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -51,14 +51,15 @@ img{max-width:100%;height:auto;display:block}
 <body>
 <main>
 <header class="top">
-  <h1>風格分類牆：28 款逐一檢視，四種分組方式切換著看</h1>
+  <h1>風格分類牆：27 款逐一檢視，四種分組方式切換著看</h1>
   <p>每張卡是一款。上面是 repo 裡現有的意象圖，下面寫它原本的媒材天生擅長怎麼講事情、骨架該長什麼樣、現有圖哪裡還沒發揮、最容易跟誰撞。每款有三個標籤：最會講什麼、給人的感覺、用在什麼場合。</p>
   <div class="find">
-    <b>用三個標籤對照後看到的事</b>
+    <b>這一版依你的決定改了什麼</b>
     <ul>
-      <li>按「場合」分，有 10 款擠在「教學與分享」，場合分不開它們。</li>
-      <li>按「最會講什麼」分，每組 1 到 4 款，組內再靠「感覺」區分。</li>
-      <li>「講什麼」與「感覺」都相同的有 6 組，這些最容易互相干擾：工程藍圖與素描；皮影戲、埃及壁畫與山洞岩畫；兒童手繪與手繪；梵谷筆觸與吶喊；Apple 發表與霓虹；彩色水彩與紙黏土。</li>
+      <li>預設按「最會講什麼」分組。</li>
+      <li>工程藍圖與素描併成「拆解製圖」，畫法可換：鉛筆手稿、藍圖線稿、3D 拆解模型、ASCII 字元圖。</li>
+      <li>原本「講什麼」與「感覺」都相同的 6 組已逐組拉開，現在 27 款沒有兩款同格。改了定位的是皮影戲、埃及壁畫、紙黏土、兒童手繪、吶喊、霓虹。</li>
+      <li>已經照自己媒材在講的有 5 款（日常工作款、顧問報告、Apple 發表、摩登金、攝影雜誌），其餘 22 款的招牌頁要重畫。</li>
     </ul>
   </div>
   <div class="switch" role="group" aria-label="分組方式">
@@ -70,7 +71,7 @@ img{max-width:100%;height:auto;display:block}
 </header>
 <div id="wall">
 <section class="shelf">
-  <h2><i>1</i>狀態與進度<small>2 款</small></h2>
+  <h2><i>1</i>狀態與進度<small>3 款</small></h2>
   <div class="cards">
     <article class="c" data-tell="狀態與進度" data-feel="嚴謹專業" data-occ="例行匯報與追蹤">
       <div class="pics"><img src="img/workday.jpg" alt="日常工作款現有的意象圖" width="960" height="540"></div>
@@ -83,12 +84,27 @@ img{max-width:100%;height:auto;display:block}
           <div><dt>天生擅長的講法</dt><dd>一眼掃完狀態，有問題的那一格自己跳出來。</dd></div>
           <div><dt>骨架該長的樣子</dt><dd>便當格狀態卡，例外用顏色頂出來。</dd></div>
           <div class="now"><dt>現有的圖</dt><dd>已經照這個做。</dd></div>
-          <div><dt>最容易撞誰，怎麼分</dt><dd>顧問報告：它看狀態，顧問報告做論證。</dd></div>
+          <div><dt>最容易撞誰，怎麼分</dt><dd>8bit 像素：日常工作款是正經的看板，8bit 把進度變成遊戲。</dd></div>
+        </dl>
+      </div>
+    </article>
+    <article class="c" data-tell="狀態與進度" data-feel="俐落現代" data-occ="發表與宣傳">
+      <div class="pics"><img src="img/neon.jpg" alt="霓虹現有的意象圖" width="960" height="540"></div>
+      <div class="body">
+        <h3>霓虹</h3>
+        <p class="from">原本是插畫場景的畫風</p>
+        <ul class="tags"><li>講：狀態與進度</li><li>感覺：俐落現代</li><li>場合：發表與宣傳</li></ul>
+        <dl>
+          <div><dt>原本的媒材</dt><dd>夜市與酒吧的招牌</dd></div>
+          <div><dt>天生擅長的講法</dt><dd>燈有亮有暗：開了沒，一眼就知道。</dd></div>
+          <div><dt>骨架該長的樣子</dt><dd>一面招牌牆，亮的是已啟用，暗的是還沒開，閃的是要注意。</dd></div>
+          <div class="now"><dt>現有的圖</dt><dd>套紙黏土版的三人站位，只把線條換成燈管。</dd></div>
+          <div><dt>最容易撞誰，怎麼分</dt><dd>8bit 像素：霓虹看開與關，8bit 看闖到第幾關。</dd></div>
         </dl>
       </div>
     </article>
     <article class="c" data-tell="狀態與進度" data-feel="熱鬧玩心" data-occ="教學與分享">
-      <div class="pics"><img src="img/pixel.jpg" alt="8bit 像素現有的意象圖" width="960" height="540"></div>
+      <div class="pics"><img src="img/pixel.jpg" alt="8bit 像素現有的意象圖" width="960" height="540" loading="lazy"></div>
       <div class="body">
         <h3>8bit 像素</h3>
         <p class="from">原本是插畫場景的畫風</p>
@@ -98,7 +114,7 @@ img{max-width:100%;height:auto;display:block}
           <div><dt>天生擅長的講法</dt><dd>闖關：有血條、分數、關卡。</dd></div>
           <div><dt>骨架該長的樣子</dt><dd>關卡地圖當流程，血條與分數當指標，對話框當說明。</dd></div>
           <div class="now"><dt>現有的圖</dt><dd>有台階與對話框，還沒有分數與進度。</dd></div>
-          <div><dt>最容易撞誰，怎麼分</dt><dd>積木構成：8bit 會往前走，積木是靜止的結構。</dd></div>
+          <div><dt>最容易撞誰，怎麼分</dt><dd>日常工作款：8bit 把進度變成闖關，日常工作款是正經的看板。</dd></div>
         </dl>
       </div>
     </article>
@@ -128,32 +144,32 @@ img{max-width:100%;height:auto;display:block}
   <h2><i>3</i>結構與組成<small>3 款</small></h2>
   <div class="cards">
     <article class="c" data-tell="結構與組成" data-feel="嚴謹專業" data-occ="技術審查與設計討論">
-      <div class="none">還沒有圖</div>
+      <div class="pics"><img src="img/sketch.jpg" alt="拆解製圖現有的意象圖" width="960" height="540" loading="lazy"></div>
       <div class="body">
-        <h3>工程藍圖</h3>
-        <p class="from">建議新增</p>
+        <h3>拆解製圖</h3>
+        <p class="from">素描（原本是插畫場景的畫風）與新增的工程藍圖合併成一款</p>
         <ul class="tags"><li>講：結構與組成</li><li>感覺：嚴謹專業</li><li>場合：技術審查與設計討論</li></ul>
         <dl>
-          <div><dt>原本的媒材</dt><dd>工程圖紙</dd></div>
-          <div><dt>天生擅長的講法</dt><dd>每條線都追得到來源；圖框裡有圖號、版次、審核。</dd></div>
-          <div><dt>骨架該長的樣子</dt><dd>圖框與標題欄、節點線路、尺寸標註，版次表當變更紀錄。</dd></div>
-          <div class="now"><dt>現有的圖</dt><dd>還沒有圖。</dd></div>
-          <div><dt>最容易撞誰，怎麼分</dt><dd>素描：藍圖是定案的規格，素描是還在想的構想。</dd></div>
+          <div><dt>原本的媒材</dt><dd>設計手稿與工程圖紙</dd></div>
+          <div><dt>天生擅長的講法</dt><dd>把一個東西拆開，或把很多元件接起來，每個零件都標得清清楚楚。</dd></div>
+          <div><dt>骨架該長的樣子</dt><dd>一個主體拆解或接線，引線標註每個零件，圖框標題欄記版次。畫法可換：鉛筆手稿、藍圖線稿、3D 拆解模型、ASCII 字元圖。</dd></div>
+          <div class="now"><dt>現有的圖</dt><dd>只有鉛筆手稿一種，仍套共用的標題與總結。</dd></div>
+          <div><dt>最容易撞誰，怎麼分</dt><dd>積木構成：製圖是精確的零件與接線，積木是概略的層級。</dd></div>
         </dl>
       </div>
     </article>
-    <article class="c" data-tell="結構與組成" data-feel="嚴謹專業" data-occ="技術審查與設計討論">
-      <div class="pics"><img src="img/sketch.jpg" alt="素描現有的意象圖" width="960" height="540" loading="lazy"></div>
+    <article class="c" data-tell="結構與組成" data-feel="古老神秘" data-occ="教學與分享">
+      <div class="pics"><img src="img/egypt.jpg" alt="埃及壁畫現有的意象圖" width="960" height="540" loading="lazy"></div>
       <div class="body">
-        <h3>素描</h3>
+        <h3>埃及壁畫</h3>
         <p class="from">原本是插畫場景的畫風</p>
-        <ul class="tags"><li>講：結構與組成</li><li>感覺：嚴謹專業</li><li>場合：技術審查與設計討論</li></ul>
+        <ul class="tags"><li>講：結構與組成</li><li>感覺：古老神秘</li><li>場合：教學與分享</li></ul>
         <dl>
-          <div><dt>原本的媒材</dt><dd>設計手稿</dd></div>
-          <div><dt>天生擅長的講法</dt><dd>看得到結構線，知道東西是怎麼想出來的。</dd></div>
-          <div><dt>骨架該長的樣子</dt><dd>三視圖、拆解圖、尺寸標註，一張紙只畫一個東西。</dd></div>
-          <div class="now"><dt>現有的圖</dt><dd>已接近，但仍套共用的標題與總結。</dd></div>
-          <div><dt>最容易撞誰，怎麼分</dt><dd>工程藍圖：素描是構想，藍圖是定案。</dd></div>
+          <div><dt>原本的媒材</dt><dd>墓室壁畫</dd></div>
+          <div><dt>天生擅長的講法</dt><dd>一層一層的階層：人物畫得多大，代表地位多高。</dd></div>
+          <div><dt>骨架該長的樣子</dt><dd>一層一個層級，負責的人畫大，名字框在王名圈裡。</dd></div>
+          <div class="now"><dt>現有的圖</dt><dd>橫帶有了，但每帶左邊仍是共用條列，人物大小沒用上。</dd></div>
+          <div><dt>最容易撞誰，怎麼分</dt><dd>積木構成：埃及講人的階層與誰負責，積木講東西怎麼疊。</dd></div>
         </dl>
       </div>
     </article>
@@ -168,7 +184,7 @@ img{max-width:100%;height:auto;display:block}
           <div><dt>天生擅長的講法</dt><dd>拼起來、拆開來：誰疊在誰上面。</dd></div>
           <div><dt>骨架該長的樣子</dt><dd>積木本身就是圖：堆疊是層級，咬合是依賴，缺一塊是缺口。</dd></div>
           <div class="now"><dt>現有的圖</dt><dd>積木只是右邊的插圖，下面仍是三欄色塊文字。</dd></div>
-          <div><dt>最容易撞誰，怎麼分</dt><dd>8bit 像素：積木講結構，8bit 講闖關的進度。</dd></div>
+          <div><dt>最容易撞誰，怎麼分</dt><dd>拆解製圖：積木是概略的層級，製圖是精確的零件。</dd></div>
         </dl>
       </div>
     </article>
@@ -247,33 +263,18 @@ img{max-width:100%;height:auto;display:block}
 <section class="shelf">
   <h2><i>6</i>人與角色<small>4 款</small></h2>
   <div class="cards">
-    <article class="c" data-tell="人與角色" data-feel="古老神秘" data-occ="教學與分享">
+    <article class="c" data-tell="人與角色" data-feel="熱鬧玩心" data-occ="教學與分享">
       <div class="pics"><img src="img/shadow.jpg" alt="皮影戲現有的意象圖" width="960" height="540" loading="lazy"></div>
       <div class="body">
         <h3>皮影戲</h3>
         <p class="from">原本是插畫場景的畫風</p>
-        <ul class="tags"><li>講：人與角色</li><li>感覺：古老神秘</li><li>場合：教學與分享</li></ul>
+        <ul class="tags"><li>講：人與角色</li><li>感覺：熱鬧玩心</li><li>場合：教學與分享</li></ul>
         <dl>
           <div><dt>原本的媒材</dt><dd>戲台</dd></div>
-          <div><dt>天生擅長的講法</dt><dd>角色與衝突：誰對上誰。</dd></div>
+          <div><dt>天生擅長的講法</dt><dd>廟口的一齣戲：主角遇到對手，有衝突、有轉折。</dd></div>
           <div><dt>骨架該長的樣子</dt><dd>一幕一景，角色從兩側進場對戲，幕起幕落換場。</dd></div>
           <div class="now"><dt>現有的圖</dt><dd>三個戲偶排排站，上面仍是三點條列，沒有戲。</dd></div>
           <div><dt>最容易撞誰，怎麼分</dt><dd>復古卡通：皮影戲講角色關係，卡通講接下來發生什麼。</dd></div>
-        </dl>
-      </div>
-    </article>
-    <article class="c" data-tell="人與角色" data-feel="古老神秘" data-occ="教學與分享">
-      <div class="pics"><img src="img/egypt.jpg" alt="埃及壁畫現有的意象圖" width="960" height="540" loading="lazy"></div>
-      <div class="body">
-        <h3>埃及壁畫</h3>
-        <p class="from">原本是插畫場景的畫風</p>
-        <ul class="tags"><li>講：人與角色</li><li>感覺：古老神秘</li><li>場合：教學與分享</li></ul>
-        <dl>
-          <div><dt>原本的媒材</dt><dd>墓室壁畫</dd></div>
-          <div><dt>天生擅長的講法</dt><dd>分層橫帶，人物畫得多大代表地位多高。</dd></div>
-          <div><dt>骨架該長的樣子</dt><dd>一層一個階段，負責的人畫大，名字框在王名圈裡。</dd></div>
-          <div class="now"><dt>現有的圖</dt><dd>橫帶有了，但每帶左邊仍是共用條列，人物大小沒用上。</dd></div>
-          <div><dt>最容易撞誰，怎麼分</dt><dd>漢畫像石拓片：埃及講分層與誰負責，漢拓講一路經過哪些站。</dd></div>
         </dl>
       </div>
     </article>
@@ -288,7 +289,7 @@ img{max-width:100%;height:auto;display:block}
           <div><dt>天生擅長的講法</dt><dd>沒有框的群像：一群人一起做一件事。</dd></div>
           <div><dt>骨架該長的樣子</dt><dd>散點分布、圍著一個中心，手印當成員簽名。</dd></div>
           <div class="now"><dt>現有的圖</dt><dd>已接近。</dd></div>
-          <div><dt>最容易撞誰，怎麼分</dt><dd>兒童手繪：岩畫講一群人，兒童手繪講一個人眼中的世界。</dd></div>
+          <div><dt>最容易撞誰，怎麼分</dt><dd>紙黏土：岩畫是一群人一起做一件事，黏土是一個一個介紹。</dd></div>
         </dl>
       </div>
     </article>
@@ -307,10 +308,25 @@ img{max-width:100%;height:auto;display:block}
         </dl>
       </div>
     </article>
+    <article class="c" data-tell="人與角色" data-feel="溫暖親切" data-occ="教學與分享">
+      <div class="pics"><img src="img/clay.jpg" alt="紙黏土現有的意象圖" width="960" height="540" loading="lazy"></div>
+      <div class="body">
+        <h3>紙黏土</h3>
+        <p class="from">原本是插畫場景的畫風</p>
+        <ul class="tags"><li>講：人與角色</li><li>感覺：溫暖親切</li><li>場合：教學與分享</li></ul>
+        <dl>
+          <div><dt>原本的媒材</dt><dd>定格動畫的微縮場景</dd></div>
+          <div><dt>天生擅長的講法</dt><dd>捏出一個個有表情的小角色與小物件。</dd></div>
+          <div><dt>骨架該長的樣子</dt><dd>一個微縮的小世界，角色各站在自己的位置，一個一個介紹。</dd></div>
+          <div class="now"><dt>現有的圖</dt><dd>已接近。</dd></div>
+          <div><dt>最容易撞誰，怎麼分</dt><dd>山洞岩畫：黏土把每個角色介紹清楚，岩畫看的是整群人。</dd></div>
+        </dl>
+      </div>
+    </article>
   </div>
 </section>
 <section class="shelf">
-  <h2><i>7</i>一個主張<small>3 款</small></h2>
+  <h2><i>7</i>一個主張<small>4 款</small></h2>
   <div class="cards">
     <article class="c" data-tell="一個主張" data-feel="俐落現代" data-occ="發表與宣傳">
       <div class="pics"><img src="img/apple.jpg" alt="Apple 發表現有的意象圖" width="960" height="540" loading="lazy"></div>
@@ -323,7 +339,22 @@ img{max-width:100%;height:auto;display:block}
           <div><dt>天生擅長的講法</dt><dd>一次只揭曉一件事。</dd></div>
           <div><dt>骨架該長的樣子</dt><dd>暗場、一個發光的主角、極少的字。</dd></div>
           <div class="now"><dt>現有的圖</dt><dd>已經照這個做。</dd></div>
-          <div><dt>最容易撞誰，怎麼分</dt><dd>霓虹：Apple 一頁一個主角，霓虹是很多招牌並排。</dd></div>
+          <div><dt>最容易撞誰，怎麼分</dt><dd>年輕潮流：Apple 是安靜的揭曉，潮流是大聲的口號。</dd></div>
+        </dl>
+      </div>
+    </article>
+    <article class="c" data-tell="一個主張" data-feel="強烈震撼" data-occ="提案與決策">
+      <div class="pics"><img src="img/scream.jpg" alt="吶喊現有的意象圖" width="960" height="540" loading="lazy"></div>
+      <div class="body">
+        <h3>吶喊</h3>
+        <p class="from">原本是插畫場景的畫風</p>
+        <ul class="tags"><li>講：一個主張</li><li>感覺：強烈震撼</li><li>場合：提案與決策</li></ul>
+        <dl>
+          <div><dt>原本的媒材</dt><dd>表現主義油畫</dd></div>
+          <div><dt>天生擅長的講法</dt><dd>把一個痛點喊出來：扭曲的世界對著一張臉。</dd></div>
+          <div><dt>骨架該長的樣子</dt><dd>一個主角面對壓力，波動的線條就是壓力來源，全頁只講這一個痛點。</dd></div>
+          <div class="now"><dt>現有的圖</dt><dd>已接近；木牌上仍是共用條列。</dd></div>
+          <div><dt>最容易撞誰，怎麼分</dt><dd>梵谷筆觸：吶喊喊出痛點，梵谷畫出願景。</dd></div>
         </dl>
       </div>
     </article>
@@ -342,25 +373,25 @@ img{max-width:100%;height:auto;display:block}
         </dl>
       </div>
     </article>
-    <article class="c" data-tell="一個主張" data-feel="俐落現代" data-occ="發表與宣傳">
-      <div class="pics"><img src="img/neon.jpg" alt="霓虹現有的意象圖" width="960" height="540" loading="lazy"></div>
+    <article class="c" data-tell="一個主張" data-feel="溫暖親切" data-occ="教學與分享">
+      <div class="pics"><img src="img/crayon.jpg" alt="兒童手繪現有的意象圖" width="960" height="540" loading="lazy"></div>
       <div class="body">
-        <h3>霓虹</h3>
+        <h3>兒童手繪</h3>
         <p class="from">原本是插畫場景的畫風</p>
-        <ul class="tags"><li>講：一個主張</li><li>感覺：俐落現代</li><li>場合：發表與宣傳</li></ul>
+        <ul class="tags"><li>講：一個主張</li><li>感覺：溫暖親切</li><li>場合：教學與分享</li></ul>
         <dl>
-          <div><dt>原本的媒材</dt><dd>夜市與酒吧的招牌</dd></div>
-          <div><dt>天生擅長的講法</dt><dd>燈有亮有暗。</dd></div>
-          <div><dt>骨架該長的樣子</dt><dd>一面招牌牆，亮的是重點或已啟用，暗的是還沒開。</dd></div>
-          <div class="now"><dt>現有的圖</dt><dd>套紙黏土版的三人站位，只把線條換成燈管。</dd></div>
-          <div><dt>最容易撞誰，怎麼分</dt><dd>Apple 發表：霓虹是很多招牌並排的街景，Apple 只有一個主角。</dd></div>
+          <div><dt>原本的媒材</dt><dd>小孩的蠟筆畫</dd></div>
+          <div><dt>天生擅長的講法</dt><dd>用孩子的話只講一件事：最重要的畫最大，不管比例。</dd></div>
+          <div><dt>骨架該長的樣子</dt><dd>一張圖畫紙，重要的畫最大，歪歪的手寫標籤。</dd></div>
+          <div class="now"><dt>現有的圖</dt><dd>沒用到「重要的畫最大」。</dd></div>
+          <div><dt>最容易撞誰，怎麼分</dt><dd>Apple 發表：兩款都只講一件事；兒童畫天真直白，Apple 是舞台揭曉。</dd></div>
         </dl>
       </div>
     </article>
   </div>
 </section>
 <section class="shelf">
-  <h2><i>8</i>現場與地方<small>4 款</small></h2>
+  <h2><i>8</i>現場與地方<small>3 款</small></h2>
   <div class="cards">
     <article class="c" data-tell="現場與地方" data-feel="強烈震撼" data-occ="典禮與回顧">
       <div class="pics"><img src="img/photo.jpg" alt="攝影雜誌現有的意象圖" width="960" height="540" loading="lazy"></div>
@@ -388,7 +419,7 @@ img{max-width:100%;height:auto;display:block}
           <div><dt>天生擅長的講法</dt><dd>暈染：顏色互相滲開，邊界是柔的。</dd></div>
           <div><dt>骨架該長的樣子</dt><dd>速寫本跨頁，色塊交融表示過渡，手寫旁註。</dd></div>
           <div class="now"><dt>現有的圖</dt><dd>與水墨是同一張地圖，只換了顏料。</dd></div>
-          <div><dt>最容易撞誰，怎麼分</dt><dd>黑白水墨：水彩有顏色與手寫的生活感。</dd></div>
+          <div><dt>最容易撞誰，怎麼分</dt><dd>浮世繪：水彩是隨手的旅行速寫，浮世繪是成套的名所版畫。</dd></div>
         </dl>
       </div>
     </article>
@@ -407,25 +438,10 @@ img{max-width:100%;height:auto;display:block}
         </dl>
       </div>
     </article>
-    <article class="c" data-tell="現場與地方" data-feel="溫暖親切" data-occ="教學與分享">
-      <div class="pics"><img src="img/clay.jpg" alt="紙黏土現有的意象圖" width="960" height="540" loading="lazy"></div>
-      <div class="body">
-        <h3>紙黏土</h3>
-        <p class="from">原本是插畫場景的畫風</p>
-        <ul class="tags"><li>講：現場與地方</li><li>感覺：溫暖親切</li><li>場合：教學與分享</li></ul>
-        <dl>
-          <div><dt>原本的媒材</dt><dd>定格動畫的微縮場景</dd></div>
-          <div><dt>天生擅長的講法</dt><dd>把抽象的事捏成摸得到的小東西。</dd></div>
-          <div><dt>骨架該長的樣子</dt><dd>一個微縮的小世界，內容各住在自己的角落。</dd></div>
-          <div class="now"><dt>現有的圖</dt><dd>已接近。</dd></div>
-          <div><dt>最容易撞誰，怎麼分</dt><dd>兒童手繪：黏土是立體的小世界，兒童畫是平面的一張紙。</dd></div>
-        </dl>
-      </div>
-    </article>
   </div>
 </section>
 <section class="shelf">
-  <h2><i>9</i>感受與理念<small>3 款</small></h2>
+  <h2><i>9</i>感受與理念<small>2 款</small></h2>
   <div class="cards">
     <article class="c" data-tell="感受與理念" data-feel="莊重典雅" data-occ="文化與理念">
       <div class="pics"><img src="img/ink-mono.jpg" alt="黑白水墨現有的意象圖" width="960" height="540" loading="lazy"></div>
@@ -438,7 +454,7 @@ img{max-width:100%;height:auto;display:block}
           <div><dt>天生擅長的講法</dt><dd>留白與遠近：近的清楚，遠的朦朧。</dd></div>
           <div><dt>骨架該長的樣子</dt><dd>長卷由近到遠，大片留白，題款與一方朱印。</dd></div>
           <div class="now"><dt>現有的圖</dt><dd>畫的是地圖路線，留白與遠近沒用上。</dd></div>
-          <div><dt>最容易撞誰，怎麼分</dt><dd>彩色水彩：水墨靠留白，水彩靠顏色交融。</dd></div>
+          <div><dt>最容易撞誰，怎麼分</dt><dd>梵谷筆觸：水墨是靜的留白，梵谷是動的筆觸。</dd></div>
         </dl>
       </div>
     </article>
@@ -457,25 +473,10 @@ img{max-width:100%;height:auto;display:block}
         </dl>
       </div>
     </article>
-    <article class="c" data-tell="感受與理念" data-feel="強烈震撼" data-occ="文化與理念">
-      <div class="pics"><img src="img/scream.jpg" alt="吶喊現有的意象圖" width="960" height="540" loading="lazy"></div>
-      <div class="body">
-        <h3>吶喊</h3>
-        <p class="from">原本是插畫場景的畫風</p>
-        <ul class="tags"><li>講：感受與理念</li><li>感覺：強烈震撼</li><li>場合：文化與理念</li></ul>
-        <dl>
-          <div><dt>原本的媒材</dt><dd>表現主義油畫</dd></div>
-          <div><dt>天生擅長的講法</dt><dd>扭曲的世界對著一張臉：主觀的感受。</dd></div>
-          <div><dt>骨架該長的樣子</dt><dd>一個主角面對壓力，波動的線條就是壓力來源。</dd></div>
-          <div class="now"><dt>現有的圖</dt><dd>已接近；木牌上仍是共用條列。</dd></div>
-          <div><dt>最容易撞誰，怎麼分</dt><dd>梵谷筆觸：吶喊講痛點，梵谷講願景。</dd></div>
-        </dl>
-      </div>
-    </article>
   </div>
 </section>
 <section class="shelf">
-  <h2><i>10</i>文本與想法<small>4 款</small></h2>
+  <h2><i>10</i>文本與想法<small>3 款</small></h2>
   <div class="cards">
     <article class="c" data-tell="文本與想法" data-feel="莊重典雅" data-occ="文化與理念">
       <div class="pics"><img src="img/scroll.jpg" alt="書卷刻本現有的意象圖" width="960" height="540" loading="lazy"></div>
@@ -508,21 +509,6 @@ img{max-width:100%;height:auto;display:block}
       </div>
     </article>
     <article class="c" data-tell="文本與想法" data-feel="溫暖親切" data-occ="教學與分享">
-      <div class="pics"><img src="img/crayon.jpg" alt="兒童手繪現有的意象圖" width="960" height="540" loading="lazy"></div>
-      <div class="body">
-        <h3>兒童手繪</h3>
-        <p class="from">原本是插畫場景的畫風</p>
-        <ul class="tags"><li>講：文本與想法</li><li>感覺：溫暖親切</li><li>場合：教學與分享</li></ul>
-        <dl>
-          <div><dt>原本的媒材</dt><dd>小孩的蠟筆畫</dd></div>
-          <div><dt>天生擅長的講法</dt><dd>最重要的畫最大，不管比例。</dd></div>
-          <div><dt>骨架該長的樣子</dt><dd>一張圖畫紙，重要的畫最大，歪歪的手寫標籤。</dd></div>
-          <div class="now"><dt>現有的圖</dt><dd>沒用到「重要的畫最大」。</dd></div>
-          <div><dt>最容易撞誰，怎麼分</dt><dd>手繪：兒童畫是孩子眼中的結果，手繪是大人的思考過程。</dd></div>
-        </dl>
-      </div>
-    </article>
-    <article class="c" data-tell="文本與想法" data-feel="溫暖親切" data-occ="教學與分享">
       <div class="pics"><img src="img/hand.jpg" alt="手繪現有的意象圖" width="960" height="540" loading="lazy"></div>
       <div class="body">
         <h3>手繪</h3>
@@ -533,7 +519,7 @@ img{max-width:100%;height:auto;display:block}
           <div><dt>天生擅長的講法</dt><dd>邊想邊畫：箭頭、圈起來、打星號。</dd></div>
           <div><dt>骨架該長的樣子</dt><dd>一頁筆記，想法之間用箭頭連，重點圈起來。</dd></div>
           <div class="now"><dt>現有的圖</dt><dd>套紙黏土版的三人站位。</dd></div>
-          <div><dt>最容易撞誰，怎麼分</dt><dd>兒童手繪：手繪有箭頭與推理，兒童畫沒有。</dd></div>
+          <div><dt>最容易撞誰，怎麼分</dt><dd>孔版小誌：手繪是一個人的推理過程，小誌是拼貼好的成品。</dd></div>
         </dl>
       </div>
     </article>
