@@ -131,17 +131,54 @@ SHELVES = [
     ]),
 ]
 
+# 每款三個標籤：最會講什麼、給人的感覺、用在什麼場合（第一版，待使用者確認）
+TAGS = {
+    "日常工作款": ("狀態與進度", "嚴謹專業", "例行匯報與追蹤"),
+    "顧問報告": ("數字與論證", "嚴謹專業", "提案與決策"),
+    "工程藍圖": ("結構與組成", "嚴謹專業", "技術審查與設計討論"),
+    "素描": ("結構與組成", "嚴謹專業", "技術審查與設計討論"),
+    "Apple 發表": ("一個主張", "俐落現代", "發表與宣傳"),
+    "皮影戲": ("人與角色", "古老神秘", "教學與分享"),
+    "復古卡通": ("流程與步驟", "熱鬧玩心", "教學與分享"),
+    "攝影雜誌": ("現場與地方", "強烈震撼", "典禮與回顧"),
+    "埃及壁畫": ("人與角色", "古老神秘", "教學與分享"),
+    "漢畫像石拓片": ("流程與步驟", "古老神秘", "教學與分享"),
+    "瑪雅抄本": ("時間與歷程", "古老神秘", "教學與分享"),
+    "山洞岩畫": ("人與角色", "古老神秘", "教學與分享"),
+    "書卷刻本": ("文本與想法", "莊重典雅", "文化與理念"),
+    "黑白水墨": ("感受與理念", "莊重典雅", "文化與理念"),
+    "彩色水彩": ("現場與地方", "溫暖親切", "文化與理念"),
+    "梵谷筆觸（含厚油彩）": ("感受與理念", "強烈震撼", "文化與理念"),
+    "吶喊": ("感受與理念", "強烈震撼", "文化與理念"),
+    "浮世繪": ("現場與地方", "莊重典雅", "文化與理念"),
+    "孔版小誌": ("文本與想法", "熱鬧玩心", "發表與宣傳"),
+    "年輕潮流": ("一個主張", "熱鬧玩心", "發表與宣傳"),
+    "在地懷舊": ("時間與歷程", "溫暖親切", "典禮與回顧"),
+    "霓虹": ("一個主張", "俐落現代", "發表與宣傳"),
+    "摩登金": ("人與角色", "莊重典雅", "典禮與回顧"),
+    "紙黏土": ("現場與地方", "溫暖親切", "教學與分享"),
+    "兒童手繪": ("文本與想法", "溫暖親切", "教學與分享"),
+    "手繪": ("文本與想法", "溫暖親切", "教學與分享"),
+    "積木構成": ("結構與組成", "俐落現代", "技術審查與設計討論"),
+    "8bit 像素": ("狀態與進度", "熱鬧玩心", "教學與分享"),
+}
+VIEWS = [
+    ("tell", "最會講什麼", ["狀態與進度", "數字與論證", "結構與組成", "流程與步驟", "時間與歷程", "人與角色", "一個主張", "現場與地方", "感受與理念", "文本與想法"]),
+    ("feel", "給人的感覺", ["嚴謹專業", "俐落現代", "莊重典雅", "古老神秘", "溫暖親切", "熱鬧玩心", "強烈震撼"]),
+    ("occ", "用在什麼場合", ["例行匯報與追蹤", "提案與決策", "技術審查與設計討論", "發表與宣傳", "教學與分享", "典禮與回顧", "文化與理念"]),
+]
+
 HEAD = """<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>風格分類牆</title>
-<meta name="claude:search" content="簡報風格庫的分類牆。把 28 款簡報風格逐一列出：現有的意象圖、它原本的媒材、天生擅長怎麼講事情、骨架該長什麼樣、現有圖哪裡沒發揮、最容易跟哪一款撞。分成六個書架，用來討論每款風格的獨特性格，像一份逐款檢討的風格圖鑑。">
+<meta name="claude:search" content="簡報風格庫的分類牆。把 28 款簡報風格逐一列出：現有的意象圖、它原本的媒材、天生擅長怎麼講事情、骨架該長什麼樣、現有圖哪裡沒發揮、最容易跟哪一款撞。用來討論每款風格的獨特性格，可以切換四種分組方式來看，像一份逐款檢討的風格圖鑑。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
-/* 版面：手機單欄往下捲；六個書架，每款一張卡：圖在上、四行說明在下 */
+/* 版面：手機單欄往下捲；上方切換分組方式，每款一張卡：圖在上、標籤與五行說明在下 */
 :root{--bg:#F2F4F6;--card:#FFFFFF;--ink:#14181D;--sub:#4A5562;--line:#D5DBE2;--accent:#0B5C7A;--gap:#9A5B00;--gapbg:#FFF1D6;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161B;--card:#1B2129;--ink:#ECEFF2;--sub:#A9B4C0;--line:#2E3742;--accent:#6CC4E3;--gap:#F2B95C;--gapbg:#3A2C10;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#12161B;--card:#1B2129;--ink:#ECEFF2;--sub:#A9B4C0;--line:#2E3742;--accent:#6CC4E3;--gap:#F2B95C;--gapbg:#3A2C10;color-scheme:dark}
@@ -156,9 +193,13 @@ img{max-width:100%;height:auto;display:block}
 .find{margin:20px 0 0;padding:16px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px}
 .find b{display:block;font-size:17px;margin-bottom:6px}
 .find ul{margin:0;padding-left:1.2em}
-.toc{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;padding:0;list-style:none}
-.toc a{display:block;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--accent);text-decoration:none;font-weight:700;font-size:14.5px}
-.toc a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.switch{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0}
+.switch button{font:inherit;font-weight:700;font-size:14.5px;padding:7px 13px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--accent);cursor:pointer}
+.switch button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.switch button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;padding:0;list-style:none}
+.tags li{font-size:12.5px;font-weight:700;line-height:1;padding:5px 8px;border-radius:999px;border:1px solid var(--line);color:var(--sub)}
+.shelf h2 small{font-size:14px;font-weight:500;color:var(--sub);margin-left:8px}
 .shelf{margin-top:40px;padding-top:20px;border-top:2px solid var(--ink)}
 .shelf h2{font-size:23px;font-weight:900;line-height:1.3}
 .shelf h2 i{font-style:normal;color:var(--accent);margin-right:8px}
@@ -180,19 +221,19 @@ img{max-width:100%;height:auto;display:block}
 <body>
 <main>
 <header class="top">
-  <h1>風格分類牆：28 款逐一檢視，每款的骨架從它原本的媒材長出來</h1>
-  <p>每張卡是一款。上面是 repo 裡現有的意象圖，下面寫它原本的媒材天生擅長怎麼講事情、骨架該長什麼樣、現有圖哪裡還沒發揮、最容易跟誰撞。</p>
+  <h1>風格分類牆：28 款逐一檢視，四種分組方式切換著看</h1>
+  <p>每張卡是一款。上面是 repo 裡現有的意象圖，下面寫它原本的媒材天生擅長怎麼講事情、骨架該長什麼樣、現有圖哪裡還沒發揮、最容易跟誰撞。每款有三個標籤：最會講什麼、給人的感覺、用在什麼場合。</p>
   <div class="find">
-    <b>逐款看完後的三件事</b>
+    <b>用三個標籤對照後看到的事</b>
     <ul>
-      <li>現有圖大多共用同一套「標題、總結、條列」文字層，只換了畫法，所以各款的性格出不來。</li>
-      <li>28 款裡，已經照自己媒材在講的有 5 款（日常工作款、顧問報告、Apple 發表、摩登金、攝影雜誌）；其餘都要重畫招牌頁。</li>
-      <li>不再分「款」與「畫風」兩層：每一個長相都有自己的骨架。六個書架只是方便找。</li>
+      <li>按「場合」分，有 10 款擠在「教學與分享」，場合分不開它們。</li>
+      <li>按「最會講什麼」分，每組 1 到 4 款，組內再靠「感覺」區分。</li>
+      <li>「講什麼」與「感覺」都相同的有 6 組，這些最容易互相干擾：工程藍圖與素描；皮影戲、埃及壁畫與山洞岩畫；兒童手繪與手繪；梵谷筆觸與吶喊；Apple 發表與霓虹；彩色水彩與紙黏土。</li>
     </ul>
   </div>
-  <ul class="toc">
-__TOC__
-  </ul>
+  <div class="switch" role="group" aria-label="分組方式">
+__SWITCH__
+  </div>
 </header>
 """
 
@@ -200,17 +241,19 @@ def esc(s):
     return html.escape(s, quote=True)
 
 def card(first, name, imgs, origin, medium, native, skeleton, now, clash):
+    t = TAGS[name]
     lazy = "" if first else ' loading="lazy"'
     if imgs:
         pics = '<div class="pics">' + "".join(
             f'<img src="img/{i}.jpg" alt="{esc(name)}現有的意象圖" width="960" height="540"{lazy}>' for i in imgs) + "</div>"
     else:
         pics = '<div class="none">還沒有圖</div>'
-    return f"""    <article class="c">
+    return f"""    <article class="c" data-tell="{esc(t[0])}" data-feel="{esc(t[1])}" data-occ="{esc(t[2])}">
       {pics}
       <div class="body">
         <h3>{esc(name)}</h3>
         <p class="from">{esc(origin)}</p>
+        <ul class="tags"><li>講：{esc(t[0])}</li><li>感覺：{esc(t[1])}</li><li>場合：{esc(t[2])}</li></ul>
         <dl>
           <div><dt>原本的媒材</dt><dd>{esc(medium)}</dd></div>
           <div><dt>天生擅長的講法</dt><dd>{esc(native)}</dd></div>
@@ -222,18 +265,67 @@ def card(first, name, imgs, origin, medium, native, skeleton, now, clash):
     </article>
 """
 
+SCRIPT = """<script>
+(function(){
+  var VIEWS = __VIEWS__;
+  var wall = document.getElementById('wall');
+  var cards = Array.prototype.slice.call(wall.querySelectorAll('.c'));
+  cards.forEach(function(c, i){ c.dataset.i = i; });
+  function show(key){
+    wall.textContent = '';
+    if (key === 'flat') {
+      var g = document.createElement('div'); g.className = 'cards'; g.style.marginTop = '24px';
+      cards.slice().sort(function(a,b){return a.dataset.i-b.dataset.i;}).forEach(function(c){ g.appendChild(c); });
+      wall.appendChild(g);
+    } else {
+      VIEWS[key].forEach(function(name, n){
+        var mine = cards.filter(function(c){ return c.dataset[key] === name; });
+        if (!mine.length) return;
+        var sec = document.createElement('section'); sec.className = 'shelf';
+        var h = document.createElement('h2');
+        var i = document.createElement('i'); i.textContent = n + 1;
+        var sm = document.createElement('small'); sm.textContent = mine.length + ' 款';
+        h.appendChild(i); h.appendChild(document.createTextNode(name)); h.appendChild(sm);
+        var g = document.createElement('div'); g.className = 'cards';
+        mine.forEach(function(c){ g.appendChild(c); });
+        sec.appendChild(h); sec.appendChild(g); wall.appendChild(sec);
+      });
+    }
+    document.querySelectorAll('.switch button').forEach(function(b){
+      b.setAttribute('aria-pressed', b.dataset.view === key ? 'true' : 'false');
+    });
+  }
+  document.querySelectorAll('.switch button').forEach(function(b){
+    b.addEventListener('click', function(){ show(b.dataset.view); });
+  });
+})();
+</script>
+"""
+
 def main():
-    out = []
-    toc = []
+    import json
+    items = [it for _, _, its in SHELVES for it in its]
+    assert {it[0] for it in items} == set(TAGS), "TAGS 與款式清單不一致"
+    sw = []
+    for i, (key, label, _) in enumerate(VIEWS):
+        pressed = "true" if i == 0 else "false"
+        sw.append(f'    <button type="button" id="view-{key}" data-view="{key}" aria-pressed="{pressed}">按「{esc(label)}」</button>')
+    sw.append('    <button type="button" id="view-flat" data-view="flat" aria-pressed="false">不分組</button>')
+    out = ['<div id="wall">\n']
     n = 0
-    for si, (title, sub, items) in enumerate(SHELVES, 1):
-        toc.append(f'    <li><a href="#shelf-{si}">{esc(title)}（{len(items)}）</a></li>')
-        out.append(f'<section class="shelf" id="shelf-{si}">\n  <h2><i>{si}</i>{esc(title)}</h2>\n  <p>{esc(sub)}</p>\n  <div class="cards">\n')
-        for it in items:
+    key, _, groups = VIEWS[0]
+    for gi, g in enumerate(groups, 1):
+        mine = [it for it in items if TAGS[it[0]][0] == g]
+        out.append(f'<section class="shelf">\n  <h2><i>{gi}</i>{esc(g)}<small>{len(mine)} 款</small></h2>\n  <div class="cards">\n')
+        for it in mine:
             out.append(card(n < 2, *it))
             n += 1
         out.append("  </div>\n</section>\n")
-    doc = HEAD.replace("__TOC__", "\n".join(toc)) + "".join(out) + "</main>\n</body>\n</html>\n"
+    out.append("</div>\n")
+    views = {k: gs for k, _, gs in VIEWS}
+    doc = (HEAD.replace("__SWITCH__", "\n".join(sw)) + "".join(out)
+           + SCRIPT.replace("__VIEWS__", json.dumps(views, ensure_ascii=False))
+           + "</main>\n</body>\n</html>\n")
     pathlib.Path(__file__).with_name("index.html").write_text(doc, encoding="utf-8")
     print("entries", n)
 
