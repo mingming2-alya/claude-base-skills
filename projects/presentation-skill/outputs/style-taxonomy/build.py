@@ -167,79 +167,49 @@ SHELVES.append(("新增成員", "使用者挑選、優先補進度匯報、成�
      "還沒有圖。", "埃及壁畫：剖面看每層放了什麼，埃及看每層誰負責。"),
 ]))
 
-# 每款三個標籤：最會講什麼、給人的感覺、用在什麼場合（第一版，待使用者確認）
+# 三個標籤（2026-12-08 使用者決定的項目）：內容的材料（可多個）、嚴謹程度、正式程度。
+# 一份簡報通常有好幾種材料，所以材料記的是「這個成員裝得好的材料」，可以掛好幾個。
+MATERIALS = ["數字", "流程步驟", "架構與組成", "時間與時程", "人物與團隊", "照片與現場", "文字與觀點", "一句主張"]
+LEVELS = ["低", "中", "高"]          # 嚴謹程度：內容要多經得起追問
+FORMAL = ["輕鬆", "一般", "正式"]    # 正式程度：場面有多正式
+# 成員 → (裝得好的材料, 嚴謹程度 0-2, 正式程度 0-2)
 TAGS = {
-    "日常工作款": ("狀態與進度", "嚴謹專業", "進度匯報"),
-    "顧問報告": ("數字與論證", "嚴謹專業", "提案決策"),
-    "拆解製圖": ("結構與組成", "嚴謹專業", "技術說明"),
-    "Apple 發表": ("一個主張", "俐落現代", "產品發表"),
-    "皮影戲": ("人與角色", "熱鬧玩心", "提案決策"),
-    "復古卡通": ("流程與步驟", "熱鬧玩心", "教學分享"),
-    "攝影雜誌": ("現場與地方", "強烈震撼", "成果回顧"),
-    "埃及壁畫": ("結構與組成", "古老神秘", "技術說明"),
-    "漢畫像石拓片": ("流程與步驟", "古老神秘", "教學分享"),
-    "瑪雅抄本": ("時間與歷程", "古老神秘", "進度匯報"),
-    "山洞岩畫": ("人與角色", "古老神秘", "成果回顧"),
-    "書卷刻本": ("文本與想法", "莊重典雅", "人文故事"),
-    "黑白水墨": ("感受與理念", "莊重典雅", "人文故事"),
-    "彩色水彩": ("現場與地方", "溫暖親切", "人文故事"),
-    "梵谷筆觸（含厚油彩）": ("感受與理念", "強烈震撼", "人文故事"),
-    "吶喊": ("一個主張", "強烈震撼", "提案決策"),
-    "浮世繪": ("現場與地方", "莊重典雅", "人文故事"),
-    "孔版小誌": ("文本與想法", "熱鬧玩心", "宣傳招募"),
-    "年輕潮流": ("一個主張", "熱鬧玩心", "宣傳招募"),
-    "在地懷舊": ("時間與歷程", "溫暖親切", "成果回顧"),
-    "霓虹": ("狀態與進度", "俐落現代", "產品發表"),
-    "摩登金": ("人與角色", "莊重典雅", "活動典禮"),
-    "紙黏土": ("人與角色", "溫暖親切", "教學分享"),
-    "兒童手繪": ("一個主張", "溫暖親切", "教學分享"),
-    "手繪": ("文本與想法", "溫暖親切", "教學分享"),
-    "積木構成": ("結構與組成", "俐落現代", "技術說明"),
-    "8bit 像素": ("狀態與進度", "熱鬧玩心", "進度匯報"),
-    "登山路線圖": ("狀態與進度", "強烈震撼", "進度匯報"),
-    "桌遊棋盤": ("時間與歷程", "熱鬧玩心", "進度匯報"),
-    "報紙頭版": ("文本與想法", "嚴謹專業", "成果回顧"),
-    "相簿與拍立得牆": ("感受與理念", "溫暖親切", "成果回顧"),
-    "博物館展牆": ("數字與論證", "莊重典雅", "成果回顧"),
-    "地鐵路線圖": ("流程與步驟", "俐落現代", "技術說明"),
-    "終端機畫面": ("流程與步驟", "嚴謹專業", "技術說明"),
-    "實驗紀錄本": ("數字與論證", "溫暖親切", "技術說明"),
-    "建築剖面圖": ("結構與組成", "莊重典雅", "技術說明"),
-}
-VIEWS = [
-    ("occ", "報告類型", ["進度匯報", "成果回顧", "提案決策", "技術說明", "產品發表", "教學分享", "活動典禮", "宣傳招募", "人文故事"]),
-    ("tell", "最會講什麼", ["狀態與進度", "數字與論證", "結構與組成", "流程與步驟", "時間與歷程", "人與角色", "一個主張", "現場與地方", "感受與理念", "文本與想法"]),
-    ("feel", "給人的感覺", ["嚴謹專業", "俐落現代", "莊重典雅", "古老神秘", "溫暖親切", "熱鬧玩心", "強烈震撼"]),
-]
-IDX = {"tell": 0, "feel": 1, "occ": 2}
-
-# 次要類型：這個成員也用得上的報告類型（主要類型在 TAGS 第三欄）
-SECOND = {
-    "日常工作款": ["提案決策"], "8bit 像素": ["教學分享"], "瑪雅抄本": ["教學分享"],
-    "攝影雜誌": ["活動典禮"], "在地懷舊": ["人文故事", "活動典禮"], "山洞岩畫": ["活動典禮"],
-    "顧問報告": ["成果回顧"], "吶喊": ["人文故事"], "皮影戲": ["教學分享", "活動典禮"],
-    "拆解製圖": ["產品發表", "教學分享"], "積木構成": ["教學分享"], "埃及壁畫": ["教學分享"],
-    "Apple 發表": ["提案決策"], "霓虹": ["宣傳招募", "進度匯報"],
-    "紙黏土": ["產品發表"], "手繪": ["技術說明"], "兒童手繪": ["宣傳招募"], "復古卡通": ["活動典禮"],
-    "漢畫像石拓片": ["進度匯報", "技術說明"],
-    "摩登金": ["成果回顧"], "年輕潮流": ["產品發表"], "孔版小誌": ["教學分享"],
-    "書卷刻本": ["教學分享"], "黑白水墨": ["成果回顧"], "彩色水彩": ["成果回顧"], "浮世繪": ["產品發表"],
-    "梵谷筆觸（含厚油彩）": ["提案決策"],
-    "登山路線圖": ["成果回顧"], "桌遊棋盤": ["教學分享"], "報紙頭版": ["宣傳招募"],
-    "相簿與拍立得牆": ["活動典禮"], "博物館展牆": ["人文故事"], "地鐵路線圖": ["進度匯報"],
-    "終端機畫面": ["教學分享"], "實驗紀錄本": ["成果回顧"], "建築剖面圖": ["產品發表"],
-}
-# 每種報告類型的目的與例子
-TYPE_DESC = {
-    "進度匯報": "讓人知道走到哪、卡在哪。週報、例會、專案追蹤。",
-    "成果回顧": "讓人記得做成了什麼。年度、季度、結案、週年。",
-    "提案決策": "讓人做決定。方案比較、預算、策略、議題討論。",
-    "技術說明": "讓懂的人查得到細節。架構審查、設計提案、事故複盤。",
-    "產品發表": "讓人想用。新品、工具、功能介紹。",
-    "教學分享": "讓人學會。訓練、新人引導、經驗分享、科普。",
-    "活動典禮": "讓場子有氣氛。開場、頒獎、尾牙。",
-    "宣傳招募": "讓人想加入。行銷、社群、校園招募。",
-    "人文故事": "讓人有感受。文化講座、品牌故事、旅遊。",
+    "日常工作款": (["數字", "時間與時程", "流程步驟"], 2, 1),
+    "顧問報告": (["數字", "文字與觀點", "一句主張"], 2, 2),
+    "拆解製圖": (["架構與組成", "流程步驟"], 2, 1),
+    "Apple 發表": (["一句主張", "數字"], 1, 2),
+    "皮影戲": (["人物與團隊", "文字與觀點"], 0, 0),
+    "復古卡通": (["流程步驟", "時間與時程"], 0, 0),
+    "攝影雜誌": (["照片與現場", "一句主張"], 0, 2),
+    "埃及壁畫": (["架構與組成", "人物與團隊"], 1, 1),
+    "漢畫像石拓片": (["流程步驟"], 1, 2),
+    "瑪雅抄本": (["時間與時程", "數字"], 1, 1),
+    "山洞岩畫": (["人物與團隊"], 0, 0),
+    "書卷刻本": (["文字與觀點"], 1, 2),
+    "黑白水墨": (["一句主張", "時間與時程"], 0, 2),
+    "彩色水彩": (["時間與時程", "文字與觀點"], 0, 0),
+    "梵谷筆觸（含厚油彩）": (["一句主張"], 0, 1),
+    "吶喊": (["一句主張"], 0, 0),
+    "浮世繪": (["照片與現場", "一句主張"], 0, 1),
+    "孔版小誌": (["文字與觀點", "人物與團隊"], 0, 0),
+    "年輕潮流": (["一句主張", "人物與團隊"], 0, 0),
+    "在地懷舊": (["時間與時程", "照片與現場"], 0, 1),
+    "霓虹": (["一句主張"], 0, 0),
+    "摩登金": (["人物與團隊", "一句主張"], 0, 2),
+    "紙黏土": (["人物與團隊", "流程步驟"], 0, 0),
+    "兒童手繪": (["一句主張", "人物與團隊"], 0, 0),
+    "手繪": (["文字與觀點", "流程步驟", "架構與組成"], 1, 0),
+    "積木構成": (["架構與組成"], 1, 1),
+    "8bit 像素": (["時間與時程", "流程步驟", "數字"], 0, 0),
+    "登山路線圖": (["時間與時程", "流程步驟"], 1, 1),
+    "桌遊棋盤": (["時間與時程", "人物與團隊"], 0, 0),
+    "報紙頭版": (["文字與觀點", "一句主張", "數字"], 1, 1),
+    "相簿與拍立得牆": (["照片與現場", "人物與團隊"], 0, 0),
+    "博物館展牆": (["照片與現場", "文字與觀點"], 1, 2),
+    "地鐵路線圖": (["架構與組成", "流程步驟"], 2, 1),
+    "終端機畫面": (["流程步驟", "數字"], 2, 0),
+    "實驗紀錄本": (["數字", "流程步驟", "文字與觀點"], 2, 0),
+    "建築剖面圖": (["架構與組成"], 2, 2),
 }
 
 HEAD = """<!DOCTYPE html>
@@ -248,7 +218,7 @@ HEAD = """<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>風格分類牆</title>
-<meta name="claude:search" content="簡報風格庫的分類牆。把 36 個簡報風格成員逐一列出：現有的意象圖、它原本的媒材、天生擅長怎麼講事情、骨架該長什麼樣、現有圖哪裡沒發揮、最容易跟哪一款撞。用來討論每款風格的獨特性格，全部攤開不分組，可以用三個標籤挑出三個候選，像一份逐款檢討的風格圖鑑。">
+<meta name="claude:search" content="簡報風格庫的分類牆。把 36 個簡報風格成員逐一列出：現有的意象圖、它原本的媒材、天生擅長怎麼講事情、骨架該長什麼樣、現有圖哪裡沒發揮、最容易跟哪一款撞。用來討論每款風格的獨特性格，全部攤開不分組，可以用材料、嚴謹程度、正式程度三個標籤挑出三個候選，像一份逐款檢討的風格圖鑑。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -273,6 +243,13 @@ img{max-width:100%;height:auto;display:block}
 .pick label{display:block;font-size:13.5px;font-weight:700;color:var(--sub);margin-bottom:4px}
 .pick select{font:inherit;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
 .pick select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pick fieldset{border:0;margin:0 0 12px;padding:0}
+.pick legend{font-size:13.5px;font-weight:700;color:var(--sub);margin-bottom:6px;padding:0}
+.pick .cks{display:flex;flex-wrap:wrap;gap:8px}
+.pick .ck{display:inline-flex;align-items:center;gap:6px;margin:0;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:14.5px;font-weight:500;color:var(--ink)}
+.pick .ck input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.find b.in{display:inline;font-size:inherit;margin:0}
+.tags li.lv{color:var(--accent);border-color:var(--accent)}
 .pick ol{margin:14px 0 0;padding-left:1.4em}
 .pick li{margin:6px 0}
 .pick li a{color:var(--accent);font-weight:900;text-decoration:none}
@@ -303,15 +280,15 @@ img{max-width:100%;height:auto;display:block}
 <body>
 <main>
 <header class="top">
-  <h1>風格圖鑑牆：36 個成員全部攤開，用三個標籤挑</h1>
-  <p>不分類型、不設書架。每張卡是一個成員：上面是現有的意象圖（新成員還沒有圖），下面是三個標籤與五行說明。做簡報時，依主題從三個標籤挑出三個候選。</p>
+  <h1>風格圖鑑牆：36 個成員全部攤開，三個標籤是材料、嚴謹程度、正式程度</h1>
+  <p>不分類型、不設書架。每張卡是一個成員：上面是現有的意象圖（新成員還沒有圖），下面是三個標籤與五行說明。排列順序由嚴謹到輕鬆。</p>
   <div class="find">
-    <b>這一版依你的想法改了什麼</b>
+    <b>三個標籤各是什麼</b>
     <ul>
-      <li>拿掉類型分組，全部攤開。報告類型變成三個標籤之一（主要與次要），另外兩個是「最會講什麼」與「給人的感覺」。</li>
-      <li>加了 9 個你挑的新成員：登山路線圖、桌遊棋盤、報紙頭版、相簿與拍立得牆、博物館展牆、地鐵路線圖、終端機畫面、實驗紀錄本、建築剖面圖。</li>
-      <li>36 個成員裡，沒有兩個的「講什麼」與「感覺」同時相同。</li>
-      <li>下面的「挑三個候選」是做簡報時的選法示範：選三項，列出最合的三個。</li>
+      <li><b class="in">內容的材料</b>：這個成員裝得好哪些材料。一份簡報通常有好幾種材料，所以每個成員可以掛好幾個，挑的時候看它裝不裝得下你手上的全部。</li>
+      <li><b class="in">嚴謹程度</b>：內容要多經得起追問。高的適合放數字與細節，低的適合講一個感受或一句話。</li>
+      <li><b class="in">正式程度</b>：場面有多正式。跟嚴謹不一定同步，例如摩登金很正式但不嚴謹，終端機畫面很嚴謹但不正式。</li>
+      <li>溫暖、古老、熱鬧這類感覺不當標籤，從候選的圖上直接看。報告類型已整個拿掉。</li>
     </ul>
   </div>
 __PICKER__
@@ -329,12 +306,13 @@ def card(first, cid, name, imgs, origin, medium, native, skeleton, now, clash):
             f'<img src="img/{i}.jpg" alt="{esc(name)}現有的意象圖" width="960" height="540"{lazy}>' for i in imgs) + "</div>"
     else:
         pics = '<div class="none">還沒有圖</div>'
-    return f"""    <article class="c" id="{cid}" data-tell="{esc(t[0])}" data-feel="{esc(t[1])}" data-occ="{esc(t[2])}">
+    mats = "".join(f"<li>{esc(m)}</li>" for m in t[0])
+    return f"""    <article class="c" id="{cid}">
       {pics}
       <div class="body">
         <h3>{esc(name)}</h3>
         <p class="from">{esc(origin)}</p>
-        <ul class="tags"><li>主要：{esc(t[2])}</li><li>次要：{esc("、".join(SECOND[name]))}</li><li>講：{esc(t[0])}</li><li>感覺：{esc(t[1])}</li></ul>
+        <ul class="tags">{mats}<li class="lv">嚴謹：{LEVELS[t[1]]}</li><li class="lv">正式：{FORMAL[t[2]]}</li></ul>
         <dl>
           <div><dt>原本的媒材</dt><dd>{esc(medium)}</dd></div>
           <div><dt>天生擅長的講法</dt><dd>{esc(native)}</dd></div>
@@ -346,82 +324,86 @@ def card(first, cid, name, imgs, origin, medium, native, skeleton, now, clash):
     </article>
 """
 
-TYPES = list(TYPE_DESC)
-TELLS = ["狀態與進度", "數字與論證", "結構與組成", "流程與步驟", "時間與歷程", "人與角色", "一個主張", "現場與地方", "感受與理念", "文本與想法"]
-FEELS = ["嚴謹專業", "俐落現代", "莊重典雅", "古老神秘", "溫暖親切", "熱鬧玩心", "強烈震撼"]
-DEFAULT_PICK = ("進度匯報", "狀態與進度", "熱鬧玩心")
+DEFAULT_PICK = (["數字", "時間與時程"], 2, 1)
 
-def score(name, occ, tell, feel):
-    """挑候選的計分：主要類型 3 分、次要類型 2 分、講什麼 2 分、感覺 2 分。"""
-    t = TAGS[name]
-    hit = []
-    sc = 0
-    if occ and t[2] == occ:
-        sc += 3; hit.append("主要類型")
-    elif occ and occ in SECOND[name]:
-        sc += 2; hit.append("次要類型")
-    if tell and t[0] == tell:
-        sc += 2; hit.append("講什麼")
-    if feel and t[1] == feel:
-        sc += 2; hit.append("感覺")
-    return sc, hit
+def score(name, mats, rigor, formal):
+    """挑候選的計分：選的材料每裝得下一種 +2、裝不下一種 -1；嚴謹與正式各自相同 +2、差一級 +1。"""
+    have, r, f = TAGS[name]
+    hit = [m for m in mats if m in have]
+    miss = [m for m in mats if m not in have]
+    sc = 2 * len(hit) - len(miss)
+    if rigor is not None:
+        sc += 2 - abs(r - rigor)
+    if formal is not None:
+        sc += 2 - abs(f - formal)
+    return sc, hit, miss
 
 SCRIPT = """<script>
 (function(){
   var M = __MEMBERS__;
   var out = document.getElementById('p-out');
   function pick(){
-    var occ = document.getElementById('p-occ').value, tell = document.getElementById('p-tell').value, feel = document.getElementById('p-feel').value;
+    var mats = Array.prototype.slice.call(document.querySelectorAll('.pick input:checked')).map(function(i){ return i.value; });
+    var rg = document.getElementById('p-rigor').value, fm = document.getElementById('p-formal').value;
     var rows = M.map(function(m, i){
-      var sc = 0, hit = [];
-      if (occ && m.occ === occ) { sc += 3; hit.push('主要類型'); } else if (occ && m.second.indexOf(occ) >= 0) { sc += 2; hit.push('次要類型'); }
-      if (tell && m.tell === tell) { sc += 2; hit.push('講什麼'); }
-      if (feel && m.feel === feel) { sc += 2; hit.push('感覺'); }
-      return { m: m, i: i, sc: sc, hit: hit };
-    }).filter(function(r){ return r.sc > 0; }).sort(function(a, b){ return b.sc - a.sc || a.i - b.i; }).slice(0, 3);
+      var hit = mats.filter(function(x){ return m.mats.indexOf(x) >= 0; });
+      var miss = mats.filter(function(x){ return m.mats.indexOf(x) < 0; });
+      var sc = 2 * hit.length - miss.length;
+      if (rg !== '') sc += 2 - Math.abs(m.rigor - Number(rg));
+      if (fm !== '') sc += 2 - Math.abs(m.formal - Number(fm));
+      return { m: m, i: i, sc: sc, hit: hit, miss: miss };
+    }).sort(function(a, b){ return b.sc - a.sc || a.i - b.i; }).slice(0, 3);
     out.textContent = '';
-    if (!rows.length) { var li = document.createElement('li'); li.textContent = '先選上面任一項。'; out.appendChild(li); return; }
+    if (!mats.length && rg === '' && fm === '') { var li0 = document.createElement('li'); li0.textContent = '先選上面任一項。'; out.appendChild(li0); return; }
     rows.forEach(function(r){
       var li = document.createElement('li'), a = document.createElement('a'), sp = document.createElement('span');
-      a.href = '#' + r.m.id; a.textContent = r.m.name; sp.textContent = '符合：' + r.hit.join('、');
+      a.href = '#' + r.m.id; a.textContent = r.m.name;
+      var t = [];
+      if (r.hit.length) t.push('裝得下：' + r.hit.join('、'));
+      if (r.miss.length) t.push('裝不好：' + r.miss.join('、'));
+      sp.textContent = t.join('；');
       li.appendChild(a); li.appendChild(sp); out.appendChild(li);
     });
   }
-  ['p-occ', 'p-tell', 'p-feel'].forEach(function(id){ document.getElementById(id).addEventListener('change', pick); });
+  document.querySelectorAll('.pick input, .pick select').forEach(function(el){ el.addEventListener('change', pick); });
 })();
 </script>
 """
 
 def options(values, chosen):
     opts = ['<option value="">不限</option>']
-    for v in values:
-        sel = " selected" if v == chosen else ""
-        opts.append(f'<option value="{esc(v)}"{sel}>{esc(v)}</option>')
+    for i, v in enumerate(values):
+        sel = " selected" if i == chosen else ""
+        opts.append(f'<option value="{i}"{sel}>{esc(v)}</option>')
     return "".join(opts)
 
 def main():
     import json
     items = [it for _, _, its in SHELVES for it in its]
     names = [it[0] for it in items]
-    assert set(names) == set(TAGS) == set(SECOND), "標籤與成員清單不一致"
-    cells = {}
-    for n in names:
-        cells.setdefault((TAGS[n][0], TAGS[n][1]), []).append(n)
-    same = {k: v for k, v in cells.items() if len(v) > 1}
-    assert not same, f"講什麼與感覺同格：{same}"
-    # 預設依主要類型的順序排，同類型的靠在一起，但不加分組標題
-    order = sorted(range(len(items)), key=lambda i: (TYPES.index(TAGS[names[i]][2]), i))
-    ids = {names[i]: f"m-{k + 1}" for k, i in enumerate(order)}
-    occ, tell, feel = DEFAULT_PICK
-    ranked = sorted(((score(n, occ, tell, feel), k) for k, n in enumerate(names[i] for i in order)), key=lambda x: (-x[0][0], x[1]))[:3]
-    ordered_names = [names[i] for i in order]
-    lis = "".join(f'<li><a href="#{ids[ordered_names[k]]}">{esc(ordered_names[k])}</a><span>符合：{esc("、".join(hit))}</span></li>' for (sc, hit), k in ranked if sc > 0)
+    assert set(names) == set(TAGS), "標籤與成員清單不一致"
+    assert all(set(v[0]) <= set(MATERIALS) for v in TAGS.values()), "有不在清單裡的材料"
+    # 依嚴謹程度由高到低、再依正式程度由高到低排，不加分組標題
+    order = sorted(range(len(items)), key=lambda i: (-TAGS[names[i]][1], -TAGS[names[i]][2], i))
+    ordered = [names[i] for i in order]
+    ids = {n: f"m-{k + 1}" for k, n in enumerate(ordered)}
+    mats, rigor, formal = DEFAULT_PICK
+    ranked = sorted(((score(n, mats, rigor, formal), k) for k, n in enumerate(ordered)), key=lambda x: (-x[0][0], x[1]))[:3]
+    def line(n, hit, miss):
+        t = []
+        if hit: t.append("裝得下：" + "、".join(hit))
+        if miss: t.append("裝不好：" + "、".join(miss))
+        return f'<li><a href="#{ids[n]}">{esc(n)}</a><span>{esc("；".join(t))}</span></li>'
+    lis = "".join(line(ordered[k], hit, miss) for (sc, hit, miss), k in ranked)
+    checks = "".join(
+        f'<label class="ck"><input type="checkbox" id="p-m{i}" value="{esc(m)}"{" checked" if m in mats else ""}> {esc(m)}</label>'
+        for i, m in enumerate(MATERIALS))
     picker = f"""  <section class="pick" aria-label="挑三個候選">
-    <h2>依簡報主題挑三個候選</h2>
+    <h2>依這份簡報的狀況挑三個候選</h2>
+    <fieldset><legend>手上有哪些材料（可多選）</legend><div class="cks">{checks}</div></fieldset>
     <div class="rows">
-      <div><label for="p-occ">這份簡報是</label><select id="p-occ">{options(TYPES, occ)}</select></div>
-      <div><label for="p-tell">主要在講</label><select id="p-tell">{options(TELLS, tell)}</select></div>
-      <div><label for="p-feel">想給人的感覺</label><select id="p-feel">{options(FEELS, feel)}</select></div>
+      <div><label for="p-rigor">內容要多嚴謹</label><select id="p-rigor">{options(LEVELS, rigor)}</select></div>
+      <div><label for="p-formal">場面多正式</label><select id="p-formal">{options(FORMAL, formal)}</select></div>
     </div>
     <ol id="p-out">{lis}</ol>
   </section>"""
@@ -429,7 +411,7 @@ def main():
     for k, i in enumerate(order):
         out.append(card(k < 2, ids[names[i]], *items[i]))
     out.append("</div>\n")
-    members = [{"id": ids[n], "name": n, "tell": TAGS[n][0], "feel": TAGS[n][1], "occ": TAGS[n][2], "second": SECOND[n]} for n in ordered_names]
+    members = [{"id": ids[n], "name": n, "mats": TAGS[n][0], "rigor": TAGS[n][1], "formal": TAGS[n][2]} for n in ordered]
     doc = (HEAD.replace("__PICKER__", picker) + "".join(out)
            + SCRIPT.replace("__MEMBERS__", json.dumps(members, ensure_ascii=False))
            + "</main>\n</body>\n</html>\n")
