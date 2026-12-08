@@ -127,6 +127,46 @@ SHELVES = [
     ]),
 ]
 
+# 2026-12-08 使用者從候選裡挑的 9 個新成員（還沒有圖）
+SHELVES.append(("新增成員", "使用者挑選、優先補進度匯報、成果回顧、技術說明", [
+    ("登山路線圖", [], "新增成員（使用者挑選）", "登山地圖與海拔剖面",
+     "爬到哪個營地了，前面還有多陡。",
+     "一條海拔剖面線，營地是里程碑，目前位置插旗，前方的陡坡就是風險。",
+     "還沒有圖。", "8bit 像素：登山是一條連續的坡，看得到難度；8bit 是一關一關。"),
+    ("桌遊棋盤", [], "新增成員（使用者挑選）", "桌遊的棋盤",
+     "一回合一回合走，每一格都會遇到事。",
+     "一圈格子路，棋子是各團隊，事件格是風險與機會，回合數是週次。",
+     "還沒有圖。", "8bit 像素：桌遊是很多方一起走、輪流；8bit 是一個主角闖關。"),
+    ("報紙頭版", [], "新增成員（使用者挑選）", "報紙",
+     "最大的事當頭條，其餘照輕重排版面。",
+     "報頭與日期、頭條大標、副標、分欄短訊。",
+     "還沒有圖。", "書卷刻本：報紙排的是新聞的輕重，刻本排的是原文與解讀。"),
+    ("相簿與拍立得牆", [], "新增成員（使用者挑選）", "相簿與拍立得",
+     "一張一張的時刻，旁邊手寫一句話。",
+     "貼在牆上或簿子裡的照片，膠帶、手寫日期與一句註記。需要真實照片。",
+     "還沒有圖。", "攝影雜誌：相簿是很多小時刻，攝影雜誌是一張滿版的大場面。"),
+    ("博物館展牆", [], "新增成員（使用者挑選）", "博物館的展牆與說明牌",
+     "每件成果當展品，旁邊一張說明牌寫來歷與意義。",
+     "展牆上三到五件展品各自打光，每件配說明牌，動線由入口走到出口。",
+     "還沒有圖。", "摩登金：展牆是靜靜地看成果，摩登金是熱鬧地表揚人。"),
+    ("地鐵路線圖", [], "新增成員（使用者挑選）", "地鐵路線圖",
+     "站與線：誰接到誰、在哪裡轉乘。",
+     "彩色路線與站名，轉乘站是系統之間的介面，施工中的虛線是還沒做完的。",
+     "還沒有圖。", "拆解製圖：路線圖看系統之間怎麼走，製圖看一個東西裡面的零件。"),
+    ("終端機畫面", [], "新增成員（使用者挑選）", "終端機",
+     "一行指令一行輸出，一步一步跑給你看。",
+     "提示字元、指令、輸出，錯誤訊息直接印出來，最後一行是結果。",
+     "還沒有圖。", "拆解製圖的 ASCII 畫法：終端機是跑的過程，ASCII 是畫出來的圖。"),
+    ("實驗紀錄本", [], "新增成員（使用者挑選）", "實驗室的紀錄本",
+     "假設、步驟、結果、結論，照順序記下來。",
+     "方格紙頁、手寫日期、貼上的圖表、劃掉的錯誤假設。",
+     "還沒有圖。", "手繪：紀錄本照實驗的固定順序，手繪是自由的推想。"),
+    ("建築剖面圖", [], "新增成員（使用者挑選）", "建築剖面圖",
+     "把樓切開，一層一層看裡面。",
+     "一棟切開的樓，每層是一個系統層，管線是跨層的連接。",
+     "還沒有圖。", "埃及壁畫：剖面看每層放了什麼，埃及看每層誰負責。"),
+]))
+
 # 每款三個標籤：最會講什麼、給人的感覺、用在什麼場合（第一版，待使用者確認）
 TAGS = {
     "日常工作款": ("狀態與進度", "嚴謹專業", "進度匯報"),
@@ -156,6 +196,15 @@ TAGS = {
     "手繪": ("文本與想法", "溫暖親切", "教學分享"),
     "積木構成": ("結構與組成", "俐落現代", "技術說明"),
     "8bit 像素": ("狀態與進度", "熱鬧玩心", "進度匯報"),
+    "登山路線圖": ("狀態與進度", "強烈震撼", "進度匯報"),
+    "桌遊棋盤": ("時間與歷程", "熱鬧玩心", "進度匯報"),
+    "報紙頭版": ("文本與想法", "嚴謹專業", "成果回顧"),
+    "相簿與拍立得牆": ("感受與理念", "溫暖親切", "成果回顧"),
+    "博物館展牆": ("數字與論證", "莊重典雅", "成果回顧"),
+    "地鐵路線圖": ("流程與步驟", "俐落現代", "技術說明"),
+    "終端機畫面": ("流程與步驟", "嚴謹專業", "技術說明"),
+    "實驗紀錄本": ("數字與論證", "溫暖親切", "技術說明"),
+    "建築剖面圖": ("結構與組成", "莊重典雅", "技術說明"),
 }
 VIEWS = [
     ("occ", "報告類型", ["進度匯報", "成果回顧", "提案決策", "技術說明", "產品發表", "教學分享", "活動典禮", "宣傳招募", "人文故事"]),
@@ -176,6 +225,9 @@ SECOND = {
     "摩登金": ["成果回顧"], "年輕潮流": ["產品發表"], "孔版小誌": ["教學分享"],
     "書卷刻本": ["教學分享"], "黑白水墨": ["成果回顧"], "彩色水彩": ["成果回顧"], "浮世繪": ["產品發表"],
     "梵谷筆觸（含厚油彩）": ["提案決策"],
+    "登山路線圖": ["成果回顧"], "桌遊棋盤": ["教學分享"], "報紙頭版": ["宣傳招募"],
+    "相簿與拍立得牆": ["活動典禮"], "博物館展牆": ["人文故事"], "地鐵路線圖": ["進度匯報"],
+    "終端機畫面": ["教學分享"], "實驗紀錄本": ["成果回顧"], "建築剖面圖": ["產品發表"],
 }
 # 每種報告類型的目的與例子
 TYPE_DESC = {
@@ -196,7 +248,7 @@ HEAD = """<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>風格分類牆</title>
-<meta name="claude:search" content="簡報風格庫的分類牆。把 27 款簡報風格逐一列出：現有的意象圖、它原本的媒材、天生擅長怎麼講事情、骨架該長什麼樣、現有圖哪裡沒發揮、最容易跟哪一款撞。用來討論每款風格的獨特性格，預設按常見的報告類型分組，像一份逐款檢討的風格圖鑑。">
+<meta name="claude:search" content="簡報風格庫的分類牆。把 36 個簡報風格成員逐一列出：現有的意象圖、它原本的媒材、天生擅長怎麼講事情、骨架該長什麼樣、現有圖哪裡沒發揮、最容易跟哪一款撞。用來討論每款風格的獨特性格，全部攤開不分組，可以用三個標籤挑出三個候選，像一份逐款檢討的風格圖鑑。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -215,10 +267,17 @@ img{max-width:100%;height:auto;display:block}
 .find{margin:20px 0 0;padding:16px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px}
 .find b{display:block;font-size:17px;margin-bottom:6px}
 .find ul{margin:0;padding-left:1.2em}
-.switch{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0}
-.switch button{font:inherit;font-weight:700;font-size:14.5px;padding:7px 13px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--accent);cursor:pointer}
-.switch button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
-.switch button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pick{margin:20px 0 0;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:8px}
+.pick h2{font-size:19px;font-weight:900;margin-bottom:10px}
+.pick .rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.pick label{display:block;font-size:13.5px;font-weight:700;color:var(--sub);margin-bottom:4px}
+.pick select{font:inherit;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.pick select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pick ol{margin:14px 0 0;padding-left:1.4em}
+.pick li{margin:6px 0}
+.pick li a{color:var(--accent);font-weight:900;text-decoration:none}
+.pick li span{color:var(--sub);font-size:14.5px;margin-left:8px}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;margin-top:28px;align-items:start}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;padding:0;list-style:none}
 .tags li{font-size:12.5px;font-weight:700;line-height:1;padding:5px 8px;border-radius:999px;border:1px solid var(--line);color:var(--sub)}
 .shelf .also{font-size:14.5px}
@@ -244,27 +303,25 @@ img{max-width:100%;height:auto;display:block}
 <body>
 <main>
 <header class="top">
-  <h1>風格分類牆：9 種報告類型，27 個成員</h1>
-  <p>每張卡是一款。上面是 repo 裡現有的意象圖，下面寫它原本的媒材天生擅長怎麼講事情、骨架該長什麼樣、現有圖哪裡還沒發揮、最容易跟誰撞。最上層是常見的報告類型；同一類型底下的成員，畫法與骨架各有各的。每個成員另有兩個標籤：最會講什麼、給人的感覺。</p>
+  <h1>風格圖鑑牆：36 個成員全部攤開，用三個標籤挑</h1>
+  <p>不分類型、不設書架。每張卡是一個成員：上面是現有的意象圖（新成員還沒有圖），下面是三個標籤與五行說明。做簡報時，依主題從三個標籤挑出三個候選。</p>
   <div class="find">
-    <b>這一版依你的決定改了什麼</b>
+    <b>這一版依你的想法改了什麼</b>
     <ul>
-      <li>每個成員掛一個主要類型，再掛一到兩個次要類型；每種類型底下另外列出「也用得上」的次要成員。</li>
-      <li>重新分配了五個成員的主要類型：瑪雅抄本改到進度匯報（曆表做時程），山洞岩畫改到成果回顧（團隊群像），皮影戲改到提案決策（兩方立場的議題），埃及壁畫改到技術說明（分層與權責），霓虹改到產品發表（新服務開張）。</li>
-      <li>重新分配後，主要成員最多的類型是 5 個、最少的是活動典禮 1 個；加上次要成員，每種類型至少有 4 個可以選。</li>
-      <li>技術說明、產品發表、教學分享三類用「目的」分開：讓懂的人查得到細節、讓人想用、讓人學會。</li>
+      <li>拿掉類型分組，全部攤開。報告類型變成三個標籤之一（主要與次要），另外兩個是「最會講什麼」與「給人的感覺」。</li>
+      <li>加了 9 個你挑的新成員：登山路線圖、桌遊棋盤、報紙頭版、相簿與拍立得牆、博物館展牆、地鐵路線圖、終端機畫面、實驗紀錄本、建築剖面圖。</li>
+      <li>36 個成員裡，沒有兩個的「講什麼」與「感覺」同時相同。</li>
+      <li>下面的「挑三個候選」是做簡報時的選法示範：選三項，列出最合的三個。</li>
     </ul>
   </div>
-  <div class="switch" role="group" aria-label="分組方式">
-__SWITCH__
-  </div>
+__PICKER__
 </header>
 """
 
 def esc(s):
     return html.escape(s, quote=True)
 
-def card(first, name, imgs, origin, medium, native, skeleton, now, clash):
+def card(first, cid, name, imgs, origin, medium, native, skeleton, now, clash):
     t = TAGS[name]
     lazy = "" if first else ' loading="lazy"'
     if imgs:
@@ -272,7 +329,7 @@ def card(first, name, imgs, origin, medium, native, skeleton, now, clash):
             f'<img src="img/{i}.jpg" alt="{esc(name)}現有的意象圖" width="960" height="540"{lazy}>' for i in imgs) + "</div>"
     else:
         pics = '<div class="none">還沒有圖</div>'
-    return f"""    <article class="c" data-tell="{esc(t[0])}" data-feel="{esc(t[1])}" data-occ="{esc(t[2])}">
+    return f"""    <article class="c" id="{cid}" data-tell="{esc(t[0])}" data-feel="{esc(t[1])}" data-occ="{esc(t[2])}">
       {pics}
       <div class="body">
         <h3>{esc(name)}</h3>
@@ -289,77 +346,95 @@ def card(first, name, imgs, origin, medium, native, skeleton, now, clash):
     </article>
 """
 
+TYPES = list(TYPE_DESC)
+TELLS = ["狀態與進度", "數字與論證", "結構與組成", "流程與步驟", "時間與歷程", "人與角色", "一個主張", "現場與地方", "感受與理念", "文本與想法"]
+FEELS = ["嚴謹專業", "俐落現代", "莊重典雅", "古老神秘", "溫暖親切", "熱鬧玩心", "強烈震撼"]
+DEFAULT_PICK = ("進度匯報", "狀態與進度", "熱鬧玩心")
+
+def score(name, occ, tell, feel):
+    """挑候選的計分：主要類型 3 分、次要類型 2 分、講什麼 2 分、感覺 2 分。"""
+    t = TAGS[name]
+    hit = []
+    sc = 0
+    if occ and t[2] == occ:
+        sc += 3; hit.append("主要類型")
+    elif occ and occ in SECOND[name]:
+        sc += 2; hit.append("次要類型")
+    if tell and t[0] == tell:
+        sc += 2; hit.append("講什麼")
+    if feel and t[1] == feel:
+        sc += 2; hit.append("感覺")
+    return sc, hit
+
 SCRIPT = """<script>
 (function(){
-  var VIEWS = __VIEWS__, DESC = __DESC__, ALSO = __ALSO__;
-  var wall = document.getElementById('wall');
-  var cards = Array.prototype.slice.call(wall.querySelectorAll('.c'));
-  cards.forEach(function(c, i){ c.dataset.i = i; });
-  function show(key){
-    wall.textContent = '';
-    if (key === 'flat') {
-      var g = document.createElement('div'); g.className = 'cards'; g.style.marginTop = '24px';
-      cards.slice().sort(function(a,b){return a.dataset.i-b.dataset.i;}).forEach(function(c){ g.appendChild(c); });
-      wall.appendChild(g);
-    } else {
-      VIEWS[key].forEach(function(name, n){
-        var mine = cards.filter(function(c){ return c.dataset[key] === name; });
-        if (!mine.length) return;
-        var sec = document.createElement('section'); sec.className = 'shelf';
-        var h = document.createElement('h2');
-        var i = document.createElement('i'); i.textContent = n + 1;
-        var sm = document.createElement('small'); sm.textContent = (key === 'occ' ? '主要成員 ' : '') + mine.length + ' 個';
-        h.appendChild(i); h.appendChild(document.createTextNode(name)); h.appendChild(sm);
-        sec.appendChild(h);
-        if (key === 'occ') {
-          var d = document.createElement('p'); d.textContent = DESC[name]; sec.appendChild(d);
-          var al = document.createElement('p'); al.className = 'also'; al.textContent = '也用得上（次要）：' + ALSO[name].join('、'); sec.appendChild(al);
-        }
-        var g = document.createElement('div'); g.className = 'cards';
-        mine.forEach(function(c){ g.appendChild(c); });
-        sec.appendChild(g); wall.appendChild(sec);
-      });
-    }
-    document.querySelectorAll('.switch button').forEach(function(b){
-      b.setAttribute('aria-pressed', b.dataset.view === key ? 'true' : 'false');
+  var M = __MEMBERS__;
+  var out = document.getElementById('p-out');
+  function pick(){
+    var occ = document.getElementById('p-occ').value, tell = document.getElementById('p-tell').value, feel = document.getElementById('p-feel').value;
+    var rows = M.map(function(m, i){
+      var sc = 0, hit = [];
+      if (occ && m.occ === occ) { sc += 3; hit.push('主要類型'); } else if (occ && m.second.indexOf(occ) >= 0) { sc += 2; hit.push('次要類型'); }
+      if (tell && m.tell === tell) { sc += 2; hit.push('講什麼'); }
+      if (feel && m.feel === feel) { sc += 2; hit.push('感覺'); }
+      return { m: m, i: i, sc: sc, hit: hit };
+    }).filter(function(r){ return r.sc > 0; }).sort(function(a, b){ return b.sc - a.sc || a.i - b.i; }).slice(0, 3);
+    out.textContent = '';
+    if (!rows.length) { var li = document.createElement('li'); li.textContent = '先選上面任一項。'; out.appendChild(li); return; }
+    rows.forEach(function(r){
+      var li = document.createElement('li'), a = document.createElement('a'), sp = document.createElement('span');
+      a.href = '#' + r.m.id; a.textContent = r.m.name; sp.textContent = '符合：' + r.hit.join('、');
+      li.appendChild(a); li.appendChild(sp); out.appendChild(li);
     });
   }
-  document.querySelectorAll('.switch button').forEach(function(b){
-    b.addEventListener('click', function(){ show(b.dataset.view); });
-  });
+  ['p-occ', 'p-tell', 'p-feel'].forEach(function(id){ document.getElementById(id).addEventListener('change', pick); });
 })();
 </script>
 """
 
+def options(values, chosen):
+    opts = ['<option value="">不限</option>']
+    for v in values:
+        sel = " selected" if v == chosen else ""
+        opts.append(f'<option value="{esc(v)}"{sel}>{esc(v)}</option>')
+    return "".join(opts)
+
 def main():
     import json
     items = [it for _, _, its in SHELVES for it in its]
-    assert {it[0] for it in items} == set(TAGS), "TAGS 與款式清單不一致"
-    sw = []
-    for i, (key, label, _) in enumerate(VIEWS):
-        pressed = "true" if i == 0 else "false"
-        sw.append(f'    <button type="button" id="view-{key}" data-view="{key}" aria-pressed="{pressed}">按「{esc(label)}」</button>')
-    sw.append('    <button type="button" id="view-flat" data-view="flat" aria-pressed="false">不分組</button>')
-    out = ['<div id="wall">\n']
-    n = 0
-    key, _, groups = VIEWS[0]
-    for gi, g in enumerate(groups, 1):
-        mine = [it for it in items if TAGS[it[0]][IDX[key]] == g]
-        also = "、".join(n2 for n2 in TAGS if g in SECOND[n2])
-        out.append(f'<section class="shelf">\n  <h2><i>{gi}</i>{esc(g)}<small>主要成員 {len(mine)} 個</small></h2>\n  <p>{esc(TYPE_DESC[g])}</p>\n  <p class="also">也用得上（次要）：{esc(also)}</p>\n  <div class="cards">\n')
-        for it in mine:
-            out.append(card(n < 2, *it))
-            n += 1
-        out.append("  </div>\n</section>\n")
+    names = [it[0] for it in items]
+    assert set(names) == set(TAGS) == set(SECOND), "標籤與成員清單不一致"
+    cells = {}
+    for n in names:
+        cells.setdefault((TAGS[n][0], TAGS[n][1]), []).append(n)
+    same = {k: v for k, v in cells.items() if len(v) > 1}
+    assert not same, f"講什麼與感覺同格：{same}"
+    # 預設依主要類型的順序排，同類型的靠在一起，但不加分組標題
+    order = sorted(range(len(items)), key=lambda i: (TYPES.index(TAGS[names[i]][2]), i))
+    ids = {names[i]: f"m-{k + 1}" for k, i in enumerate(order)}
+    occ, tell, feel = DEFAULT_PICK
+    ranked = sorted(((score(n, occ, tell, feel), k) for k, n in enumerate(names[i] for i in order)), key=lambda x: (-x[0][0], x[1]))[:3]
+    ordered_names = [names[i] for i in order]
+    lis = "".join(f'<li><a href="#{ids[ordered_names[k]]}">{esc(ordered_names[k])}</a><span>符合：{esc("、".join(hit))}</span></li>' for (sc, hit), k in ranked if sc > 0)
+    picker = f"""  <section class="pick" aria-label="挑三個候選">
+    <h2>依簡報主題挑三個候選</h2>
+    <div class="rows">
+      <div><label for="p-occ">這份簡報是</label><select id="p-occ">{options(TYPES, occ)}</select></div>
+      <div><label for="p-tell">主要在講</label><select id="p-tell">{options(TELLS, tell)}</select></div>
+      <div><label for="p-feel">想給人的感覺</label><select id="p-feel">{options(FEELS, feel)}</select></div>
+    </div>
+    <ol id="p-out">{lis}</ol>
+  </section>"""
+    out = ['<div class="wall" id="wall">\n']
+    for k, i in enumerate(order):
+        out.append(card(k < 2, ids[names[i]], *items[i]))
     out.append("</div>\n")
-    views = {k: gs for k, _, gs in VIEWS}
-    doc = (HEAD.replace("__SWITCH__", "\n".join(sw)) + "".join(out)
-           + SCRIPT.replace("__VIEWS__", json.dumps(views, ensure_ascii=False))
-                   .replace("__DESC__", json.dumps(TYPE_DESC, ensure_ascii=False))
-                   .replace("__ALSO__", json.dumps({g: [n2 for n2 in TAGS if g in SECOND[n2]] for g in TYPE_DESC}, ensure_ascii=False))
+    members = [{"id": ids[n], "name": n, "tell": TAGS[n][0], "feel": TAGS[n][1], "occ": TAGS[n][2], "second": SECOND[n]} for n in ordered_names]
+    doc = (HEAD.replace("__PICKER__", picker) + "".join(out)
+           + SCRIPT.replace("__MEMBERS__", json.dumps(members, ensure_ascii=False))
            + "</main>\n</body>\n</html>\n")
     pathlib.Path(__file__).with_name("index.html").write_text(doc, encoding="utf-8")
-    print("entries", n)
+    print("members", len(items))
 
 if __name__ == "__main__":
     main()
