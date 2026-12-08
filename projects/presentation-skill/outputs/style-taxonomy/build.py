@@ -129,39 +129,66 @@ SHELVES = [
 
 # 每款三個標籤：最會講什麼、給人的感覺、用在什麼場合（第一版，待使用者確認）
 TAGS = {
-    "日常工作款": ("狀態與進度", "嚴謹專業", "例行匯報與追蹤"),
-    "顧問報告": ("數字與論證", "嚴謹專業", "提案與決策"),
-    "拆解製圖": ("結構與組成", "嚴謹專業", "技術審查與設計討論"),
-    "Apple 發表": ("一個主張", "俐落現代", "發表與宣傳"),
-    "皮影戲": ("人與角色", "熱鬧玩心", "教學與分享"),
-    "復古卡通": ("流程與步驟", "熱鬧玩心", "教學與分享"),
-    "攝影雜誌": ("現場與地方", "強烈震撼", "典禮與回顧"),
-    "埃及壁畫": ("結構與組成", "古老神秘", "教學與分享"),
-    "漢畫像石拓片": ("流程與步驟", "古老神秘", "教學與分享"),
-    "瑪雅抄本": ("時間與歷程", "古老神秘", "教學與分享"),
-    "山洞岩畫": ("人與角色", "古老神秘", "教學與分享"),
-    "書卷刻本": ("文本與想法", "莊重典雅", "文化與理念"),
-    "黑白水墨": ("感受與理念", "莊重典雅", "文化與理念"),
-    "彩色水彩": ("現場與地方", "溫暖親切", "文化與理念"),
-    "梵谷筆觸（含厚油彩）": ("感受與理念", "強烈震撼", "文化與理念"),
-    "吶喊": ("一個主張", "強烈震撼", "提案與決策"),
-    "浮世繪": ("現場與地方", "莊重典雅", "文化與理念"),
-    "孔版小誌": ("文本與想法", "熱鬧玩心", "發表與宣傳"),
-    "年輕潮流": ("一個主張", "熱鬧玩心", "發表與宣傳"),
-    "在地懷舊": ("時間與歷程", "溫暖親切", "典禮與回顧"),
-    "霓虹": ("狀態與進度", "俐落現代", "發表與宣傳"),
-    "摩登金": ("人與角色", "莊重典雅", "典禮與回顧"),
-    "紙黏土": ("人與角色", "溫暖親切", "教學與分享"),
-    "兒童手繪": ("一個主張", "溫暖親切", "教學與分享"),
-    "手繪": ("文本與想法", "溫暖親切", "教學與分享"),
-    "積木構成": ("結構與組成", "俐落現代", "技術審查與設計討論"),
-    "8bit 像素": ("狀態與進度", "熱鬧玩心", "教學與分享"),
+    "日常工作款": ("狀態與進度", "嚴謹專業", "進度匯報"),
+    "顧問報告": ("數字與論證", "嚴謹專業", "提案決策"),
+    "拆解製圖": ("結構與組成", "嚴謹專業", "技術說明"),
+    "Apple 發表": ("一個主張", "俐落現代", "產品發表"),
+    "皮影戲": ("人與角色", "熱鬧玩心", "提案決策"),
+    "復古卡通": ("流程與步驟", "熱鬧玩心", "教學分享"),
+    "攝影雜誌": ("現場與地方", "強烈震撼", "成果回顧"),
+    "埃及壁畫": ("結構與組成", "古老神秘", "技術說明"),
+    "漢畫像石拓片": ("流程與步驟", "古老神秘", "教學分享"),
+    "瑪雅抄本": ("時間與歷程", "古老神秘", "進度匯報"),
+    "山洞岩畫": ("人與角色", "古老神秘", "成果回顧"),
+    "書卷刻本": ("文本與想法", "莊重典雅", "人文故事"),
+    "黑白水墨": ("感受與理念", "莊重典雅", "人文故事"),
+    "彩色水彩": ("現場與地方", "溫暖親切", "人文故事"),
+    "梵谷筆觸（含厚油彩）": ("感受與理念", "強烈震撼", "人文故事"),
+    "吶喊": ("一個主張", "強烈震撼", "提案決策"),
+    "浮世繪": ("現場與地方", "莊重典雅", "人文故事"),
+    "孔版小誌": ("文本與想法", "熱鬧玩心", "宣傳招募"),
+    "年輕潮流": ("一個主張", "熱鬧玩心", "宣傳招募"),
+    "在地懷舊": ("時間與歷程", "溫暖親切", "成果回顧"),
+    "霓虹": ("狀態與進度", "俐落現代", "產品發表"),
+    "摩登金": ("人與角色", "莊重典雅", "活動典禮"),
+    "紙黏土": ("人與角色", "溫暖親切", "教學分享"),
+    "兒童手繪": ("一個主張", "溫暖親切", "教學分享"),
+    "手繪": ("文本與想法", "溫暖親切", "教學分享"),
+    "積木構成": ("結構與組成", "俐落現代", "技術說明"),
+    "8bit 像素": ("狀態與進度", "熱鬧玩心", "進度匯報"),
 }
 VIEWS = [
+    ("occ", "報告類型", ["進度匯報", "成果回顧", "提案決策", "技術說明", "產品發表", "教學分享", "活動典禮", "宣傳招募", "人文故事"]),
     ("tell", "最會講什麼", ["狀態與進度", "數字與論證", "結構與組成", "流程與步驟", "時間與歷程", "人與角色", "一個主張", "現場與地方", "感受與理念", "文本與想法"]),
     ("feel", "給人的感覺", ["嚴謹專業", "俐落現代", "莊重典雅", "古老神秘", "溫暖親切", "熱鬧玩心", "強烈震撼"]),
-    ("occ", "用在什麼場合", ["例行匯報與追蹤", "提案與決策", "技術審查與設計討論", "發表與宣傳", "教學與分享", "典禮與回顧", "文化與理念"]),
 ]
+IDX = {"tell": 0, "feel": 1, "occ": 2}
+
+# 次要類型：這個成員也用得上的報告類型（主要類型在 TAGS 第三欄）
+SECOND = {
+    "日常工作款": ["提案決策"], "8bit 像素": ["教學分享"], "瑪雅抄本": ["教學分享"],
+    "攝影雜誌": ["活動典禮"], "在地懷舊": ["人文故事", "活動典禮"], "山洞岩畫": ["活動典禮"],
+    "顧問報告": ["成果回顧"], "吶喊": ["人文故事"], "皮影戲": ["教學分享", "活動典禮"],
+    "拆解製圖": ["產品發表", "教學分享"], "積木構成": ["教學分享"], "埃及壁畫": ["教學分享"],
+    "Apple 發表": ["提案決策"], "霓虹": ["宣傳招募", "進度匯報"],
+    "紙黏土": ["產品發表"], "手繪": ["技術說明"], "兒童手繪": ["宣傳招募"], "復古卡通": ["活動典禮"],
+    "漢畫像石拓片": ["進度匯報", "技術說明"],
+    "摩登金": ["成果回顧"], "年輕潮流": ["產品發表"], "孔版小誌": ["教學分享"],
+    "書卷刻本": ["教學分享"], "黑白水墨": ["成果回顧"], "彩色水彩": ["成果回顧"], "浮世繪": ["產品發表"],
+    "梵谷筆觸（含厚油彩）": ["提案決策"],
+}
+# 每種報告類型的目的與例子
+TYPE_DESC = {
+    "進度匯報": "讓人知道走到哪、卡在哪。週報、例會、專案追蹤。",
+    "成果回顧": "讓人記得做成了什麼。年度、季度、結案、週年。",
+    "提案決策": "讓人做決定。方案比較、預算、策略、議題討論。",
+    "技術說明": "讓懂的人查得到細節。架構審查、設計提案、事故複盤。",
+    "產品發表": "讓人想用。新品、工具、功能介紹。",
+    "教學分享": "讓人學會。訓練、新人引導、經驗分享、科普。",
+    "活動典禮": "讓場子有氣氛。開場、頒獎、尾牙。",
+    "宣傳招募": "讓人想加入。行銷、社群、校園招募。",
+    "人文故事": "讓人有感受。文化講座、品牌故事、旅遊。",
+}
 
 HEAD = """<!DOCTYPE html>
 <html lang="zh-Hant">
@@ -169,7 +196,7 @@ HEAD = """<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>風格分類牆</title>
-<meta name="claude:search" content="簡報風格庫的分類牆。把 27 款簡報風格逐一列出：現有的意象圖、它原本的媒材、天生擅長怎麼講事情、骨架該長什麼樣、現有圖哪裡沒發揮、最容易跟哪一款撞。用來討論每款風格的獨特性格，可以切換四種分組方式來看，像一份逐款檢討的風格圖鑑。">
+<meta name="claude:search" content="簡報風格庫的分類牆。把 27 款簡報風格逐一列出：現有的意象圖、它原本的媒材、天生擅長怎麼講事情、骨架該長什麼樣、現有圖哪裡沒發揮、最容易跟哪一款撞。用來討論每款風格的獨特性格，預設按常見的報告類型分組，像一份逐款檢討的風格圖鑑。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -194,6 +221,7 @@ img{max-width:100%;height:auto;display:block}
 .switch button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;padding:0;list-style:none}
 .tags li{font-size:12.5px;font-weight:700;line-height:1;padding:5px 8px;border-radius:999px;border:1px solid var(--line);color:var(--sub)}
+.shelf .also{font-size:14.5px}
 .shelf h2 small{font-size:14px;font-weight:500;color:var(--sub);margin-left:8px}
 .shelf{margin-top:40px;padding-top:20px;border-top:2px solid var(--ink)}
 .shelf h2{font-size:23px;font-weight:900;line-height:1.3}
@@ -216,15 +244,15 @@ img{max-width:100%;height:auto;display:block}
 <body>
 <main>
 <header class="top">
-  <h1>風格分類牆：27 款逐一檢視，四種分組方式切換著看</h1>
-  <p>每張卡是一款。上面是 repo 裡現有的意象圖，下面寫它原本的媒材天生擅長怎麼講事情、骨架該長什麼樣、現有圖哪裡還沒發揮、最容易跟誰撞。每款有三個標籤：最會講什麼、給人的感覺、用在什麼場合。</p>
+  <h1>風格分類牆：9 種報告類型，27 個成員</h1>
+  <p>每張卡是一款。上面是 repo 裡現有的意象圖，下面寫它原本的媒材天生擅長怎麼講事情、骨架該長什麼樣、現有圖哪裡還沒發揮、最容易跟誰撞。最上層是常見的報告類型；同一類型底下的成員，畫法與骨架各有各的。每個成員另有兩個標籤：最會講什麼、給人的感覺。</p>
   <div class="find">
     <b>這一版依你的決定改了什麼</b>
     <ul>
-      <li>預設按「最會講什麼」分組。</li>
-      <li>工程藍圖與素描併成「拆解製圖」，畫法可換：鉛筆手稿、藍圖線稿、3D 拆解模型、ASCII 字元圖。</li>
-      <li>原本「講什麼」與「感覺」都相同的 6 組已逐組拉開，現在 27 款沒有兩款同格。改了定位的是皮影戲、埃及壁畫、紙黏土、兒童手繪、吶喊、霓虹。</li>
-      <li>已經照自己媒材在講的有 5 款（日常工作款、顧問報告、Apple 發表、摩登金、攝影雜誌），其餘 22 款的招牌頁要重畫。</li>
+      <li>每個成員掛一個主要類型，再掛一到兩個次要類型；每種類型底下另外列出「也用得上」的次要成員。</li>
+      <li>重新分配了五個成員的主要類型：瑪雅抄本改到進度匯報（曆表做時程），山洞岩畫改到成果回顧（團隊群像），皮影戲改到提案決策（兩方立場的議題），埃及壁畫改到技術說明（分層與權責），霓虹改到產品發表（新服務開張）。</li>
+      <li>重新分配後，主要成員最多的類型是 5 個、最少的是活動典禮 1 個；加上次要成員，每種類型至少有 4 個可以選。</li>
+      <li>技術說明、產品發表、教學分享三類用「目的」分開：讓懂的人查得到細節、讓人想用、讓人學會。</li>
     </ul>
   </div>
   <div class="switch" role="group" aria-label="分組方式">
@@ -249,7 +277,7 @@ def card(first, name, imgs, origin, medium, native, skeleton, now, clash):
       <div class="body">
         <h3>{esc(name)}</h3>
         <p class="from">{esc(origin)}</p>
-        <ul class="tags"><li>講：{esc(t[0])}</li><li>感覺：{esc(t[1])}</li><li>場合：{esc(t[2])}</li></ul>
+        <ul class="tags"><li>主要：{esc(t[2])}</li><li>次要：{esc("、".join(SECOND[name]))}</li><li>講：{esc(t[0])}</li><li>感覺：{esc(t[1])}</li></ul>
         <dl>
           <div><dt>原本的媒材</dt><dd>{esc(medium)}</dd></div>
           <div><dt>天生擅長的講法</dt><dd>{esc(native)}</dd></div>
@@ -263,7 +291,7 @@ def card(first, name, imgs, origin, medium, native, skeleton, now, clash):
 
 SCRIPT = """<script>
 (function(){
-  var VIEWS = __VIEWS__;
+  var VIEWS = __VIEWS__, DESC = __DESC__, ALSO = __ALSO__;
   var wall = document.getElementById('wall');
   var cards = Array.prototype.slice.call(wall.querySelectorAll('.c'));
   cards.forEach(function(c, i){ c.dataset.i = i; });
@@ -280,11 +308,16 @@ SCRIPT = """<script>
         var sec = document.createElement('section'); sec.className = 'shelf';
         var h = document.createElement('h2');
         var i = document.createElement('i'); i.textContent = n + 1;
-        var sm = document.createElement('small'); sm.textContent = mine.length + ' 款';
+        var sm = document.createElement('small'); sm.textContent = (key === 'occ' ? '主要成員 ' : '') + mine.length + ' 個';
         h.appendChild(i); h.appendChild(document.createTextNode(name)); h.appendChild(sm);
+        sec.appendChild(h);
+        if (key === 'occ') {
+          var d = document.createElement('p'); d.textContent = DESC[name]; sec.appendChild(d);
+          var al = document.createElement('p'); al.className = 'also'; al.textContent = '也用得上（次要）：' + ALSO[name].join('、'); sec.appendChild(al);
+        }
         var g = document.createElement('div'); g.className = 'cards';
         mine.forEach(function(c){ g.appendChild(c); });
-        sec.appendChild(h); sec.appendChild(g); wall.appendChild(sec);
+        sec.appendChild(g); wall.appendChild(sec);
       });
     }
     document.querySelectorAll('.switch button').forEach(function(b){
@@ -311,8 +344,9 @@ def main():
     n = 0
     key, _, groups = VIEWS[0]
     for gi, g in enumerate(groups, 1):
-        mine = [it for it in items if TAGS[it[0]][0] == g]
-        out.append(f'<section class="shelf">\n  <h2><i>{gi}</i>{esc(g)}<small>{len(mine)} 款</small></h2>\n  <div class="cards">\n')
+        mine = [it for it in items if TAGS[it[0]][IDX[key]] == g]
+        also = "、".join(n2 for n2 in TAGS if g in SECOND[n2])
+        out.append(f'<section class="shelf">\n  <h2><i>{gi}</i>{esc(g)}<small>主要成員 {len(mine)} 個</small></h2>\n  <p>{esc(TYPE_DESC[g])}</p>\n  <p class="also">也用得上（次要）：{esc(also)}</p>\n  <div class="cards">\n')
         for it in mine:
             out.append(card(n < 2, *it))
             n += 1
@@ -321,6 +355,8 @@ def main():
     views = {k: gs for k, _, gs in VIEWS}
     doc = (HEAD.replace("__SWITCH__", "\n".join(sw)) + "".join(out)
            + SCRIPT.replace("__VIEWS__", json.dumps(views, ensure_ascii=False))
+                   .replace("__DESC__", json.dumps(TYPE_DESC, ensure_ascii=False))
+                   .replace("__ALSO__", json.dumps({g: [n2 for n2 in TAGS if g in SECOND[n2]] for g in TYPE_DESC}, ensure_ascii=False))
            + "</main>\n</body>\n</html>\n")
     pathlib.Path(__file__).with_name("index.html").write_text(doc, encoding="utf-8")
     print("entries", n)
