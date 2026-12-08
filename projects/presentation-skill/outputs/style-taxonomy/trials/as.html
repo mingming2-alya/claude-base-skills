@@ -1,0 +1,61 @@
+<style>
+/* 拆解製圖・ASCII 字元圖：用等寬字元畫方塊與連線，像純文字檔裡的架構圖。內容為虛構。 */
+.as{position:absolute;inset:0;background:#F6F4EC;color:#1B1B1B;font-family:"JetBrains Mono","Noto Sans TC",monospace;font-weight:500;overflow:hidden}
+.as .ttl{position:absolute;left:110px;top:64px;font-family:"Noto Sans TC",sans-serif;font-weight:900;font-size:58px;letter-spacing:1px}
+.as .rule{position:absolute;left:110px;top:150px;width:1700px;height:36px;overflow:hidden;white-space:nowrap;font-size:30px;line-height:36px;letter-spacing:2px;color:#1B1B1B}
+.as .bx{position:absolute;width:300px;height:176px}
+.as .bx .h{position:absolute;left:0;right:0;height:30px;display:flex;font-size:30px;line-height:30px}
+.as .bx .h::before,.as .bx .h::after{content:"+";flex:none;width:20px;text-align:center}
+.as .bx.hot .h::before,.as .bx.hot .h::after{content:"#"}
+.as .bx .h span{flex:1;min-width:0;overflow:hidden;white-space:nowrap}
+.as .bx .h.top{top:0}.as .bx .h.bot{bottom:0}
+.as .bx .v{position:absolute;top:30px;bottom:30px;width:20px;overflow:hidden;font-size:30px;line-height:29px;word-break:break-all;text-align:center}
+.as .bx .v.l{left:0}.as .bx .v.r{right:0}
+.as .bx .in{position:absolute;inset:30px 22px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:"Noto Sans TC",sans-serif}
+.as .bx .in b{font-size:40px;font-weight:900;line-height:1.25}
+.as .bx .in span{font-size:28px;font-weight:500;color:#4A4A4A}
+.as .bx.hot{color:#B3261E}.as .bx.hot .in span{color:#B3261E}
+.as .ar{position:absolute;top:404px;width:100px;height:40px;overflow:hidden;white-space:nowrap;font-size:34px;line-height:40px;text-align:center}
+.as .dn{position:absolute;left:1050px;top:514px;width:24px;font-size:34px;line-height:34px;text-align:center}
+.as .note{position:absolute;left:910px;top:232px;width:520px;font-family:"Noto Sans TC",sans-serif;font-weight:900;font-size:34px;color:#B3261E;white-space:nowrap}
+.as .nl{position:absolute;left:1050px;top:284px;width:24px;font-size:30px;line-height:24px;text-align:center;color:#B3261E}
+.as .lg{position:absolute;left:110px;top:940px;font-size:28px;white-space:nowrap;font-family:"JetBrains Mono","Noto Sans TC",monospace}
+.as .lg i{font-style:normal;font-family:"Noto Sans TC",sans-serif;margin:0 44px 0 12px}
+.as .lg em{font-style:normal;color:#B3261E}
+.as .rev{position:absolute;right:110px;top:940px;font-size:26px;color:#5A5A5A;white-space:nowrap}
+/* 動態：方塊與箭頭由左到右一個一個印出來，最後標出卡點 */
+@keyframes as-in{from{opacity:0}to{opacity:1}}
+@keyframes as-w{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes as-d{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes as-hot{from{color:#1B1B1B}to{color:#B3261E}}
+.play .as .rule{animation:as-w .9s steps(30) .2s both}
+.play .as .bx{animation:as-in .5s var(--t) both}
+.play .as .ar{animation:as-w .6s steps(5) var(--t) both}
+.play .as .dn{animation:as-d .7s steps(6) 5.4s both}
+.play .as .bx.hot{animation:as-in .5s var(--t) both,as-hot .6s 7s both}
+.play .as .bx.hot .in span{animation:as-hot .6s 7s both}
+.play .as .nl{animation:as-d .5s steps(2) 7.4s both}
+.play .as .note{animation:as-w .9s steps(12) 7.7s both}
+.play .as .lg,.play .as .rev{animation:as-in .6s 8.8s both}
+</style>
+<div class="as">
+  <div class="ttl">訂位系統：一筆訂位經過的五個元件</div>
+  <div class="rule">==============================================================================================</div>
+
+  <div class="note">(!) 只有 1 台，掛了全停</div>
+  <div class="nl">|<br>v</div>
+
+  <div class="bx" style="left:110px;top:336px;--t:1.2s"><div class="h top"><span>----------------------------------------</span></div><div class="v l">||||||</div><div class="v r">||||||</div><div class="h bot"><span>----------------------------------------</span></div><div class="in"><b>手機 App</b><span>顧客下單</span></div></div>
+  <div class="ar" style="left:410px;--t:1.8s">---&gt;</div>
+  <div class="bx" style="left:510px;top:336px;--t:2.4s"><div class="h top"><span>----------------------------------------</span></div><div class="v l">||||||</div><div class="v r">||||||</div><div class="h bot"><span>----------------------------------------</span></div><div class="in"><b>API 閘道</b><span>驗證與限流</span></div></div>
+  <div class="ar" style="left:810px;--t:3s">---&gt;</div>
+  <div class="bx hot" style="left:910px;top:336px;--t:3.6s"><div class="h top"><span>########################################</span></div><div class="v l">######</div><div class="v r">######</div><div class="h bot"><span>########################################</span></div><div class="in"><b>訂位服務</b><span>排座位</span></div></div>
+  <div class="ar" style="left:1210px;--t:4.2s">---&gt;</div>
+  <div class="bx" style="left:1310px;top:336px;--t:4.8s"><div class="h top"><span>----------------------------------------</span></div><div class="v l">||||||</div><div class="v r">||||||</div><div class="h bot"><span>----------------------------------------</span></div><div class="in"><b>資料庫</b><span>存訂位</span></div></div>
+
+  <div class="dn">|<br>|<br>|<br>|<br>|<br>v</div>
+  <div class="bx" style="left:910px;top:722px;--t:6s"><div class="h top"><span>----------------------------------------</span></div><div class="v l">||||||</div><div class="v r">||||||</div><div class="h bot"><span>----------------------------------------</span></div><div class="in"><b>通知服務</b><span>發簡訊與信</span></div></div>
+
+  <div class="lg">---&gt;<i>資料往哪走</i><em>###</em><i>卡點</i><em>(!)</em><i>要處理</i></div>
+  <div class="rev">docs/booking-flow.txt　rev 3</div>
+</div>

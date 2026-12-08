@@ -1,0 +1,41 @@
+<style>
+/* 終端機畫面：一行指令一行輸出，一步一步跑給你看。視窗標題就是頁面標題。內容為虛構的事故複盤。 */
+.tm{position:absolute;inset:0;background:#1A1D1A;font-family:"JetBrains Mono","Noto Sans TC",monospace;color:#D7DBD2;overflow:hidden}
+.tm .win{position:absolute;left:80px;top:60px;right:80px;bottom:60px;background:#0B0E0B;border:2px solid #3A4038;border-radius:14px;overflow:hidden}
+.tm .tbar{height:92px;background:#232823;border-bottom:2px solid #3A4038;display:flex;align-items:center;padding:0 34px;gap:16px}
+.tm .tbar i{width:22px;height:22px;border-radius:50%;background:#4A5148}
+.tm .tbar b{margin-left:26px;font-family:"Noto Sans TC",sans-serif;font-weight:900;font-size:44px;color:#F2F4EE;letter-spacing:1px}
+.tm .out{padding:30px 48px 0;font-size:36px;line-height:64px;font-weight:500}
+.tm .out div{white-space:nowrap}
+.tm .cmd{color:#F2F4EE;font-weight:700;margin-top:10px}
+.tm .cmd::before{content:"$ ";color:#6FD08C}
+.tm .ts{color:#8C9488}
+.tm .err{color:#FF7B6B}.tm .ok{color:#6FD08C}.tm .todo{color:#F2C14E}
+.tm .num{color:#F2F4EE;font-weight:700}
+.tm .cur{display:inline-block;width:20px;height:40px;background:#6FD08C;vertical-align:-6px}
+/* 動態：指令先打出來，停一下，輸出才印出來 */
+@keyframes tm-type{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes tm-in{from{opacity:0}to{opacity:1}}
+@keyframes tm-blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+.play .tm .cmd{animation:tm-type .6s steps(8) var(--t) both}
+.play .tm .o{animation:tm-in .35s calc(var(--t) + var(--d,0s)) both}
+.play .tm .cur{animation:tm-in .2s 8.6s both,tm-blink .7s steps(1) 8.8s 3}
+</style>
+<div class="tm">
+  <div class="win">
+    <div class="tbar"><i></i><i></i><i></i><b>11/28 訂位當機：複盤紀錄</b></div>
+    <div class="out">
+      <div class="cmd" style="--t:.3s">發生什麼</div>
+      <div class="o" style="--t:1.2s"><span class="ts">19:02</span>　訂位失敗率　<span class="num">0% → 37%</span></div>
+      <div class="o" style="--t:1.2s;--d:.4s"><span class="ts">19:05</span>　訂位服務重啟　<span class="num">3 次</span></div>
+      <div class="cmd" style="--t:2.6s">為什麼</div>
+      <div class="o" style="--t:3.5s"><span class="err">[錯誤]</span>　資料庫連線用完　上限 <span class="num">100</span>，尖峰要 <span class="num">240</span></div>
+      <div class="cmd" style="--t:4.7s">怎麼修</div>
+      <div class="o" style="--t:5.6s"><span class="ok">[完成]</span>　連線上限　<span class="num">100 → 300</span></div>
+      <div class="o" style="--t:5.6s;--d:.4s"><span class="todo">[待辦]</span>　加第 2 台訂位服務　後端組　<span class="num">12/05</span></div>
+      <div class="cmd" style="--t:7s">結果</div>
+      <div class="o" style="--t:7.9s">失敗率　<span class="num">37% → 0.2%</span>　　恢復花了　<span class="num">41 分鐘</span></div>
+      <div class="cmd" style="--t:8.6s"><span class="cur"></span></div>
+    </div>
+  </div>
+</div>

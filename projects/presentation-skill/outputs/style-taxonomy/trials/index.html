@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>招牌頁試作三款</title>
-<meta name="claude:search" content="簡報風格庫的招牌頁試作。三款風格各一張 16:9 簡報頁：8bit 像素的遊戲畫面、皮影戲的廟口戲台、書卷刻本的古籍版面，骨架都從原本的媒材長出來。每張可以按鈕播放進場動態。像一份風格樣張。">
+<title>招牌頁試作</title>
+<meta name="claude:search" content="簡報風格庫的招牌頁試作。每個風格成員各一張 16:9 簡報頁，例如 3D 拆解模型、ASCII 字元圖、終端機畫面、8bit 像素的遊戲畫面、皮影戲的廟口戲台、書卷刻本的古籍版面，骨架都從原本的媒材長出來。每張可以按鈕播放進場動態。像一份風格樣張。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Noto+Serif+TC:wght@700;900&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Noto+Serif+TC:wght@700;900&family=Press+Start+2P&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /* 版面：手機單欄；每款一段，說明在上、16:9 舞台在下，舞台依寬度等比縮放 */
 :root{--bg:#F2F4F6;--card:#FFFFFF;--ink:#14181D;--sub:#4A5562;--line:#D5DBE2;--accent:#0B5C7A;color-scheme:light}
@@ -18,25 +18,192 @@ main{max-width:1280px;margin:0 auto;padding:24px 16px 64px}
 h1,h2{text-wrap:balance;margin:0}
 h1{font-size:28px;font-weight:900;line-height:1.3}
 .lead{margin:10px 0 0;color:var(--sub);max-width:42em}
-.t{margin-top:36px;padding-top:20px;border-top:2px solid var(--ink)}
-.t h2{font-size:23px;font-weight:900}
-.t h2 small{font-size:14px;font-weight:700;color:var(--accent);margin-left:10px}
-.t p{margin:6px 0 12px;color:var(--sub);max-width:42em}
+.trial{margin-top:36px;padding-top:20px;border-top:2px solid var(--ink)}
+.trial h2{font-size:23px;font-weight:900}
+.trial h2 small{font-size:14px;font-weight:700;color:var(--accent);margin-left:10px}
+.trial>p{margin:6px 0 12px;color:var(--sub);max-width:42em}
 .shell{position:relative;aspect-ratio:16/9;width:100%;overflow:hidden;background:#000;border-radius:6px}
 .scale{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
-.bar{display:flex;gap:10px;margin-top:10px}
-.bar button{font:inherit;font-weight:700;font-size:15px;padding:8px 16px;border:1px solid var(--accent);border-radius:999px;background:var(--accent);color:var(--bg);cursor:pointer}
-.bar button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ctl{display:flex;gap:10px;margin-top:10px}
+.ctl button{font:inherit;font-weight:700;font-size:15px;padding:8px 16px;border:1px solid var(--accent);border-radius:999px;background:var(--accent);color:var(--bg);cursor:pointer}
+.ctl button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <main>
-<h1>招牌頁試作：三款的骨架都從原本的媒材長出來</h1>
-<p class="lead">每張是一頁 16:9 簡報，內容是虛構的示範。畫面先顯示完成的樣子，按「播放動態」看進場順序。手機橫放看比較清楚。</p>
+<h1>招牌頁試作：每一張的骨架都從原本的媒材長出來</h1>
+<p class="lead">每張是一頁 16:9 簡報，內容是虛構的示範。畫面先顯示完成的樣子，按「播放動態」看進場順序。手機橫放看比較清楚。最上面三張是這一批新做的，下面三張是先前的試作。</p>
 
-<section class="t" id="t-px">
-  <h2>8bit 像素<small>狀態與進度 × 熱鬧玩心</small></h2>
+<section class="trial" id="t-ex">
+  <h2>拆解製圖：3D 拆解模型<small>材料：架構與組成、流程步驟｜帶點創意｜場面一般</small></h2>
+  <p>原本的媒材是產品的拆解圖。一個東西一層一層浮開，每層拉一條引線標出名稱與規格。</p>
+  <div class="shell"><div class="scale">
+<style>
+/* 拆解製圖・3D 拆解模型：一個東西一層一層浮開，每層拉一條引線標出名稱與規格。內容為虛構。 */
+.ex{position:absolute;inset:0;background:linear-gradient(180deg,#F1F3F5,#DDE0E4);color:#1E2328;font-family:"Noto Sans TC",sans-serif;overflow:hidden}
+.ex svg{position:absolute;inset:0}
+.ex .ttl{position:absolute;left:96px;top:72px;font-size:66px;font-weight:900;line-height:1.25}
+.ex .dim{position:absolute;left:96px;top:952px;font-size:28px;font-weight:500;color:#4A5158;border-top:3px solid #1E2328;padding-top:12px}
+.ex .lb{position:absolute;left:1214px;display:flex;align-items:center;gap:22px;height:100px}
+.ex .lb i{font-style:normal;font-family:"JetBrains Mono",monospace;font-size:30px;font-weight:700;color:#6A727B}
+.ex .lb b{display:block;font-size:44px;font-weight:900;line-height:1.2}
+.ex .lb span{display:block;font-size:28px;font-weight:500;color:#3F464D}
+.ex .lb.hot b,.ex .lb.hot i{color:#A85F00}
+.ex .ld line{stroke-dasharray:1;stroke-dashoffset:0}
+/* 動態：先是組好的樣子，往上下浮開，再由上到下一層一層標出來 */
+@keyframes ex-open{from{transform:translateY(var(--o))}to{transform:none}}
+@keyframes ex-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes ex-in{from{opacity:0}to{opacity:1}}
+.play .ex .l0{animation:ex-open 1.8s cubic-bezier(.22,1,.36,1) .5s both;--o:250px}
+.play .ex .d0 line{animation:ex-draw .7s cubic-bezier(.22,1,.36,1) 2.80s both}
+.play .ex .d0 circle,.play .ex .b0{animation:ex-in .6s 3.00s both}
+.play .ex .l1{animation:ex-open 1.8s cubic-bezier(.22,1,.36,1) .5s both;--o:130px}
+.play .ex .d1 line{animation:ex-draw .7s cubic-bezier(.22,1,.36,1) 3.25s both}
+.play .ex .d1 circle,.play .ex .b1{animation:ex-in .6s 3.45s both}
+.play .ex .l2{animation:ex-open 1.8s cubic-bezier(.22,1,.36,1) .5s both;--o:0px}
+.play .ex .d2 line{animation:ex-draw .7s cubic-bezier(.22,1,.36,1) 3.70s both}
+.play .ex .d2 circle,.play .ex .b2{animation:ex-in .6s 3.90s both}
+.play .ex .l3{animation:ex-open 1.8s cubic-bezier(.22,1,.36,1) .5s both;--o:-120px}
+.play .ex .d3 line{animation:ex-draw .7s cubic-bezier(.22,1,.36,1) 4.15s both}
+.play .ex .d3 circle,.play .ex .b3{animation:ex-in .6s 4.35s both}
+.play .ex .l4{animation:ex-open 1.8s cubic-bezier(.22,1,.36,1) .5s both;--o:-250px}
+.play .ex .d4 line{animation:ex-draw .7s cubic-bezier(.22,1,.36,1) 4.60s both}
+.play .ex .d4 circle,.play .ex .b4{animation:ex-in .6s 4.80s both}
+</style>
+<div class="ex">
+  <svg viewBox="0 0 1920 1080" aria-label="空氣感測器的五層拆解圖"><g class="ly l4"><polygon points="540,880 820,1020 820,1060 540,920" fill="#878D96"/><polygon points="820,1020 1100,880 1100,920 820,1060" fill="#9FA5AD"/><polygon points="820,740 1100,880 820,1020 540,880" fill="#BCC1C8"/><ellipse cx="820" cy="800" rx="22" ry="11" fill="#5F656D"/><ellipse cx="970" cy="880" rx="22" ry="11" fill="#5F656D"/><ellipse cx="820" cy="960" rx="22" ry="11" fill="#5F656D"/><ellipse cx="670" cy="880" rx="22" ry="11" fill="#5F656D"/></g><g class="ly l3"><polygon points="540,690 820,830 820,890 540,750" fill="#C97F17"/><polygon points="820,830 1100,690 1100,750 820,890" fill="#E0952A"/><polygon points="820,550 1100,690 820,830 540,690" fill="#F5AE45"/><polygon points="790,690 820,675 850,690 820,705" fill="#7A4A05"/></g><g class="ly l2"><polygon points="540,520 820,660 820,680 540,540" fill="#1D5A42"/><polygon points="820,660 1100,520 1100,540 820,680" fill="#256B4F"/><polygon points="820,380 1100,520 820,660 540,520" fill="#2F8060"/><polygon points="760,500 830,465 900,500 830,535" fill="#1B1F24"/><polygon points="670,525 710,505 750,525 710,545" fill="#D9A21B"/><polyline points="930,530 970,510 950,500 990,480" fill="none" stroke="#D9E7DF" stroke-width="6"/></g><g class="ly l1"><polygon points="540,340 820,480 820,524 540,384" fill="#B4BAC2"/><polygon points="820,480 1100,340 1100,384 820,524" fill="#CBD0D6"/><polygon points="820,200 1100,340 820,480 540,340" fill="#E4E7EB"/><ellipse cx="820" cy="340" rx="92" ry="46" fill="#9AA1AA"/><rect x="728" y="314" width="184" height="26" fill="#9AA1AA"/><ellipse cx="820" cy="314" rx="92" ry="46" fill="#D5D9DE"/><ellipse cx="820" cy="314" rx="44" ry="22" fill="#3A4047"/></g><g class="ly l0"><polygon points="540,170 820,310 820,344 540,204" fill="#C5CAD0"/><polygon points="820,310 1100,170 1100,204 820,344" fill="#DADEE3"/><polygon points="820,30 1100,170 820,310 540,170" fill="#F6F7F8"/><line x1="730" y1="165" x2="830" y2="115" stroke="#8E949C" stroke-width="10" stroke-linecap="round"/><line x1="780" y1="190" x2="880" y2="140" stroke="#8E949C" stroke-width="10" stroke-linecap="round"/><line x1="830" y1="215" x2="930" y2="165" stroke="#8E949C" stroke-width="10" stroke-linecap="round"/></g><g class="ld d0"><circle cx="1100" cy="187" r="8" fill="#1E2328"/><line x1="1100" y1="187" x2="1190" y2="187" stroke="#1E2328" stroke-width="3" pathLength="1"/></g><g class="ld d1"><circle cx="1100" cy="362" r="8" fill="#1E2328"/><line x1="1100" y1="362" x2="1190" y2="362" stroke="#1E2328" stroke-width="3" pathLength="1"/></g><g class="ld d2"><circle cx="1100" cy="530" r="8" fill="#1E2328"/><line x1="1100" y1="530" x2="1190" y2="530" stroke="#1E2328" stroke-width="3" pathLength="1"/></g><g class="ld d3"><circle cx="1100" cy="720" r="8" fill="#1E2328"/><line x1="1100" y1="720" x2="1190" y2="720" stroke="#1E2328" stroke-width="3" pathLength="1"/></g><g class="ld d4"><circle cx="1100" cy="900" r="8" fill="#1E2328"/><line x1="1100" y1="900" x2="1190" y2="900" stroke="#1E2328" stroke-width="3" pathLength="1"/></g></svg>
+  <div class="ttl">空氣感測器<br>拆開看五層</div>
+  <div class="dim">實際高度 42 mm　直徑 86 mm</div>
+  <div class="lb b0" style="top:137px"><i>01</i><div><b>上蓋</b><span>進氣孔 3 道</span></div></div><div class="lb b1" style="top:312px"><i>02</i><div><b>感測模組</b><span>量 PM2.5 與溫濕度</span></div></div><div class="lb b2" style="top:480px"><i>03</i><div><b>主機板</b><span>藍牙傳到手機</span></div></div><div class="lb b3 hot" style="top:670px"><i>04</i><div><b>電池</b><span>一顆用 18 個月</span></div></div><div class="lb b4" style="top:850px"><i>05</i><div><b>底座</b><span>磁吸，可貼牆</span></div></div>
+</div>
+
+  </div></div>
+  <div class="ctl"><button type="button" id="play-ex" data-play="t-ex">播放動態</button></div>
+</section>
+
+<section class="trial" id="t-as">
+  <h2>拆解製圖：ASCII 字元圖<small>材料：架構與組成、流程步驟｜帶點創意｜場面一般</small></h2>
+  <p>同一個成員的另一種畫法。用等寬字元畫方塊與箭頭，像純文字檔裡的架構圖，井字框標出卡點。</p>
+  <div class="shell"><div class="scale">
+<style>
+/* 拆解製圖・ASCII 字元圖：用等寬字元畫方塊與連線，像純文字檔裡的架構圖。內容為虛構。 */
+.as{position:absolute;inset:0;background:#F6F4EC;color:#1B1B1B;font-family:"JetBrains Mono","Noto Sans TC",monospace;font-weight:500;overflow:hidden}
+.as .ttl{position:absolute;left:110px;top:64px;font-family:"Noto Sans TC",sans-serif;font-weight:900;font-size:58px;letter-spacing:1px}
+.as .rule{position:absolute;left:110px;top:150px;width:1700px;height:36px;overflow:hidden;white-space:nowrap;font-size:30px;line-height:36px;letter-spacing:2px;color:#1B1B1B}
+.as .bx{position:absolute;width:300px;height:176px}
+.as .bx .h{position:absolute;left:0;right:0;height:30px;display:flex;font-size:30px;line-height:30px}
+.as .bx .h::before,.as .bx .h::after{content:"+";flex:none;width:20px;text-align:center}
+.as .bx.hot .h::before,.as .bx.hot .h::after{content:"#"}
+.as .bx .h span{flex:1;min-width:0;overflow:hidden;white-space:nowrap}
+.as .bx .h.top{top:0}.as .bx .h.bot{bottom:0}
+.as .bx .v{position:absolute;top:30px;bottom:30px;width:20px;overflow:hidden;font-size:30px;line-height:29px;word-break:break-all;text-align:center}
+.as .bx .v.l{left:0}.as .bx .v.r{right:0}
+.as .bx .in{position:absolute;inset:30px 22px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:"Noto Sans TC",sans-serif}
+.as .bx .in b{font-size:40px;font-weight:900;line-height:1.25}
+.as .bx .in span{font-size:28px;font-weight:500;color:#4A4A4A}
+.as .bx.hot{color:#B3261E}.as .bx.hot .in span{color:#B3261E}
+.as .ar{position:absolute;top:404px;width:100px;height:40px;overflow:hidden;white-space:nowrap;font-size:34px;line-height:40px;text-align:center}
+.as .dn{position:absolute;left:1050px;top:514px;width:24px;font-size:34px;line-height:34px;text-align:center}
+.as .note{position:absolute;left:910px;top:232px;width:520px;font-family:"Noto Sans TC",sans-serif;font-weight:900;font-size:34px;color:#B3261E;white-space:nowrap}
+.as .nl{position:absolute;left:1050px;top:284px;width:24px;font-size:30px;line-height:24px;text-align:center;color:#B3261E}
+.as .lg{position:absolute;left:110px;top:940px;font-size:28px;white-space:nowrap;font-family:"JetBrains Mono","Noto Sans TC",monospace}
+.as .lg i{font-style:normal;font-family:"Noto Sans TC",sans-serif;margin:0 44px 0 12px}
+.as .lg em{font-style:normal;color:#B3261E}
+.as .rev{position:absolute;right:110px;top:940px;font-size:26px;color:#5A5A5A;white-space:nowrap}
+/* 動態：方塊與箭頭由左到右一個一個印出來，最後標出卡點 */
+@keyframes as-in{from{opacity:0}to{opacity:1}}
+@keyframes as-w{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes as-d{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes as-hot{from{color:#1B1B1B}to{color:#B3261E}}
+.play .as .rule{animation:as-w .9s steps(30) .2s both}
+.play .as .bx{animation:as-in .5s var(--t) both}
+.play .as .ar{animation:as-w .6s steps(5) var(--t) both}
+.play .as .dn{animation:as-d .7s steps(6) 5.4s both}
+.play .as .bx.hot{animation:as-in .5s var(--t) both,as-hot .6s 7s both}
+.play .as .bx.hot .in span{animation:as-hot .6s 7s both}
+.play .as .nl{animation:as-d .5s steps(2) 7.4s both}
+.play .as .note{animation:as-w .9s steps(12) 7.7s both}
+.play .as .lg,.play .as .rev{animation:as-in .6s 8.8s both}
+</style>
+<div class="as">
+  <div class="ttl">訂位系統：一筆訂位經過的五個元件</div>
+  <div class="rule">==============================================================================================</div>
+
+  <div class="note">(!) 只有 1 台，掛了全停</div>
+  <div class="nl">|<br>v</div>
+
+  <div class="bx" style="left:110px;top:336px;--t:1.2s"><div class="h top"><span>----------------------------------------</span></div><div class="v l">||||||</div><div class="v r">||||||</div><div class="h bot"><span>----------------------------------------</span></div><div class="in"><b>手機 App</b><span>顧客下單</span></div></div>
+  <div class="ar" style="left:410px;--t:1.8s">---&gt;</div>
+  <div class="bx" style="left:510px;top:336px;--t:2.4s"><div class="h top"><span>----------------------------------------</span></div><div class="v l">||||||</div><div class="v r">||||||</div><div class="h bot"><span>----------------------------------------</span></div><div class="in"><b>API 閘道</b><span>驗證與限流</span></div></div>
+  <div class="ar" style="left:810px;--t:3s">---&gt;</div>
+  <div class="bx hot" style="left:910px;top:336px;--t:3.6s"><div class="h top"><span>########################################</span></div><div class="v l">######</div><div class="v r">######</div><div class="h bot"><span>########################################</span></div><div class="in"><b>訂位服務</b><span>排座位</span></div></div>
+  <div class="ar" style="left:1210px;--t:4.2s">---&gt;</div>
+  <div class="bx" style="left:1310px;top:336px;--t:4.8s"><div class="h top"><span>----------------------------------------</span></div><div class="v l">||||||</div><div class="v r">||||||</div><div class="h bot"><span>----------------------------------------</span></div><div class="in"><b>資料庫</b><span>存訂位</span></div></div>
+
+  <div class="dn">|<br>|<br>|<br>|<br>|<br>v</div>
+  <div class="bx" style="left:910px;top:722px;--t:6s"><div class="h top"><span>----------------------------------------</span></div><div class="v l">||||||</div><div class="v r">||||||</div><div class="h bot"><span>----------------------------------------</span></div><div class="in"><b>通知服務</b><span>發簡訊與信</span></div></div>
+
+  <div class="lg">---&gt;<i>資料往哪走</i><em>###</em><i>卡點</i><em>(!)</em><i>要處理</i></div>
+  <div class="rev">docs/booking-flow.txt　rev 3</div>
+</div>
+
+  </div></div>
+  <div class="ctl"><button type="button" id="play-as" data-play="t-as">播放動態</button></div>
+</section>
+
+<section class="trial" id="t-tm">
+  <h2>終端機畫面<small>材料：流程步驟、數字｜帶點創意｜場面輕鬆</small></h2>
+  <p>原本的媒材是終端機。一行指令一行輸出，一步一步跑給你看；視窗標題就是頁面標題。</p>
+  <div class="shell"><div class="scale">
+<style>
+/* 終端機畫面：一行指令一行輸出，一步一步跑給你看。視窗標題就是頁面標題。內容為虛構的事故複盤。 */
+.tm{position:absolute;inset:0;background:#1A1D1A;font-family:"JetBrains Mono","Noto Sans TC",monospace;color:#D7DBD2;overflow:hidden}
+.tm .win{position:absolute;left:80px;top:60px;right:80px;bottom:60px;background:#0B0E0B;border:2px solid #3A4038;border-radius:14px;overflow:hidden}
+.tm .tbar{height:92px;background:#232823;border-bottom:2px solid #3A4038;display:flex;align-items:center;padding:0 34px;gap:16px}
+.tm .tbar i{width:22px;height:22px;border-radius:50%;background:#4A5148}
+.tm .tbar b{margin-left:26px;font-family:"Noto Sans TC",sans-serif;font-weight:900;font-size:44px;color:#F2F4EE;letter-spacing:1px}
+.tm .out{padding:30px 48px 0;font-size:36px;line-height:64px;font-weight:500}
+.tm .out div{white-space:nowrap}
+.tm .cmd{color:#F2F4EE;font-weight:700;margin-top:10px}
+.tm .cmd::before{content:"$ ";color:#6FD08C}
+.tm .ts{color:#8C9488}
+.tm .err{color:#FF7B6B}.tm .ok{color:#6FD08C}.tm .todo{color:#F2C14E}
+.tm .num{color:#F2F4EE;font-weight:700}
+.tm .cur{display:inline-block;width:20px;height:40px;background:#6FD08C;vertical-align:-6px}
+/* 動態：指令先打出來，停一下，輸出才印出來 */
+@keyframes tm-type{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes tm-in{from{opacity:0}to{opacity:1}}
+@keyframes tm-blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+.play .tm .cmd{animation:tm-type .6s steps(8) var(--t) both}
+.play .tm .o{animation:tm-in .35s calc(var(--t) + var(--d,0s)) both}
+.play .tm .cur{animation:tm-in .2s 8.6s both,tm-blink .7s steps(1) 8.8s 3}
+</style>
+<div class="tm">
+  <div class="win">
+    <div class="tbar"><i></i><i></i><i></i><b>11/28 訂位當機：複盤紀錄</b></div>
+    <div class="out">
+      <div class="cmd" style="--t:.3s">發生什麼</div>
+      <div class="o" style="--t:1.2s"><span class="ts">19:02</span>　訂位失敗率　<span class="num">0% → 37%</span></div>
+      <div class="o" style="--t:1.2s;--d:.4s"><span class="ts">19:05</span>　訂位服務重啟　<span class="num">3 次</span></div>
+      <div class="cmd" style="--t:2.6s">為什麼</div>
+      <div class="o" style="--t:3.5s"><span class="err">[錯誤]</span>　資料庫連線用完　上限 <span class="num">100</span>，尖峰要 <span class="num">240</span></div>
+      <div class="cmd" style="--t:4.7s">怎麼修</div>
+      <div class="o" style="--t:5.6s"><span class="ok">[完成]</span>　連線上限　<span class="num">100 → 300</span></div>
+      <div class="o" style="--t:5.6s;--d:.4s"><span class="todo">[待辦]</span>　加第 2 台訂位服務　後端組　<span class="num">12/05</span></div>
+      <div class="cmd" style="--t:7s">結果</div>
+      <div class="o" style="--t:7.9s">失敗率　<span class="num">37% → 0.2%</span>　　恢復花了　<span class="num">41 分鐘</span></div>
+      <div class="cmd" style="--t:8.6s"><span class="cur"></span></div>
+    </div>
+  </div>
+</div>
+
+  </div></div>
+  <div class="ctl"><button type="button" id="play-tm" data-play="t-tm">播放動態</button></div>
+</section>
+
+<section class="trial" id="t-px">
+  <h2>8bit 像素<small>材料：時間與時程、流程步驟、數字｜創意為主｜場面輕鬆</small></h2>
   <p>原本的媒材是老遊戲的畫面。關卡地圖當流程，心與分數當指標，對話框提出要你決定的事。</p>
   <div class="shell"><div class="scale">
 <style>
@@ -155,11 +322,11 @@ h1{font-size:28px;font-weight:900;line-height:1.3}
 </div>
 
   </div></div>
-  <div class="bar"><button type="button" id="play-px" data-play="t-px">播放動態</button></div>
+  <div class="ctl"><button type="button" id="play-px" data-play="t-px">播放動態</button></div>
 </section>
 
-<section class="t" id="t-sp">
-  <h2>皮影戲<small>人與角色 × 熱鬧玩心</small></h2>
+<section class="trial" id="t-sp">
+  <h2>皮影戲<small>材料：人物與團隊、文字與觀點｜創意為主｜場面輕鬆</small></h2>
   <p>原本的媒材是廟口戲台。橫批是標題，兩側對聯是雙方的立場，布幕演這一幕，燈籠是幕次。</p>
   <div class="shell"><div class="scale">
 <style>
@@ -248,11 +415,11 @@ h1{font-size:28px;font-weight:900;line-height:1.3}
 </div>
 
   </div></div>
-  <div class="bar"><button type="button" id="play-sp" data-play="t-sp">播放動態</button></div>
+  <div class="ctl"><button type="button" id="play-sp" data-play="t-sp">播放動態</button></div>
 </section>
 
-<section class="t" id="t-bk">
-  <h2>書卷刻本<small>文本與想法 × 莊重典雅</small></h2>
+<section class="trial" id="t-bk">
+  <h2>書卷刻本<small>材料：文字與觀點｜創意為主｜場面正式</small></h2>
   <p>原本的媒材是古籍刻本。大字是原文，雙行小字是字義，上方紅字是讀法，由右往左讀。</p>
   <div class="shell"><div class="scale">
 <style>
@@ -310,7 +477,7 @@ h1{font-size:28px;font-weight:900;line-height:1.3}
 </div>
 
   </div></div>
-  <div class="bar"><button type="button" id="play-bk" data-play="t-bk">播放動態</button></div>
+  <div class="ctl"><button type="button" id="play-bk" data-play="t-bk">播放動態</button></div>
 </section>
 
 <script>

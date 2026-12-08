@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""產生 ex.html：拆解製圖・3D 拆解模型（等角拆解圖）。座標用算的，避免手寫出錯。執行：python3 gen_ex.py"""
+import pathlib
+
+CX, W, D = 820, 280, 140          # 中心 x、半寬、半深
+# (名稱, 規格, 頂面 y, 厚度, 頂面色, 左側色, 右側色, 收合時的位移, 是否為重點層)
+LAYERS = [
+    ("上蓋", "進氣孔 3 道", 170, 34, "#F6F7F8", "#C5CAD0", "#DADEE3", 250, False),
+    ("感測模組", "量 PM2.5 與溫濕度", 340, 44, "#E4E7EB", "#B4BAC2", "#CBD0D6", 130, False),
+    ("主機板", "藍牙傳到手機", 520, 20, "#2F8060", "#1D5A42", "#256B4F", 0, False),
+    ("電池", "一顆用 18 個月", 690, 60, "#F5AE45", "#C97F17", "#E0952A", -120, True),
+    ("底座", "磁吸，可貼牆", 880, 40, "#BCC1C8", "#878D96", "#9FA5AD", -250, False),
+]
+
+def pts(*p):
+    return " ".join(f"{x},{y}" for x, y in p)
+
+def slab(y, t, top, left, right):
+    return (
+        f'<polygon points="{pts((CX - W, y), (CX, y + D), (CX, y + D + t), (CX - W, y + t))}" fill="{left}"/>'
+        f'<polygon points="{pts((CX, y + D), (CX + W, y), (CX + W, y + t), (CX, y + D + t))}" fill="{right}"/>'
+        f'<polygon points="{pts((CX, y - D), (CX + W, y), (CX, y + D), (CX - W, y))}" fill="{top}"/>'
+    )
+
+def detail(i, y):
+    if i == 0:   # 上蓋的三道進氣孔
+        return "".join(f'<line x1="{CX - 90 + k * 50}" y1="{y - 5 + k * 25}" x2="{CX + 10 + k * 50}" y2="{y - 55 + k * 25}" stroke="#8E949C" stroke-width="10" stroke-linecap="round"/>' for k in range(3))
+    if i == 1:   # 感測器：一個矮圓柱
+        return (f'<ellipse cx="{CX}" cy="{y}" rx="92" ry="46" fill="#9AA1AA"/><rect x="{CX - 92}" y="{y - 26}" width="184" height="26" fill="#9AA1AA"/>'
+                f'<ellipse cx="{CX}" cy="{y - 26}" rx="92" ry="46" fill="#D5D9DE"/><ellipse cx="{CX}" cy="{y - 26}" rx="44" ry="22" fill="#3A4047"/>')
+    if i == 2:   # 主機板上的晶片與天線
+        return (f'<polygon points="{pts((CX - 60, y - 20), (CX + 10, y - 55), (CX + 80, y - 20), (CX + 10, y + 15))}" fill="#1B1F24"/>'
+                f'<polygon points="{pts((CX - 150, y + 5), (CX - 110, y - 15), (CX - 70, y + 5), (CX - 110, y + 25))}" fill="#D9A21B"/>'
+                f'<polyline points="{pts((CX + 110, y + 10), (CX + 150, y - 10), (CX + 130, y - 20), (CX + 170, y - 40))}" fill="none" stroke="#D9E7DF" stroke-width="6"/>')
+    if i == 3:   # 電池的正極標記
+        return f'<polygon points="{pts((CX - 30, y), (CX, y - 15), (CX + 30, y), (CX, y + 15))}" fill="#7A4A05"/>'
+    return "".join(  # 底座四個磁吸點
+        f'<ellipse cx="{CX + dx}" cy="{y + dy}" rx="22" ry="11" fill="#5F656D"/>' for dx, dy in ((0, -80), (150, 0), (0, 80), (-150, 0)))
+
+def main():
+    svg, labels, css = [], [], []
+    for i in reversed(range(len(LAYERS))):   # 由下往上畫，上層蓋住下層
+        name, spec, y, t, top, left, right, off, hot = LAYERS[i]
+        svg.append(f'<g class="ly l{i}">{slab(y, t, top, left, right)}{detail(i, y)}</g>')
+    for i, (name, spec, y, t, top, left, right, off, hot) in enumerate(LAYERS):
+        ly = y + t // 2
+        svg.append(f'<g class="ld d{i}"><circle cx="{CX + W}" cy="{ly}" r="8" fill="#1E2328"/><line x1="{CX + W}" y1="{ly}" x2="1190" y2="{ly}" stroke="#1E2328" stroke-width="3" pathLength="1"/></g>')
+        labels.append(f'<div class="lb b{i}{" hot" if hot else ""}" style="top:{ly - 50}px"><i>0{i + 1}</i><div><b>{name}</b><span>{spec}</span></div></div>')
+        css.append(f".play .ex .l{i}{{animation:ex-open 1.8s cubic-bezier(.22,1,.36,1) .5s both;--o:{off}px}}")
+        css.append(f".play .ex .d{i} line{{animation:ex-draw .7s cubic-bezier(.22,1,.36,1) {2.8 + i * .45:.2f}s both}}")
+        css.append(f".play .ex .d{i} circle,.play .ex .b{i}{{animation:ex-in .6s {3.0 + i * .45:.2f}s both}}")
+    html = f"""<style>
+/* 拆解製圖・3D 拆解模型：一個東西一層一層浮開，每層拉一條引線標出名稱與規格。內容為虛構。 */
+.ex{{position:absolute;inset:0;background:linear-gradient(180deg,#F1F3F5,#DDE0E4);color:#1E2328;font-family:"Noto Sans TC",sans-serif;overflow:hidden}}
+.ex svg{{position:absolute;inset:0}}
+.ex .ttl{{position:absolute;left:96px;top:72px;font-size:66px;font-weight:900;line-height:1.25}}
+.ex .dim{{position:absolute;left:96px;top:952px;font-size:28px;font-weight:500;color:#4A5158;border-top:3px solid #1E2328;padding-top:12px}}
+.ex .lb{{position:absolute;left:1214px;display:flex;align-items:center;gap:22px;height:100px}}
+.ex .lb i{{font-style:normal;font-family:"JetBrains Mono",monospace;font-size:30px;font-weight:700;color:#6A727B}}
+.ex .lb b{{display:block;font-size:44px;font-weight:900;line-height:1.2}}
+.ex .lb span{{display:block;font-size:28px;font-weight:500;color:#3F464D}}
+.ex .lb.hot b,.ex .lb.hot i{{color:#A85F00}}
+.ex .ld line{{stroke-dasharray:1;stroke-dashoffset:0}}
+/* 動態：先是組好的樣子，往上下浮開，再由上到下一層一層標出來 */
+@keyframes ex-open{{from{{transform:translateY(var(--o))}}to{{transform:none}}}}
+@keyframes ex-draw{{from{{stroke-dashoffset:1}}to{{stroke-dashoffset:0}}}}
+@keyframes ex-in{{from{{opacity:0}}to{{opacity:1}}}}
+{chr(10).join(css)}
+</style>
+<div class="ex">
+  <svg viewBox="0 0 1920 1080" aria-label="空氣感測器的五層拆解圖">{''.join(svg)}</svg>
+  <div class="ttl">空氣感測器<br>拆開看五層</div>
+  <div class="dim">實際高度 42 mm　直徑 86 mm</div>
+  {''.join(labels)}
+</div>
+"""
+    pathlib.Path(__file__).with_name("ex.html").write_text(html, encoding="utf-8")
+    print("ex.html written")
+
+if __name__ == "__main__":
+    main()
