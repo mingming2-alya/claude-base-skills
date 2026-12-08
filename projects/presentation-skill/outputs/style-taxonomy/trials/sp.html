@@ -1,0 +1,84 @@
+<style>
+/* 皮影戲：廟口戲台。橫批是標題，兩側對聯是雙方的立場，布幕上演的是這一幕，燈籠是幕次。內容為虛構。 */
+.sp{position:absolute;inset:0;background:linear-gradient(90deg,#1E0A07,#2A0F0A 20%,#2A0F0A 80%,#1E0A07);font-family:"Noto Serif TC",serif;font-weight:900;overflow:hidden}
+.sp .hb{position:absolute;left:290px;top:36px;width:1340px;height:128px;background:#8E1B14;border:6px solid #D9A21B;display:flex;align-items:center;justify-content:center;font-size:66px;letter-spacing:6px;color:#F6DC8C}
+.sp .pil{position:absolute;top:36px;width:170px;height:848px;background:#8E1B14;border:6px solid #D9A21B;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;font-size:60px;letter-spacing:10px;color:#F6DC8C}
+.sp .pil.l{left:70px}.sp .pil.r{left:1680px}
+.sp .pil i{font-style:normal;color:#FFFFFF;margin-top:36px}
+.sp .scr{position:absolute;left:290px;top:190px;width:1340px;height:694px}
+.sp .tag{position:absolute;left:290px;top:716px;width:1340px;text-align:center;font-family:"Noto Sans TC",sans-serif;font-size:54px;color:#FFE9B0;letter-spacing:2px}
+.sp .acts{position:absolute;left:380px;top:916px;display:flex;gap:40px}
+.sp .act{position:relative;width:360px;height:112px;border-radius:56px;background:#4A1712;border:5px solid #7A5A22;color:#D8B777;display:flex;align-items:center;justify-content:center;font-size:40px;letter-spacing:4px}
+.sp .act.on{background:#D7261C;border-color:#F6DC8C;color:#FFF6D6}
+.sp .act.on::before{content:"";position:absolute;inset:-18px;border-radius:74px;box-shadow:0 0 46px 10px rgba(255,196,90,.55);pointer-events:none}
+.sp svg .pup{transform-box:fill-box;transform-origin:50% 0}
+/* 動態：幕拉開、燈亮、兩人從兩側進場對上，停一拍，真正的對手從後面升起 */
+@keyframes sp-drop{from{transform:translateY(-70px)}to{transform:none}}
+@keyframes sp-lit{from{opacity:.25}to{opacity:1}}
+@keyframes sp-inl{0%{transform:translateX(-460px) rotate(-7deg);opacity:0}70%{transform:translateX(0) rotate(3deg);opacity:1}100%{transform:none}}
+@keyframes sp-inr{0%{transform:translateX(460px) rotate(7deg);opacity:0}70%{transform:translateX(0) rotate(-3deg);opacity:1}100%{transform:none}}
+@keyframes sp-rise{from{transform:translateY(420px)}to{transform:none}}
+@keyframes sp-in{from{opacity:0}to{opacity:1}}
+@keyframes sp-pil{from{opacity:0;clip-path:inset(0 0 100% 0)}to{opacity:1;clip-path:inset(0 0 0 0)}}
+.play .sp .val{animation:sp-drop .9s cubic-bezier(.22,1,.36,1) both}
+.play .sp .lit{animation:sp-lit 1.2s ease-out .3s both}
+.play .sp .pil.l span{display:block;animation:sp-pil 1s cubic-bezier(.22,1,.36,1) 1.3s both}
+.play .sp .pl{animation:sp-inl 1.3s cubic-bezier(.22,1,.36,1) 1.3s both}
+.play .sp .pil.r span{display:block;animation:sp-pil 1s cubic-bezier(.22,1,.36,1) 2.5s both}
+.play .sp .pr{animation:sp-inr 1.3s cubic-bezier(.22,1,.36,1) 2.5s both}
+.play .sp .mon{animation:sp-rise 1.6s cubic-bezier(.22,1,.36,1) 4.6s both}
+.play .sp .tag{animation:sp-in .8s 6s both}
+.play .sp .act.on::before{animation:sp-in .9s 6.7s both}
+</style>
+<div class="sp">
+  <div class="hb">交期之爭　第二幕：轉折</div>
+  <div class="pil l"><span>業務說<i>下週要交</i></span></div>
+  <div class="pil r"><span>工程說<i>測完才交</i></span></div>
+
+  <svg class="scr" viewBox="0 0 1340 694" aria-label="布幕上兩個戲偶對峙，後方升起一個三頭的影子">
+    <defs>
+      <radialGradient id="sp-g" cx="50%" cy="46%" r="72%"><stop offset="0" stop-color="#FFF2C8"/><stop offset=".55" stop-color="#F3BE5E"/><stop offset="1" stop-color="#A9621F"/></radialGradient>
+      <pattern id="sp-w" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 3H6M3 0V6" stroke="#7A4A14" stroke-width=".6" opacity=".22"/></pattern>
+      <g id="sp-p">
+        <path d="M240 160L262 560M100 340L100 560" stroke="#2B120C" stroke-width="5" fill="none"/>
+        <polyline points="64,150 26,214 50,266" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>
+        <g fill="currentColor" fill-opacity=".9" stroke="#2B120C" stroke-width="5" stroke-linejoin="round">
+          <rect x="62" y="336" width="28" height="88"/><rect x="110" y="336" width="28" height="88"/>
+          <rect x="52" y="424" width="46" height="18"/><rect x="104" y="424" width="52" height="18"/>
+          <polygon points="58,138 142,138 178,340 22,340"/>
+          <rect x="88" y="118" width="24" height="22"/>
+          <circle cx="100" cy="82" r="40"/><polygon points="136,72 158,86 136,98"/>
+          <polygon points="60,48 100,2 140,48"/>
+        </g>
+        <g fill="#FFE9B0"><ellipse cx="116" cy="76" rx="10" ry="5"/><polygon points="100,172 114,190 100,208 86,190"/><polygon points="100,222 114,240 100,258 86,240"/><polygon points="100,272 114,290 100,308 86,290"/><circle cx="100" cy="30" r="6"/></g>
+        <polyline points="138,150 200,206 240,160" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="240" cy="160" r="14" fill="currentColor" stroke="#2B120C" stroke-width="5"/>
+      </g>
+    </defs>
+    <rect class="lit" width="1340" height="694" fill="url(#sp-g)"/>
+    <rect width="1340" height="694" fill="url(#sp-w)"/>
+    <!-- 後方升起的三頭影子：真正的對手 -->
+    <g class="mon"><path d="M380 694C380 520 440 420 530 410C516 340 556 300 604 318C612 262 668 240 704 282C744 240 806 266 800 326C852 306 888 362 862 414C930 436 968 540 960 694Z" fill="#2B1D16" opacity=".82"/>
+      <g fill="#FFE9B0"><circle cx="566" cy="366" r="10"/><circle cx="602" cy="366" r="10"/><circle cx="680" cy="320" r="11"/><circle cx="720" cy="320" r="11"/><circle cx="792" cy="366" r="10"/><circle cx="828" cy="366" r="10"/>
+      <path d="M560 440l28 26 28-26 28 26 28-26 28 26 28-26 28 26 28-26 28 26v10H560z"/></g></g>
+    <!-- 左：業務，舉著趕工的旗 -->
+    <g class="pup pl" color="#B3261E"><g transform="translate(96 118) scale(1.16)"><use href="#sp-p"/>
+      <path d="M240 160V26" stroke="#2B120C" stroke-width="6"/><polygon points="240,26 326,52 240,80" fill="#D9A21B" stroke="#2B120C" stroke-width="5" stroke-linejoin="round"/></g></g>
+    <!-- 右：工程，拿著盾 -->
+    <g class="pup pr" color="#136B5A"><g transform="translate(1244 118) scale(-1.16 1.16)"><use href="#sp-p"/>
+      <circle cx="246" cy="156" r="50" fill="#D9A21B" stroke="#2B120C" stroke-width="5"/><circle cx="246" cy="156" r="22" fill="#FFE9B0" stroke="#2B120C" stroke-width="5"/></g></g>
+    <!-- 布幔 -->
+    <g class="val"><rect width="1340" height="44" fill="#8E1B14"/>
+      <g fill="#8E1B14"><circle cx="34" cy="44" r="34"/><circle cx="101" cy="44" r="34"/><circle cx="168" cy="44" r="34"/><circle cx="235" cy="44" r="34"/><circle cx="302" cy="44" r="34"/><circle cx="369" cy="44" r="34"/><circle cx="436" cy="44" r="34"/><circle cx="503" cy="44" r="34"/><circle cx="570" cy="44" r="34"/><circle cx="637" cy="44" r="34"/><circle cx="704" cy="44" r="34"/><circle cx="771" cy="44" r="34"/><circle cx="838" cy="44" r="34"/><circle cx="905" cy="44" r="34"/><circle cx="972" cy="44" r="34"/><circle cx="1039" cy="44" r="34"/><circle cx="1106" cy="44" r="34"/><circle cx="1173" cy="44" r="34"/><circle cx="1240" cy="44" r="34"/><circle cx="1307" cy="44" r="34"/></g>
+      <rect y="40" width="1340" height="6" fill="#D9A21B"/></g>
+    <polygon points="0,0 64,0 34,694 0,694" fill="#7A1611"/><polygon points="1340,0 1276,0 1306,694 1340,694" fill="#7A1611"/>
+    <rect width="1340" height="694" fill="none" stroke="#D9A21B" stroke-width="6"/>
+  </svg>
+  <div class="tag">需求改了 3 次</div>
+
+  <div class="acts">
+    <div class="act">第一幕　對上</div>
+    <div class="act on">第二幕　轉折</div>
+    <div class="act">第三幕　聯手</div>
+  </div>
+</div>

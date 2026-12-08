@@ -1,0 +1,53 @@
+<style>
+/* 書卷刻本：正文大字、雙行夾註、天頭眉批、朱筆圈點。由右往左讀。正文為《論語·學而》第一章。 */
+.bk{position:absolute;inset:0;background:#EBDDBF;color:#1F1A15;font-family:"Noto Serif TC",serif;font-weight:900;overflow:hidden}
+.bk .fr{position:absolute;left:120px;top:236px;width:1680px;height:780px;border:8px solid #1F1A15;padding:10px}
+.bk .in{height:100%;border:2px solid #1F1A15;display:grid;grid-template-columns:380px 110px repeat(6,165px) 160px}
+.bk .col{border-left:1.5px solid #1F1A15;display:flex;flex-direction:column;align-items:center;padding-top:26px}
+.bk .col:first-child{border-left:0}
+.bk .m span{display:block;width:78px;height:78px;font-size:68px;line-height:78px;text-align:center;position:relative}
+.bk .m svg{position:absolute;left:-4px;top:-4px;width:86px;height:86px;overflow:visible}
+.bk .m circle{fill:none;stroke:#B3261E;stroke-width:6;stroke-dasharray:1;stroke-dashoffset:0}
+.bk .n{margin-top:12px;writing-mode:vertical-rl;font-size:30px;line-height:1.36;letter-spacing:3px;font-weight:700}
+.bk .ti{writing-mode:vertical-rl;font-size:58px;letter-spacing:12px}
+.bk .xin{justify-content:flex-start;gap:14px;padding-top:0}
+.bk .xin u{display:block;width:108px;height:56px;background:#1F1A15;clip-path:polygon(0 0,100% 0,100% 100%,50% 52%,0 100%)}
+.bk .xin u.dn{clip-path:polygon(0 0,50% 48%,100% 0,100% 100%,0 100%);margin-top:auto}
+.bk .xin b{writing-mode:vertical-rl;font-size:34px;letter-spacing:8px}
+.bk .xin s{text-decoration:none;font-size:30px;margin:14px 0 18px}
+.bk .an{flex-direction:row-reverse;align-items:flex-start;justify-content:center;gap:30px;padding-top:44px;position:relative}
+.bk .an h3{margin:0;width:64px;height:64px;background:#1F1A15;color:#EBDDBF;font-size:40px;line-height:64px;text-align:center}
+.bk .an p{margin:0;max-width:none;color:#1F1A15;writing-mode:vertical-rl;font-size:54px;letter-spacing:10px;line-height:1.5}
+.bk .seal{position:absolute;left:40px;bottom:40px;width:112px;height:112px;background:#B3261E;color:#F6EAD0;writing-mode:vertical-rl;display:flex;align-items:center;justify-content:center;font-size:44px;line-height:1;letter-spacing:6px}
+.bk .mp{position:absolute;top:50px;width:330px;height:176px;display:flex;justify-content:center;writing-mode:vertical-rl;font-size:36px;line-height:1.55;letter-spacing:6px;color:#B3261E}
+/* 動態：一句一句由右往左出現，每句依序是正文、朱圈、夾註、下半句、眉批 */
+@keyframes bk-wipe{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes bk-ring{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes bk-in{from{opacity:0}to{opacity:1}}
+@keyframes bk-stamp{0%{opacity:0;transform:scale(1.35)}60%{opacity:1;transform:scale(.96)}100%{opacity:1;transform:none}}
+.play .bk .ti{animation:bk-wipe .9s cubic-bezier(.22,1,.36,1) .2s both}
+.play .bk .a .m{animation:bk-wipe .9s cubic-bezier(.22,1,.36,1) var(--t) both}
+.play .bk .a circle{animation:bk-ring .9s cubic-bezier(.22,1,.36,1) calc(var(--t) + .8s) both}
+.play .bk .a .n{animation:bk-in .7s calc(var(--t) + 1.4s) both}
+.play .bk .b .m{animation:bk-wipe .9s cubic-bezier(.22,1,.36,1) calc(var(--t) + 1.8s) both}
+.play .bk .b .n{animation:bk-in .7s calc(var(--t) + 2.5s) both}
+.play .bk .mp{animation:bk-in .8s calc(var(--t) + 2.6s) both}
+.play .bk .an h3,.play .bk .an p{animation:bk-wipe 1s cubic-bezier(.22,1,.36,1) 10.4s both}
+.play .bk .seal{animation:bk-stamp .6s cubic-bezier(.22,1,.36,1) 11.6s both}
+</style>
+<div class="bk">
+  <div class="mp" style="left:1290px;--t:1s">學了就用<br>才會開心</div>
+  <div class="mp" style="left:960px;--t:4.1s">有人同行<br>才走得遠</div>
+  <div class="mp" style="left:630px;--t:7.2s">沒人看見<br>也不動氣</div>
+  <div class="fr"><div class="in">
+    <div class="col an"><h3>按</h3><p>三句同說一事<br>學是為了自己</p><div class="seal">共讀</div></div>
+    <div class="col xin"><u></u><b>論語</b><s>卷一</s><u class="dn"></u></div>
+    <div class="col b" style="--t:7.2s"><div class="m"><span>不</span><span>亦</span><span>君</span><span>子</span><span>乎</span></div></div>
+    <div class="col a" style="--t:7.2s"><div class="m"><span>人</span><span>不</span><span>知</span><span>而</span><span>不</span><span>慍<svg viewBox="0 0 86 86"><circle cx="43" cy="43" r="39" pathLength="1"/></svg></span></div><div class="n">慍謂心中<br>悶著生氣</div></div>
+    <div class="col b" style="--t:4.1s"><div class="m"><span>不</span><span>亦</span><span>樂</span><span>乎</span></div></div>
+    <div class="col a" style="--t:4.1s"><div class="m"><span>有</span><span>朋<svg viewBox="0 0 86 86"><circle cx="43" cy="43" r="39" pathLength="1"/></svg></span><span>自</span><span>遠</span><span>方</span><span>來</span></div><div class="n">朋謂同學<br>一起學的人</div></div>
+    <div class="col b" style="--t:1s"><div class="m"><span>不</span><span>亦</span><span>說</span><span>乎</span></div><div class="n">說同悅字<br>心裡高興</div></div>
+    <div class="col a" style="--t:1s"><div class="m"><span>學</span><span>而</span><span>時</span><span>習<svg viewBox="0 0 86 86"><circle cx="43" cy="43" r="39" pathLength="1"/></svg></span><span>之</span></div><div class="n">習謂動手<br>實際去做</div></div>
+    <div class="col"><div class="ti">論語　學而第一</div></div>
+  </div></div>
+</div>
