@@ -1,61 +1,858 @@
 <style>
-/* 拆解製圖・ASCII 字元圖：用等寬字元畫方塊與連線，像純文字檔裡的架構圖。內容為虛構。 */
-.as{position:absolute;inset:0;background:#F6F4EC;color:#1B1B1B;font-family:"JetBrains Mono","Noto Sans TC",monospace;font-weight:500;overflow:hidden}
-.as .ttl{position:absolute;left:110px;top:64px;font-family:"Noto Sans TC",sans-serif;font-weight:900;font-size:58px;letter-spacing:1px}
-.as .rule{position:absolute;left:110px;top:150px;width:1700px;height:36px;overflow:hidden;white-space:nowrap;font-size:30px;line-height:36px;letter-spacing:2px;color:#1B1B1B}
-.as .bx{position:absolute;width:300px;height:176px}
-.as .bx .h{position:absolute;left:0;right:0;height:30px;display:flex;font-size:30px;line-height:30px}
-.as .bx .h::before,.as .bx .h::after{content:"+";flex:none;width:20px;text-align:center}
-.as .bx.hot .h::before,.as .bx.hot .h::after{content:"#"}
-.as .bx .h span{flex:1;min-width:0;overflow:hidden;white-space:nowrap}
-.as .bx .h.top{top:0}.as .bx .h.bot{bottom:0}
-.as .bx .v{position:absolute;top:30px;bottom:30px;width:20px;overflow:hidden;font-size:30px;line-height:29px;word-break:break-all;text-align:center}
-.as .bx .v.l{left:0}.as .bx .v.r{right:0}
-.as .bx .in{position:absolute;inset:30px 22px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:"Noto Sans TC",sans-serif}
-.as .bx .in b{font-size:40px;font-weight:900;line-height:1.25}
-.as .bx .in span{font-size:28px;font-weight:500;color:#4A4A4A}
-.as .bx.hot{color:#B3261E}.as .bx.hot .in span{color:#B3261E}
-.as .ar{position:absolute;top:404px;width:100px;height:40px;overflow:hidden;white-space:nowrap;font-size:34px;line-height:40px;text-align:center}
-.as .dn{position:absolute;left:1050px;top:514px;width:24px;font-size:34px;line-height:34px;text-align:center}
-.as .note{position:absolute;left:910px;top:232px;width:520px;font-family:"Noto Sans TC",sans-serif;font-weight:900;font-size:34px;color:#B3261E;white-space:nowrap}
-.as .nl{position:absolute;left:1050px;top:284px;width:24px;font-size:30px;line-height:24px;text-align:center;color:#B3261E}
-.as .lg{position:absolute;left:110px;top:940px;font-size:28px;white-space:nowrap;font-family:"JetBrains Mono","Noto Sans TC",monospace}
-.as .lg i{font-style:normal;font-family:"Noto Sans TC",sans-serif;margin:0 44px 0 12px}
-.as .lg em{font-style:normal;color:#B3261E}
-.as .rev{position:absolute;right:110px;top:940px;font-size:26px;color:#5A5A5A;white-space:nowrap}
-/* 動態：方塊與箭頭由左到右一個一個印出來，最後標出卡點 */
-@keyframes as-in{from{opacity:0}to{opacity:1}}
-@keyframes as-w{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
-@keyframes as-d{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
-@keyframes as-hot{from{color:#1B1B1B}to{color:#B3261E}}
-.play .as .rule{animation:as-w .9s steps(30) .2s both}
-.play .as .bx{animation:as-in .5s var(--t) both}
-.play .as .ar{animation:as-w .6s steps(5) var(--t) both}
-.play .as .dn{animation:as-d .7s steps(6) 5.4s both}
-.play .as .bx.hot{animation:as-in .5s var(--t) both,as-hot .6s 7s both}
-.play .as .bx.hot .in span{animation:as-hot .6s 7s both}
-.play .as .nl{animation:as-d .5s steps(2) 7.4s both}
-.play .as .note{animation:as-w .9s steps(12) 7.7s both}
-.play .as .lg,.play .as .rev{animation:as-in .6s 8.8s both}
+/* 拆解製圖・ASCII 字元圖：整頁是一張 147×36 的字元格，每格 13×30。內容為虛構。由 gen_as.py 產生。 */
+@font-face{font-family:"AsMono";font-weight:400;src:url(data:font/woff2;base64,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) format("woff2")}
+@font-face{font-family:"AsMono";font-weight:700;src:url(data:font/woff2;base64,d09GMk9UVE8AACAMAA8AAAAAKXAAAB+5AAIBBgAAAAAAAAAAAAAAAAAAAAAAAAAAGYFeDcAMGyAcSAZgDgwAgnwBNgIkA4EcBAYFhxIHIBckGF4baShRBBsHDBpvjkHwVYFtzB6sQZTUtNEaxRinkdVBeMKHTBk7Ca/TVxl3jiWtOcbWtC/NlXWMkGR2eDyNfy8vaeJ2lQb1BnZwB/HgzSd/HER28/zXlk6E7I/KRFji0qjDCiZr88dgYEzB1xVq7kc999Rj36N9xH+e3289T3jnvn+v88bhePx34iFWNFYUIFEWVtBpYs1g8azGwMoBHRRt1nnui/L8/9+n+7z7LTNQIp4VywomYMPUWaDYVbAC1r3c98d7VaeefYOvdXqRszniujFBK1IDGK/I1Fam6vofEF+2/99+pn03s/DXEZVQRtiiEjVm8oJ350yBJ79ArABYKDAO2ZFicq3wJpV1W2WqbYWuqoxBz3bBmzhLneNiVptVP81cF7FAzZG+eEIAAoDSB2khcrtrDCCHbpbMIpefZSqFXH6BfBw51IWRd4EbfkCVRy5bZONyGJzRDnuUDUDn4kis08vUN7eo0vvpE7hQtrzeaHxntbUJp08WON7nAR+QTVUceZYF9GNIELzdOFCWIaiCH/LKDVdDUjz8Q5nqv9XIRl2jfnKdW6MBNhqxRlvUKMdb3Dg0q2Vnc03TP8LoBs79CFxlA0A6OsY7mh6Iv/tzznqtD+fUnG6DLGkAEhF0Z+q3y3kvNEVZ5i/3U9dGia1no3bPM1P6nwB+39VQc387NKRzU3G/l12gd3a0FTKd+VquI1O+ZqaTJ44QNV502AyHy+MYbla7hbi7w2XlFuOUyhDtU9uTYqu/5B0ZhzbZP5ZtaeDu/sS2pcEcJ0kJ/9UvKsiOVPvMSBypjbbaaa+DjjrpjAuuuMGpmV9EGwJLZOi2XYxr2uIAzTA9rUlG6qD3p21pVgxAO0sEPwSAVAMDRgsN7ZoevL7W8U5oBBgLGCORIlj/hDNNECJ2HaXT1CtCbU94r0w0aA2IgNFfhPQkXMDCQ2NdbBop54xO2LWTVCzgAmfWyVZZQ2a/fxzGzuZhyh7KNAYTtQmM12DPspBjhgPLoteDOjKydww3Uxd2zEgWkY8996nnzsfIFhbZNrxlVMft7wnpVvH0mpl4aEeCRdkfKMmrcuChcWt13UwK4ppTOA37g0a8bAmFkng3K2IZTPKcmRzZYNoa/HaXv9OHrGXBZzvPdJ19C1t1cmXWzjZKa2NLVR7vWXB/y9kTz1fWBBTgXyIUI/7AsOYIJwU4t1a9zdraQtPMjJdbQluKnxejpwbTpweIRGyNs2SqrIWEzumaN11zcqZrjKn5b+30OqL+pYZrGm5t5tGBYtr3Pp8x1fNb1uOCEPaeZbHm69bpFT6TL7rT3BGO1vsd2F808HlO6ZbSI6VHS4+Xnik9W3q59Gnp29IvpY2lBA0cpFBTESABDByADqIPMAzAGGBbwMuRBiCMCuNNS8LD5Xa7VHEJcJFEEPNjP0hvS13Lof+t15prZdxnvujXrhWWVnj1W5prH9f/XL/LqvMO/A7/KSePr5hcMadiQcV3FX8qVqKjGCFmi33ik9JU6f9WPIDKlPPdzzlHlgpSffeDSrEOBoN8UIgBY5IJUDvjq2OVOD57ftlhAgxHYvCeYmgXUdhF+YaUmO9qMIYS+dgLivYiBm/A0E1mz5lUvO9K30OotRm8iAIlx4NyhR94VICBH0K4nwyRM0Q6aVMpbsdOMLv14E+1sMyvqi3JOC1ixooNJAY0mih5GhRdZF83BmXqlww5htLHsl2CKAcDiqKUfbDZj9jUqjtJE/QAcplNBbNrKosR4FgxtYYfN2aCd6Qr+64G87XrYG3x2eqx75PDqccDj3JKrlbPfx4M7Cn4W6Dml8p+vJDj5EmB9SOM9YwwaARVyomoVMoc0FOMJYe25NCyUcKCoNPFc49wMqeAMQnQEaZkn/Ndki9CPQddQlOU4PTmcFatYfP1nT6kSZpAM1lUjon/zJp+zyIo5XM2ogkpgWv6W1s8Q8OfTo+eT0MsBffObIjOoIdj3P5BM0j4nftm7asYp8hF5MnCkXXWFkVdCo6/GH5uf2sHdhmYK5SgwYIgAqQXyCiA9VZyHQiu1HakO16JjsTfJ7IjORIGRw+KJgyEMmW4P+ZLAqwbWSOjFD5p56N/+9vdOl/mKZ6B4UrL1dX6dXJLD+ijBTP2ljTkOQuwIWk1G/BpLLiGbd4GyQr4RpfIpRSBi3DyoI0KoNkxpFI0S7MRqUTGujgnBzIKGOOsNrlchgCMhPuMxtA0cRm8h8Ib73Q37MVQIpQtZ0yoqQR8aD0bAdgLrg8jaK9tAxgh7MBHKNYWIKp9s7Z4//U36r2f8FGKziBwCOxzKPgRJ/nE8U5MadS1cYch6ZlSSjLpMk3RtPibImrSDxbMtufHn5jcNTkzyzaWnbA3RMk0T6Nnj51ZtOfsE0drq/SgJsYyr+W6pppiWXTJjquP65cW3+91uo+FhleDlM1qN7LD0DEPpbwxZ6L0TmZF9C5QlRK4dqBjnj1g6tDwd2jMXDrWm4RLuZu5CLo3ngwNmvHProSM6ogU6W099bhcdiF12e3rzODFjWK+70L8wnf5NfeGxDwXKWrKC54mIeAF3DfozXS4pI7Ahfd0lEUmexSXAi2NNBE6bw43mwdyqQ2OzW8/qF+Nn5iqBTGPoPtfvlWyF6wFFAtuEDA5lwMhwT1zW6f4zh4e+wGNm+dpszKFwYxFtQcwiRAVf5DbzCCmhkoD2JZMe8AehLlIF3PSBJ8WBDAx37maIMrAisMQYSZEJpgglmVQOsvbCBNvOoEhaO8J4pY+8FaL8MnnloWa14phHYmsW3VwplGgVOn8VdCfn5RYKFEOF7KMZhpljMQSCWOgo1gOVKzTQcEM0oQAiGUkFM4IwF9hZEB8UkaOhkKmK8ZxWi9glpFkVoxH+CTssbftclOa+AcnedRTd/URz1o4SBq/bOCh58xIYUls1Mdfv1/w4N+rb4jP03sSR5CEWXOTrGKIPZVfBDemgjUMFOAHXAdlug8eatAlwGGEzPm+Y5YouwT+mvw4GDLHKaWsT5lcwKCkLgtAl6T7Pk9Cpy2YYCmhJax6wtgjxrgTFn5KTJzFTqGEK8ZHOAkpgVoJpYqQGkZcL4vsLCUCRrrMQn3rB3Ot9FBuive6Shi1Dri980rsTvCqbnc1r2jgtSuU4JOAeoJ8X8UGoTn4Jjb+s4fUyQCRvEAmHNL6PXpw2t8JxQswbtME/4UCZsg/9dITk7WoEgNjNU4Jrljk+hGj6xl3W5VkOApa5WCwilgla+9LrA3eGMP4h0FlC+kwI/MqGlibPN2yAwdqkg34Ym0TgwWI/eM8opWRPlMlRztRQB7kCQxjIb7tZiENKJCtjO3gcwyYaKwSuDmdbrJP+D7cnKkYcYCCroDMxM0FEHBF4XqqMRRjBJzJjpwZZsNOwJXsyJVZW6Gk3ttjBeX88p1M4eJPUkCIrn+1VoQIBmA88Ll1n6wXdA0jx9bO1MMZhQd1vq6OjQc+/2l99JYeH8NkXKPJh/UDhcaBXEM0nhY2wcLJY0hOuWKEShbZR+zwc6RJCwwbesQmqxjgaPjU8koJTM/6swqwNgOF7Oo2kCXfoEyFjfNhvBbESHsKULxCuv+bZ1/aasPmp9D4uXKIYE5PumM/xsGxeC60xowgaQ/GsAeDtyDpLZQKUOTXpYVy8w86hUykDYuNscHuP6mWXvb49G8zv8yxEE1PiMQTYhSrNAEffkqaA12TwlhgMhs437r/4iyR0pU/sNkD+KTCVWuWNBTX39Fg4rYJQd3/2evp8dsgPfVcoFh9BHuHvLeEh1IspYnpC203YAJOJrwkjF4qPJE86tl4KDz6s+6p2cenNZo0Co2fpjU58f6v4qWrP1LUhnL4rqQO992mOna81X2zrupSzwwAQHYijnAzX4WtJ000A/gAVR4h3LihWJuAePTh6ocrXx+BMGEMeLRCdZawpi1oajuRwQGtIgJ1bBChtjVr9EpWE5ATCi+k44kMtFEarCTQwuKW4luM0PLiY7vXsfdA8gPYGNXoo0SnUZrHC3IbCGMUi8h2Bp1BwBDjmOhL7crGJKskmtH6QVDrFbQyaxOQqAGxETACqO3HT/VV16KPLgDvgM6AwCiQvFxQ0cXTjVV+pnNb9UvLWDZW5UPsLT0IiXdE1WWEXN6RUIdtLDbx+o0dZAPhO1QPi63s+9LA4NMU9ZMV4ocexBMlyVOLe9TSs7lYMpv5okgP1MY+G86o4jtaNI7lvth/CHgydN2T96m0D//FqLYscE1/yzy733q3JWqv/MFAjIV75zbEpNBD0S7/gBkFCn02KkRWo5xWx7v9gMFEuwTwR7E2ze8JClVFBXZrHVBvd9vPjvc5xUuh+uSMqMcfV99veCfLqgBVTRtlNiX0VFlGxBRSjO/2ACsFHYz6rrJUuAmG6hPJoyrI3krsTIZ2yP1/TfZP8RwelAn+Vnjm1lU6YjyrQk9kMjnEKBXh2yisQH7x3aa8SaZGbAkMAYhdWy221GLbyLN1xsr6br3LQCaEPl8KLpTPIc1TzDzFfUV3+nrR6jAKhULfzH9uHLNc4yw+gHv+ZImdxea/05ls71Q9hWFpiNquEDoXu+2nyQXJq+Iti4YfRXt4l9vf6flgQflesgDZTqowYmKrW3jWIGNL4wsstN2i6gTarwzI0rS57szh2/Jt/2KfyJprb+kLM/15GBmRJ0M/WD20V9Ol3uGkz5IBn15hgroiNqWKAnolbOfXa9asjDUsGZKL9vYu4+92f7CwdD9xF2mRGa1lns37h8VTyTrJPi8xt0tp5Fi+M9/RP/0f5XDW9RONE5v+zlhHYB/gWRXClnlgrwWv+6jWdkA+X62jv1hbfXEG5noHEGYAaQOCL5BbpJs43nWxKWPA6Yv6vPNJb0vyqQlSKxYQO5b4wS0s3BPB5K3EHub6mYqhjNfXju1w5aOARGWjAQuwQlaydJ+IzGaA78vOBoa8FwFVLJj+BZD7vLnAP7DY3zBl8cChiVfQxDlMxJZcMPHivBwsTfhc3kRmwAVzpCzopNJ2Fn2YyroywD2NxfQ/ATMFkZnRSRcUw0zFinV1YexV9GnyRfSpbih0lUl5YV2ovhvjIOZlFkethGIaWQ7UgcJlkT0vgTHCngu6f4LslRWA5MKWzSxmj4FlmvkPy/IAHcQgeEV1SkzW1bvnvuR1ujE0xSuJs1rkmUgsmIZ7bNys59g4xggI+bZmvMyCNbNG9S2kfhpta41ts4xLzXBppkE1kVQrCM+kTaFhsw83XtGNvTgM4cvLamDo8NGZVWmp3qAagUIWRrMFWfZWLYwOQSnGEaE8vOKfIPskFeXGCXRiwSGd3V09sF87KRvnJQOsTUH+9DTIqZik5Ff7EcosCM4Yj3Ix1uN8r87wOatCKtq6o4Xbz92zYPbqCfeHvg35e/iFW/ro06YHHfMsndFDXO5OW7x16hzI/G+Pfm/6aPZCWqQllCwrv4mcS9hTv4/Y8+/qEt+z8O9Ni8mzL80aYQyfj0YuZtt6uYPz31HFfJ+PnZSYZ0ylJM4q/8b4cFWZjuB6QHiPb7wcmwMDFlAZorf8K+vH1Ei5QOhDEgBlPjN0yDbPs/sMGBr5AI2bJ0TwBBSc3RiXRf+OdwcXmFGmoDb2kb842WMgny5Ouhj8X49bGmu3b40eDW1VbcBNF94cKtQbIDoL/NlHhGjEifA+jvs2Dt2/Sg890/m842qZGjdCuEV27Nyoh/zz34oheeDuZ0XUNgaL4zONcG9CpOmVpocxitODC9PhtgPVZ2fpdFKpmjDrQIh6L/2I7h1Wef6OFk7lAbGhoU1NXZKle4rPurEgiitKzlbqd5dAaMjXI0tXZXwuvK+pOylGYURaQKi39wvvhwcDZxEcBE5jWGSG2+/2G6o9esDULJ4mAUUSDoYtGa1RhbREmIrcXflZ8BAKkAVQhC9zSqR0va+emqkE5BBQOdWJ5IiISy/dN/PZ5Bd7QwZ/e1p1VdNu3slfiwXJAqT2peWjxLDQivZd88n6SmH8OeKeO+uq/oR7LUK95qUts2fudy6Iq9SUiG1wLP5OF/L5FGWoYnflNy6AaWDtAwzG0qpd1fSfugUhzQyl0vySnKLjiegGjt8Ikv6Ow8Jd7ioljSISxLIx8AbR/PGt/DUpdHSn7nUELul6avOx2LDfDteSxLKx8Cbu/jQx97oUPrJb9zwEF3Wxb8797QHyID9VLB3TcR26v0w4eVUJHdmnLzvUtrgi75bq+FBwZtl0YxinnTcNObDszzFF5evXr24Z2HDpwCe7im1SQfyBfU/+B+CSROxo3oXD3Rv1kEMNS4YdB6mU0MAmbwOjITAis7TV3x0pZFR44yDjGOJEUkSc1Eszp76c/Do7ZODPV/2uaVosTrlUNeDum4Jvp79oal/wmqi2yxDtu+ajteUXsSdI1SOzrvQg5LkQ9ZrXtiRyPhfENbC2B9/pLYjiY0X5wnzxn+miTrs+/WQ1f7HegJgff75d7hFN8KBQoQekE41xv0ih+dJZJLdQpW0xZbir5GM8EXyyveXbp1gVKx1lgoe4E43Fk2pyK/+TwERXmrnJXb6GArRiraVef33mZcdXNVWsBZYHnpMFu3G2uUoDZZRohrmvxmBB2VzxfsbnknOVAFf0AZkHDjXaY4GLdC8zG+5wZd1n10BP9Ym96UEdu5jxVV4SjbBUifVkJNLSI+KfJg/klrz7qhK4f9RzvpwiAS9vJ/32KunD+0GYkljXFuTZoRczh/rq2Qeji7UzD6XVUWkHizlyTcqy5+HdEIam+ud4wVIfVwJSGM77sRlL2mt5nvZLirXr532vZ97Lv3n+/p4isrj+3oVXrvj0pfLr4Bf/fel++R/AHECeXXCVio9GX0EzXgTgpvDu5vDFLqZXglOHNjBP6BGhlgK8UbhLciecNxLoPOMePW7eS/li/SBxmtDCNhXVjJuzKQP7BPkNQR0aBtSRn0vHJ/cZr12RvGm/KOzZhPHtnUeXZ92v5t1Y8jrnzNO7btbUVbt+vv7s9P3Zb8bdG3rWv3jJu1+z10gNcMwBy4snyYkSF5gz3JjDOmYcxou5x3PrTdVvuRGP3/3UcccARtByYQyVw+VQqld4WGf1IxPWvDMC2cVXRO7y+0FqUeIoubP9MW1eIasF0fozYhSO80gIaetiLAsYbTP6061GKnftbL9+5XXO6adVHtb5ZnWQSh8RT0ElCEIqPg5UN4CVlfAyyQy4OqNfJXkZLJU58Fq2YTNcnUd8LY0QY1RSvWI9gCzsRZZJdkKOs5wgF1RRjQYXd9Xap9Rq/WJVvvVP0cVqPZAr+mdVkyFF4t61hU6oc5yvb4NW4TecGviSTWvCJ6RLAcjy6UezatYH/HVQS/QmkuZXw3wSqNnd8bm0VYGAxV9aYkCiUuEFQU/GHFqUVbIG91KiompG1GUKgLQFZPs5N2LpuTCGsaIr/z64Gr7Ajk87vOlrsaINvVylO7rV+sATpRkBApJ9dw6BqKrOPVEfvtHEE1e//zl2aYnFag1EvCsCEUf+cPzZMTIIAcO3ogIzxDuWKKkrb3WLbmsmV7aFbM3cnl8mESdy4v3938WiH1HxcPhVuq/emuip1xZbDW9NYbK/861KL1g6as3/soUkRGm4p9JP9VkMDOaPn5uwFOSbW7CltGRUNS3ZkmtXr1fEfMhgrlP/JXtXLOKwhVfM98tNrZTsOQ80ZM54RRXtbKPEHAl78I428KTJI45K/qCykTWWeNK6WSnlez9Toix3ThTzRAlDy1o012HBfdY5oPAAhGm7HOa8vVJbm7uKGHRyPllJOkAgqRwLKSSGA0kgNsaS2PU+loDBeDCmYzDBDi7OxyqdnLFkX1UHm4djpGRYTuuSzwvTCenkfAIF4aX1heHErIFg8ROqKRtuMMLNGdMCJ4D+9BnFKK7xlmiia9SjYir+5A66MliXiUu+tNKgUs/njmhvGhTRi4dg9VaK86ymgq/lKfuCDfQ6ZeN7W9n4kdY2fj3gPEEMQ7FRKnx8Jp9uRvkRzFEOJHC8OCUn6X2DrMyvt7RZNwDJQq95UbLaGUGV2tto518uS00oL0Eop52iRN5rHWZ1IqBJ5X/VaCjtytfM/OuPGa7SHrJLVoqDZMgNcZS98lac3kbWX3/+5eof9X+fqHF3FUgVWg3kzqy68pCEJdT98n1ExR8vNvyl/bOhqkgt0vaf0sqX35n+y8byv1XeeKliF3dC0MT/X9N++ODA0OSDofchEQi9RQzYasJd1f54NsMe58btIyYwft+7S2nahqnmnhsWHVQPagcf1ZU/8sBX7h/137lIhEcw6hlRB0KFQXuRnlBXHjAjvO4XOaHiXu4EoUndAEGOhcQ0XbZY/cLmp6UZH3xk5ytncVw3GwI/2pT6TbY57bKbmviExeDiLHm91ttip1iJsv3jtEtuuu8HGRoqoAGaoD8MgslpSlvYdMEomA3/hudhAXwJP2C/YJlNan3YFiweO4sVo1+RHvmgnFJqHO1Bl9FrvByux814ws1j1/b5xrmhusOods2xo4GqucIAqI1OOGrT/gQN+eZtZ2237aYH2RQIIoJCVrv/qVk2RdsCFvPMtaNAaY9u/X0jcyN7q1b3Xmtr0Yo16zZTrWLnTj+urF94UxuQJo6MHoxPgYcv64sOhZdUHAPaRHWoqtVTn3VWuzJN9Fe1IYnHbFoXtcqfWpinFMFl0MQUVZueFmFooOj6mmioJl5k850Pr1H7Mu3pyYLC07EPcMc56T29xRbNLfaAhbXvND24/HKN1nX3poA1NupcHwo2YwT0W5ZppLsys5c2SVgQdrq42l4qhZ5UEFogKDQXoUz7oYFIXsA6vFU0y8YoS8pi1oaoqZeEO+6nd6lJcr8eKoWs1tqpFu0wanBGoZr6AgSFt8o0vbeqWW4e38xH0b0JjsiI2TFdm1t3RZqR6RCV0xugOKGJURR4UkFggaDAXAQyWUGcGKUFuKyiM+6z0u+GPIXvPINTxdJT3f6eMGgLE9OZvwWId4K1aCJ39Eh8BjxwVV9wyLeY3bT9rO22XcwQVz+YSDOgQq5rqcKjZnDTsEYBn7RCR9VXmDWFbxk2yiC+g3r+aWvVCGf+a3rbpvuvb7OQtkBNS1Dnn5y6lfck20p9UOIP3LtkFESen5+D5D+3PBc/xcj2eQriKz0a2Y7V6S6Gtz+llOH/HWk95guNRfZng0Lbx7SXdWmPmH7ao4+sPOU7Fk5+VOIWjjsyp3a0es5S+z5IbyQ3VclvI6GIgYfZUSqhyIFn2Oh5TLA39dwSpextpY6qVZydkZ+fTS5+q8/Zf7PPHwbV6KU4N6sgfze96LM+c9+V44ODQIN8DMkZxh2fAMMYMjAahzCh/Yo0JeOyek28YqDd+mRy7UYu7RvEz/XfdvL8Y5zKecH4H2it+n1Q3kirrlLIRo3NIUPfOo2GJWeSkNbKL2TzsdqANb0PTeceNDT6IRozl4n0JuHJ0m98Cj0U5wr/zHKs5r+2r6ODGhz5YXr0fCpgZ+Hakc1CCN0VT0aGzI5FimahkpXrV7cNarps0BM9+TahIHzLFJOFAGWa0Hy8jd65P9gortGTErGBXPStyuVzLK1pcs/SVT06440jql13m+K72XjFN/Rwtg6mqB1LS6k97D7Lm2wB6QbVajU4OZMiaKXwUroUXgia8VLxXtlTP8++vP36LS+gCXMlH56Ad/mbEmrJYTXltya1W3pgOSHo8BpO0RgB/z80mTj5XiLr5cKYOApLDZO0OD+OY3NybNxeTUoWVdEHGiCAAGDo2c0rfTAdwL3VdXTI0k6Nc7t0gjltTpvT5rQ5vbvTKIBbo7qNHQdmAPvGRkFAqtgPPDqR+JOwEeXioQqSa4HEg/sO4uDoZlTfJ4wW/Au6J2ALtsSeWp1YZGspCrrqPYAR7ZTDQbFmYfp8ywWuslHabqf9jrrGyaNVB5Euu0ea1+6mlp5WT8X7o+/33OLcjwWPyqa1v4C/QlXi1TN/mTNR7848n62NXJybGrxs4wVsAOZ3lv+vs+jaWJ9tBxyBCT90F+rGP/naNfvrjafuu+KSw7ISuzTnQvxIzB/7NfpW5Lbdtt16VsOUdOlL7jN6GWWLKheWM9c2Y1mPHpLS3V0/fukg4fu685Uh81xNqqmcEwSddPdGGGR9Vjrvmfhr+2+Us/ObTvcn+3eeUQg49/sNIyB1/6/RAzTFjKCMs/Ibtb9ITU0kkaXNh5N2BfYAXSLMMEIBG6jghWKkQw053KD0diaIfTLCu1K9Gr2zCYsMeTYWhmHuEwbBr8AJrKIayG+9Ov6OcTihvt/fCheBLIgXBBBiLAAHujfkQXpDbgK9MZRRvfk2D6y5lsBcevAcdyccc7yPcbjHE7gfh2tIAhzFYZ8ENXQXnXfUGFOPgFQLEk6uwv1AM9URHPzVwFNETRMBQvINLg0cAryeBBap4gSGbm5Dpb+BXmiA5PBkiGSZhFa8JZIJNQUS8kJVAgUJTo0cu4kum/iwayMIh1wIQgVOcImPO7K9/xwhdKRYo5IX4zRqODNoB4XkHa7xc3ByB9x1tY5wiGGxbMBdbkFPq22JvmCJzTp2uoWgO9H0pDvFTSWoKrPEbXVjlOMGTqr6MZnCpJKTlbFJjIVTRk4w1jC4mMUsNB3oF/ufSl/rnobnEE5xJVF2tINyqqkT4jT2cU6MCG6EwoxX0tGTxUBJVJOdVRrjwukI8Aq3GSynhcVrYbNu6G1kd3dHCn+sIBim6FRKGkayrHFlvKYMzGy0wMYwO/6nqZXhHMz7a+fOPwuEXoqPmDZDTGFdAH+BzSobPBWSE1bo55atsI++RgjrbaqFLTazqi2uV7Rfh+SVSDOiQai7a6B773obNi1Ggs0=) format("woff2")}
+.as{position:absolute;inset:0;background:#F5F2E8;color:#1C1B19;font:400 26px/30px "AsMono",monospace;overflow:hidden}
+.as i{position:absolute;width:13px;height:30px;font-style:normal;text-align:center;white-space:pre}
+.as i.as-w{width:26px}
+.as i.as-b{font-weight:700}
+.as i.as-r{color:#B4281F}
+.as i.as-o{visibility:hidden}
+.as i.as-t{width:78px;height:90px;font:700 78px/90px "AsMono",monospace}
+@keyframes as-on{from{visibility:hidden}to{visibility:visible}}
+@keyframes as-off{from{visibility:visible}to{visibility:hidden}}
+.play .as i{animation:as-on .01s var(--d) both}
+.play .as i.as-o{animation:as-on .01s var(--d) both,as-off .01s var(--x) forwards}
 </style>
 <div class="as">
-  <div class="ttl">訂位系統：一筆訂位經過的五個元件</div>
-  <div class="rule">==============================================================================================</div>
-
-  <div class="note">(!) 只有 1 台，掛了全停</div>
-  <div class="nl">|<br>v</div>
-
-  <div class="bx" style="left:110px;top:336px;--t:1.2s"><div class="h top"><span>----------------------------------------</span></div><div class="v l">||||||</div><div class="v r">||||||</div><div class="h bot"><span>----------------------------------------</span></div><div class="in"><b>手機 App</b><span>顧客下單</span></div></div>
-  <div class="ar" style="left:410px;--t:1.8s">---&gt;</div>
-  <div class="bx" style="left:510px;top:336px;--t:2.4s"><div class="h top"><span>----------------------------------------</span></div><div class="v l">||||||</div><div class="v r">||||||</div><div class="h bot"><span>----------------------------------------</span></div><div class="in"><b>API 閘道</b><span>驗證與限流</span></div></div>
-  <div class="ar" style="left:810px;--t:3s">---&gt;</div>
-  <div class="bx hot" style="left:910px;top:336px;--t:3.6s"><div class="h top"><span>########################################</span></div><div class="v l">######</div><div class="v r">######</div><div class="h bot"><span>########################################</span></div><div class="in"><b>訂位服務</b><span>排座位</span></div></div>
-  <div class="ar" style="left:1210px;--t:4.2s">---&gt;</div>
-  <div class="bx" style="left:1310px;top:336px;--t:4.8s"><div class="h top"><span>----------------------------------------</span></div><div class="v l">||||||</div><div class="v r">||||||</div><div class="h bot"><span>----------------------------------------</span></div><div class="in"><b>資料庫</b><span>存訂位</span></div></div>
-
-  <div class="dn">|<br>|<br>|<br>|<br>|<br>v</div>
-  <div class="bx" style="left:910px;top:722px;--t:6s"><div class="h top"><span>----------------------------------------</span></div><div class="v l">||||||</div><div class="v r">||||||</div><div class="h bot"><span>----------------------------------------</span></div><div class="in"><b>通知服務</b><span>發簡訊與信</span></div></div>
-
-  <div class="lg">---&gt;<i>資料往哪走</i><em>###</em><i>卡點</i><em>(!)</em><i>要處理</i></div>
-  <div class="rev">docs/booking-flow.txt　rev 3</div>
+<i class="as-t" style="left:134px;top:60px;--d:0.30s">訂</i>
+<i class="as-t" style="left:212px;top:60px;--d:0.36s">位</i>
+<i class="as-t" style="left:290px;top:60px;--d:0.42s">系</i>
+<i class="as-t" style="left:368px;top:60px;--d:0.48s">統</i>
+<i class="as-t" style="left:446px;top:60px;--d:0.54s">：</i>
+<i class="as-t" style="left:524px;top:60px;--d:0.60s">一</i>
+<i class="as-t" style="left:602px;top:60px;--d:0.66s">筆</i>
+<i class="as-t" style="left:680px;top:60px;--d:0.72s">訂</i>
+<i class="as-t" style="left:758px;top:60px;--d:0.78s">位</i>
+<i class="as-t" style="left:836px;top:60px;--d:0.84s">經</i>
+<i class="as-t" style="left:914px;top:60px;--d:0.90s">過</i>
+<i class="as-t" style="left:992px;top:60px;--d:0.96s">的</i>
+<i class="as-t" style="left:1070px;top:60px;--d:1.02s">四</i>
+<i class="as-t" style="left:1148px;top:60px;--d:1.08s">層</i>
+<i class="as-b" style="left:615px;top:210px;--d:1.64s">_</i>
+<i class="as-b" style="left:628px;top:210px;--d:1.64s">_</i>
+<i class="as-b" style="left:641px;top:210px;--d:1.64s">_</i>
+<i class="as-b" style="left:654px;top:210px;--d:1.64s">_</i>
+<i class="as-b" style="left:667px;top:210px;--d:1.64s">_</i>
+<i class="as-b" style="left:680px;top:210px;--d:1.64s">_</i>
+<i class="as-b" style="left:693px;top:210px;--d:1.64s">_</i>
+<i class="as-b" style="left:602px;top:240px;--d:1.74s">|</i>
+<i class="as-b" style="left:706px;top:240px;--d:1.74s">|</i>
+<i class="as-b as-w" style="left:134px;top:270px;--d:2.55s">手</i>
+<i class="as-b as-w" style="left:160px;top:270px;--d:2.61s">機</i>
+<i class="as-b" style="left:199px;top:270px;--d:2.66s">A</i>
+<i class="as-b" style="left:212px;top:270px;--d:2.72s">p</i>
+<i class="as-b" style="left:225px;top:270px;--d:2.77s">p</i>
+<i style="left:251px;top:270px;--d:2.49s">-</i>
+<i style="left:264px;top:270px;--d:2.48s">-</i>
+<i style="left:277px;top:270px;--d:2.47s">-</i>
+<i style="left:290px;top:270px;--d:2.45s">-</i>
+<i style="left:303px;top:270px;--d:2.44s">-</i>
+<i style="left:316px;top:270px;--d:2.43s">-</i>
+<i style="left:329px;top:270px;--d:2.42s">-</i>
+<i style="left:342px;top:270px;--d:2.41s">-</i>
+<i style="left:355px;top:270px;--d:2.39s">-</i>
+<i style="left:368px;top:270px;--d:2.38s">-</i>
+<i style="left:381px;top:270px;--d:2.37s">-</i>
+<i style="left:394px;top:270px;--d:2.36s">-</i>
+<i style="left:407px;top:270px;--d:2.35s">-</i>
+<i style="left:420px;top:270px;--d:2.33s">-</i>
+<i style="left:433px;top:270px;--d:2.32s">-</i>
+<i style="left:446px;top:270px;--d:2.31s">-</i>
+<i style="left:459px;top:270px;--d:2.30s">-</i>
+<i style="left:472px;top:270px;--d:2.29s">-</i>
+<i style="left:485px;top:270px;--d:2.27s">-</i>
+<i style="left:498px;top:270px;--d:2.26s">-</i>
+<i style="left:511px;top:270px;--d:2.25s">-</i>
+<i style="left:524px;top:270px;--d:2.24s">-</i>
+<i style="left:537px;top:270px;--d:2.23s">-</i>
+<i style="left:550px;top:270px;--d:2.21s">-</i>
+<i style="left:563px;top:270px;--d:2.20s">-</i>
+<i style="left:576px;top:270px;--d:2.19s">o</i>
+<i class="as-b" style="left:602px;top:270px;--d:1.84s">|</i>
+<i class="as-b" style="left:706px;top:270px;--d:1.84s">|</i>
+<i class="as-w" style="left:134px;top:300px;--d:2.93s">顧</i>
+<i class="as-w" style="left:160px;top:300px;--d:2.98s">客</i>
+<i class="as-w" style="left:186px;top:300px;--d:3.04s">下</i>
+<i class="as-w" style="left:212px;top:300px;--d:3.09s">單</i>
+<i class="as-b" style="left:602px;top:300px;--d:1.94s">|</i>
+<i class="as-b" style="left:654px;top:300px;--d:1.94s">o</i>
+<i class="as-b" style="left:706px;top:300px;--d:1.94s">|</i>
+<i class="as-b" style="left:602px;top:330px;--d:2.04s">|</i>
+<i class="as-b" style="left:615px;top:330px;--d:2.04s">_</i>
+<i class="as-b" style="left:628px;top:330px;--d:2.04s">_</i>
+<i class="as-b" style="left:641px;top:330px;--d:2.04s">_</i>
+<i class="as-b" style="left:654px;top:330px;--d:2.04s">_</i>
+<i class="as-b" style="left:667px;top:330px;--d:2.04s">_</i>
+<i class="as-b" style="left:680px;top:330px;--d:2.04s">_</i>
+<i class="as-b" style="left:693px;top:330px;--d:2.04s">_</i>
+<i class="as-b" style="left:706px;top:330px;--d:2.04s">|</i>
+<i class="as-b" style="left:654px;top:360px;--d:3.65s">|</i>
+<i class="as-b" style="left:654px;top:390px;--d:3.74s">|</i>
+<i class="as-b" style="left:511px;top:420px;--d:3.97s">_</i>
+<i class="as-b" style="left:524px;top:420px;--d:3.97s">_</i>
+<i class="as-b" style="left:537px;top:420px;--d:3.97s">_</i>
+<i class="as-b" style="left:550px;top:420px;--d:3.97s">_</i>
+<i class="as-b" style="left:563px;top:420px;--d:3.97s">_</i>
+<i class="as-b" style="left:576px;top:420px;--d:3.97s">_</i>
+<i class="as-b" style="left:589px;top:420px;--d:3.97s">_</i>
+<i class="as-b" style="left:602px;top:420px;--d:3.97s">_</i>
+<i class="as-b" style="left:615px;top:420px;--d:3.97s">_</i>
+<i class="as-b" style="left:628px;top:420px;--d:3.97s">_</i>
+<i class="as-b" style="left:641px;top:420px;--d:3.97s">_</i>
+<i class="as-b" style="left:654px;top:420px;--d:3.83s">v</i>
+<i class="as-b" style="left:667px;top:420px;--d:3.97s">_</i>
+<i class="as-b" style="left:680px;top:420px;--d:3.97s">_</i>
+<i class="as-b" style="left:693px;top:420px;--d:3.97s">_</i>
+<i class="as-b" style="left:706px;top:420px;--d:3.97s">_</i>
+<i class="as-b" style="left:719px;top:420px;--d:3.97s">_</i>
+<i class="as-b" style="left:732px;top:420px;--d:3.97s">_</i>
+<i class="as-b" style="left:745px;top:420px;--d:3.97s">_</i>
+<i class="as-b" style="left:758px;top:420px;--d:3.97s">_</i>
+<i class="as-b" style="left:771px;top:420px;--d:3.97s">_</i>
+<i class="as-b" style="left:784px;top:420px;--d:3.97s">_</i>
+<i class="as-b" style="left:797px;top:420px;--d:3.97s">_</i>
+<i class="as-b" style="left:810px;top:420px;--d:3.97s">_</i>
+<i class="as-b" style="left:823px;top:420px;--d:3.97s">_</i>
+<i class="as-b" style="left:836px;top:420px;--d:3.97s">_</i>
+<i class="as-b" style="left:979px;top:420px;--d:6.04s">_</i>
+<i class="as-b" style="left:992px;top:420px;--d:6.04s">_</i>
+<i class="as-b" style="left:1005px;top:420px;--d:6.04s">_</i>
+<i class="as-b" style="left:1018px;top:420px;--d:6.04s">_</i>
+<i class="as-b" style="left:1031px;top:420px;--d:6.04s">_</i>
+<i class="as-b" style="left:1044px;top:420px;--d:6.04s">_</i>
+<i class="as-b" style="left:1057px;top:420px;--d:6.04s">_</i>
+<i class="as-b" style="left:1070px;top:420px;--d:6.04s">_</i>
+<i class="as-b" style="left:1083px;top:420px;--d:6.04s">_</i>
+<i class="as-b" style="left:1096px;top:420px;--d:6.04s">_</i>
+<i class="as-b" style="left:1109px;top:420px;--d:6.04s">_</i>
+<i class="as-b" style="left:1122px;top:420px;--d:6.04s">_</i>
+<i class="as-b" style="left:1135px;top:420px;--d:6.04s">_</i>
+<i class="as-b" style="left:1148px;top:420px;--d:6.04s">_</i>
+<i class="as-b" style="left:1161px;top:420px;--d:6.04s">_</i>
+<i class="as-b" style="left:1174px;top:420px;--d:6.04s">_</i>
+<i class="as-b" style="left:1187px;top:420px;--d:6.04s">_</i>
+<i class="as-b" style="left:1200px;top:420px;--d:6.04s">_</i>
+<i class="as-b" style="left:1213px;top:420px;--d:6.04s">_</i>
+<i class="as-b" style="left:1226px;top:420px;--d:6.04s">_</i>
+<i class="as-b" style="left:1239px;top:420px;--d:6.04s">_</i>
+<i class="as-b" style="left:1252px;top:420px;--d:6.04s">_</i>
+<i class="as-b" style="left:1265px;top:420px;--d:6.04s">_</i>
+<i class="as-b" style="left:1278px;top:420px;--d:6.04s">_</i>
+<i class="as-b" style="left:1291px;top:420px;--d:6.04s">_</i>
+<i class="as-b" style="left:1304px;top:420px;--d:6.04s">_</i>
+<i class="as-b" style="left:498px;top:450px;--d:4.07s">/</i>
+<i class="as-b" style="left:836px;top:450px;--d:4.07s">/</i>
+<i class="as-b" style="left:849px;top:450px;--d:4.07s">|</i>
+<i class="as-b" style="left:966px;top:450px;--d:6.14s">/</i>
+<i class="as-b" style="left:1304px;top:450px;--d:6.14s">/</i>
+<i class="as-b" style="left:1317px;top:450px;--d:6.14s">|</i>
+<i class="as-b" style="left:134px;top:480px;--d:4.77s">A</i>
+<i class="as-b" style="left:147px;top:480px;--d:4.83s">P</i>
+<i class="as-b" style="left:160px;top:480px;--d:4.88s">I</i>
+<i class="as-b as-w" style="left:186px;top:480px;--d:4.94s">閘</i>
+<i class="as-b as-w" style="left:212px;top:480px;--d:4.99s">道</i>
+<i style="left:251px;top:480px;--d:4.71s">-</i>
+<i style="left:264px;top:480px;--d:4.70s">-</i>
+<i style="left:277px;top:480px;--d:4.68s">-</i>
+<i style="left:290px;top:480px;--d:4.67s">-</i>
+<i style="left:303px;top:480px;--d:4.66s">-</i>
+<i style="left:316px;top:480px;--d:4.65s">-</i>
+<i style="left:329px;top:480px;--d:4.64s">-</i>
+<i style="left:342px;top:480px;--d:4.62s">-</i>
+<i style="left:355px;top:480px;--d:4.61s">-</i>
+<i style="left:368px;top:480px;--d:4.60s">-</i>
+<i style="left:381px;top:480px;--d:4.59s">-</i>
+<i style="left:394px;top:480px;--d:4.58s">-</i>
+<i style="left:407px;top:480px;--d:4.56s">-</i>
+<i style="left:420px;top:480px;--d:4.55s">-</i>
+<i style="left:433px;top:480px;--d:4.54s">-</i>
+<i style="left:446px;top:480px;--d:4.53s">-</i>
+<i style="left:459px;top:480px;--d:4.52s">o</i>
+<i class="as-b" style="left:485px;top:480px;--d:4.17s">/</i>
+<i class="as-b" style="left:823px;top:480px;--d:4.17s">/</i>
+<i class="as-b" style="left:849px;top:480px;--d:4.17s">/</i>
+<i class="as-b" style="left:953px;top:480px;--d:6.24s">/</i>
+<i class="as-b" style="left:1291px;top:480px;--d:6.24s">/</i>
+<i class="as-b" style="left:1317px;top:480px;--d:6.24s">/</i>
+<i style="left:1343px;top:480px;--d:6.59s">o</i>
+<i style="left:1356px;top:480px;--d:6.60s">-</i>
+<i style="left:1369px;top:480px;--d:6.61s">-</i>
+<i style="left:1382px;top:480px;--d:6.62s">-</i>
+<i style="left:1395px;top:480px;--d:6.63s">-</i>
+<i style="left:1408px;top:480px;--d:6.65s">-</i>
+<i style="left:1421px;top:480px;--d:6.66s">-</i>
+<i style="left:1434px;top:480px;--d:6.67s">-</i>
+<i style="left:1447px;top:480px;--d:6.68s">-</i>
+<i style="left:1460px;top:480px;--d:6.69s">-</i>
+<i class="as-w" style="left:1486px;top:480px;--d:6.76s">另</i>
+<i class="as-w" style="left:1512px;top:480px;--d:6.81s">１</i>
+<i class="as-w" style="left:1538px;top:480px;--d:6.87s">台</i>
+<i class="as-w" style="left:1564px;top:480px;--d:6.92s">：</i>
+<i class="as-w" style="left:1590px;top:480px;--d:6.98s">停</i>
+<i class="as-w" style="left:1616px;top:480px;--d:7.03s">１</i>
+<i class="as-w" style="left:1642px;top:480px;--d:7.09s">台</i>
+<i class="as-w" style="left:1668px;top:480px;--d:7.14s">照</i>
+<i class="as-w" style="left:1694px;top:480px;--d:7.20s">常</i>
+<i class="as-w" style="left:134px;top:510px;--d:5.15s">驗</i>
+<i class="as-w" style="left:160px;top:510px;--d:5.20s">證</i>
+<i class="as-w" style="left:186px;top:510px;--d:5.26s">與</i>
+<i class="as-w" style="left:212px;top:510px;--d:5.31s">限</i>
+<i class="as-w" style="left:238px;top:510px;--d:5.37s">流</i>
+<i class="as-b" style="left:472px;top:510px;--d:4.27s">/</i>
+<i class="as-b" style="left:485px;top:510px;--d:4.27s">_</i>
+<i class="as-b" style="left:498px;top:510px;--d:4.27s">_</i>
+<i class="as-b" style="left:511px;top:510px;--d:4.27s">_</i>
+<i class="as-b" style="left:524px;top:510px;--d:4.27s">_</i>
+<i class="as-b" style="left:537px;top:510px;--d:4.27s">_</i>
+<i class="as-b" style="left:550px;top:510px;--d:4.27s">_</i>
+<i class="as-b" style="left:563px;top:510px;--d:4.27s">_</i>
+<i class="as-b" style="left:576px;top:510px;--d:4.27s">_</i>
+<i class="as-b" style="left:589px;top:510px;--d:4.27s">_</i>
+<i class="as-b" style="left:602px;top:510px;--d:4.27s">_</i>
+<i class="as-b" style="left:615px;top:510px;--d:4.27s">_</i>
+<i class="as-b" style="left:628px;top:510px;--d:4.27s">_</i>
+<i class="as-b" style="left:641px;top:510px;--d:4.27s">_</i>
+<i class="as-b" style="left:654px;top:510px;--d:4.27s">_</i>
+<i class="as-b" style="left:667px;top:510px;--d:4.27s">_</i>
+<i class="as-b" style="left:680px;top:510px;--d:4.27s">_</i>
+<i class="as-b" style="left:693px;top:510px;--d:4.27s">_</i>
+<i class="as-b" style="left:706px;top:510px;--d:4.27s">_</i>
+<i class="as-b" style="left:719px;top:510px;--d:4.27s">_</i>
+<i class="as-b" style="left:732px;top:510px;--d:4.27s">_</i>
+<i class="as-b" style="left:745px;top:510px;--d:4.27s">_</i>
+<i class="as-b" style="left:758px;top:510px;--d:4.27s">_</i>
+<i class="as-b" style="left:771px;top:510px;--d:4.27s">_</i>
+<i class="as-b" style="left:784px;top:510px;--d:4.27s">_</i>
+<i class="as-b" style="left:797px;top:510px;--d:4.27s">_</i>
+<i class="as-b" style="left:810px;top:510px;--d:4.27s">/</i>
+<i class="as-b" style="left:836px;top:510px;--d:4.27s">/</i>
+<i style="left:862px;top:510px;--d:5.84s">=</i>
+<i style="left:875px;top:510px;--d:5.87s">=</i>
+<i style="left:888px;top:510px;--d:5.90s">=</i>
+<i style="left:901px;top:510px;--d:5.93s">=</i>
+<i style="left:914px;top:510px;--d:5.96s">=</i>
+<i class="as-b" style="left:940px;top:510px;--d:6.34s">/</i>
+<i class="as-b" style="left:953px;top:510px;--d:6.34s">_</i>
+<i class="as-b" style="left:966px;top:510px;--d:6.34s">_</i>
+<i class="as-b" style="left:979px;top:510px;--d:6.34s">_</i>
+<i class="as-b" style="left:992px;top:510px;--d:6.34s">_</i>
+<i class="as-b" style="left:1005px;top:510px;--d:6.34s">_</i>
+<i class="as-b" style="left:1018px;top:510px;--d:6.34s">_</i>
+<i class="as-b" style="left:1031px;top:510px;--d:6.34s">_</i>
+<i class="as-b" style="left:1044px;top:510px;--d:6.34s">_</i>
+<i class="as-b" style="left:1057px;top:510px;--d:6.34s">_</i>
+<i class="as-b" style="left:1070px;top:510px;--d:6.34s">_</i>
+<i class="as-b" style="left:1083px;top:510px;--d:6.34s">_</i>
+<i class="as-b" style="left:1096px;top:510px;--d:6.34s">_</i>
+<i class="as-b" style="left:1109px;top:510px;--d:6.34s">_</i>
+<i class="as-b" style="left:1122px;top:510px;--d:6.34s">_</i>
+<i class="as-b" style="left:1135px;top:510px;--d:6.34s">_</i>
+<i class="as-b" style="left:1148px;top:510px;--d:6.34s">_</i>
+<i class="as-b" style="left:1161px;top:510px;--d:6.34s">_</i>
+<i class="as-b" style="left:1174px;top:510px;--d:6.34s">_</i>
+<i class="as-b" style="left:1187px;top:510px;--d:6.34s">_</i>
+<i class="as-b" style="left:1200px;top:510px;--d:6.34s">_</i>
+<i class="as-b" style="left:1213px;top:510px;--d:6.34s">_</i>
+<i class="as-b" style="left:1226px;top:510px;--d:6.34s">_</i>
+<i class="as-b" style="left:1239px;top:510px;--d:6.34s">_</i>
+<i class="as-b" style="left:1252px;top:510px;--d:6.34s">_</i>
+<i class="as-b" style="left:1265px;top:510px;--d:6.34s">_</i>
+<i class="as-b" style="left:1278px;top:510px;--d:6.34s">/</i>
+<i class="as-b" style="left:1304px;top:510px;--d:6.34s">/</i>
+<i class="as-w" style="left:134px;top:540px;--d:5.52s">共</i>
+<i class="as-w" style="left:160px;top:540px;--d:5.58s">２</i>
+<i class="as-w" style="left:186px;top:540px;--d:5.63s">台</i>
+<i class="as-b" style="left:472px;top:540px;--d:4.37s">|</i>
+<i class="as-b" style="left:485px;top:540px;--d:4.37s">_</i>
+<i class="as-b" style="left:498px;top:540px;--d:4.37s">_</i>
+<i class="as-b" style="left:511px;top:540px;--d:4.37s">_</i>
+<i class="as-b" style="left:524px;top:540px;--d:4.37s">_</i>
+<i class="as-b" style="left:537px;top:540px;--d:4.37s">_</i>
+<i class="as-b" style="left:550px;top:540px;--d:4.37s">_</i>
+<i class="as-b" style="left:563px;top:540px;--d:4.37s">_</i>
+<i class="as-b" style="left:576px;top:540px;--d:4.37s">_</i>
+<i class="as-b" style="left:589px;top:540px;--d:4.37s">_</i>
+<i class="as-b" style="left:602px;top:540px;--d:4.37s">_</i>
+<i class="as-b" style="left:615px;top:540px;--d:4.37s">_</i>
+<i class="as-b" style="left:628px;top:540px;--d:4.37s">_</i>
+<i class="as-b" style="left:641px;top:540px;--d:4.37s">_</i>
+<i class="as-b" style="left:654px;top:540px;--d:4.37s">_</i>
+<i class="as-b" style="left:667px;top:540px;--d:4.37s">_</i>
+<i class="as-b" style="left:680px;top:540px;--d:4.37s">_</i>
+<i class="as-b" style="left:693px;top:540px;--d:4.37s">_</i>
+<i class="as-b" style="left:706px;top:540px;--d:4.37s">_</i>
+<i class="as-b" style="left:719px;top:540px;--d:4.37s">_</i>
+<i class="as-b" style="left:732px;top:540px;--d:4.37s">_</i>
+<i class="as-b" style="left:745px;top:540px;--d:4.37s">_</i>
+<i class="as-b" style="left:758px;top:540px;--d:4.37s">_</i>
+<i class="as-b" style="left:771px;top:540px;--d:4.37s">_</i>
+<i class="as-b" style="left:784px;top:540px;--d:4.37s">_</i>
+<i class="as-b" style="left:797px;top:540px;--d:4.37s">_</i>
+<i class="as-b" style="left:810px;top:540px;--d:4.37s">|</i>
+<i class="as-b" style="left:823px;top:540px;--d:4.37s">/</i>
+<i class="as-b" style="left:940px;top:540px;--d:6.44s">|</i>
+<i class="as-b" style="left:953px;top:540px;--d:6.44s">_</i>
+<i class="as-b" style="left:966px;top:540px;--d:6.44s">_</i>
+<i class="as-b" style="left:979px;top:540px;--d:6.44s">_</i>
+<i class="as-b" style="left:992px;top:540px;--d:6.44s">_</i>
+<i class="as-b" style="left:1005px;top:540px;--d:6.44s">_</i>
+<i class="as-b" style="left:1018px;top:540px;--d:6.44s">_</i>
+<i class="as-b" style="left:1031px;top:540px;--d:6.44s">_</i>
+<i class="as-b" style="left:1044px;top:540px;--d:6.44s">_</i>
+<i class="as-b" style="left:1057px;top:540px;--d:6.44s">_</i>
+<i class="as-b" style="left:1070px;top:540px;--d:6.44s">_</i>
+<i class="as-b" style="left:1083px;top:540px;--d:6.44s">_</i>
+<i class="as-b" style="left:1096px;top:540px;--d:6.44s">_</i>
+<i class="as-b" style="left:1109px;top:540px;--d:6.44s">_</i>
+<i class="as-b" style="left:1122px;top:540px;--d:6.44s">_</i>
+<i class="as-b" style="left:1135px;top:540px;--d:6.44s">_</i>
+<i class="as-b" style="left:1148px;top:540px;--d:6.44s">_</i>
+<i class="as-b" style="left:1161px;top:540px;--d:6.44s">_</i>
+<i class="as-b" style="left:1174px;top:540px;--d:6.44s">_</i>
+<i class="as-b" style="left:1187px;top:540px;--d:6.44s">_</i>
+<i class="as-b" style="left:1200px;top:540px;--d:6.44s">_</i>
+<i class="as-b" style="left:1213px;top:540px;--d:6.44s">_</i>
+<i class="as-b" style="left:1226px;top:540px;--d:6.44s">_</i>
+<i class="as-b" style="left:1239px;top:540px;--d:6.44s">_</i>
+<i class="as-b" style="left:1252px;top:540px;--d:6.44s">_</i>
+<i class="as-b" style="left:1265px;top:540px;--d:6.44s">_</i>
+<i class="as-b" style="left:1278px;top:540px;--d:6.44s">|</i>
+<i class="as-b" style="left:1291px;top:540px;--d:6.44s">/</i>
+<i class="as-b" style="left:654px;top:570px;--d:7.75s">|</i>
+<i class="as-b" style="left:654px;top:600px;--d:7.84s">|</i>
+<i class="as-b as-o" style="left:511px;top:630px;--d:8.07s;--x:14.82s">_</i>
+<i class="as-r as-b" style="left:511px;top:630px;--d:14.82s">_</i>
+<i class="as-b as-o" style="left:524px;top:630px;--d:8.07s;--x:14.82s">_</i>
+<i class="as-r as-b" style="left:524px;top:630px;--d:14.82s">_</i>
+<i class="as-b as-o" style="left:537px;top:630px;--d:8.07s;--x:14.82s">_</i>
+<i class="as-r as-b" style="left:537px;top:630px;--d:14.82s">_</i>
+<i class="as-b as-o" style="left:550px;top:630px;--d:8.07s;--x:14.82s">_</i>
+<i class="as-r as-b" style="left:550px;top:630px;--d:14.82s">_</i>
+<i class="as-b as-o" style="left:563px;top:630px;--d:8.07s;--x:14.82s">_</i>
+<i class="as-r as-b" style="left:563px;top:630px;--d:14.82s">_</i>
+<i class="as-b as-o" style="left:576px;top:630px;--d:8.07s;--x:14.82s">_</i>
+<i class="as-r as-b" style="left:576px;top:630px;--d:14.82s">_</i>
+<i class="as-b as-o" style="left:589px;top:630px;--d:8.07s;--x:14.82s">_</i>
+<i class="as-r as-b" style="left:589px;top:630px;--d:14.82s">_</i>
+<i class="as-b as-o" style="left:602px;top:630px;--d:8.07s;--x:14.82s">_</i>
+<i class="as-r as-b" style="left:602px;top:630px;--d:14.82s">_</i>
+<i class="as-b as-o" style="left:615px;top:630px;--d:8.07s;--x:14.82s">_</i>
+<i class="as-r as-b" style="left:615px;top:630px;--d:14.82s">_</i>
+<i class="as-b as-o" style="left:628px;top:630px;--d:8.07s;--x:14.82s">_</i>
+<i class="as-r as-b" style="left:628px;top:630px;--d:14.82s">_</i>
+<i class="as-b as-o" style="left:641px;top:630px;--d:8.07s;--x:14.82s">_</i>
+<i class="as-r as-b" style="left:641px;top:630px;--d:14.82s">_</i>
+<i class="as-b" style="left:654px;top:630px;--d:7.93s">v</i>
+<i class="as-b as-o" style="left:667px;top:630px;--d:8.07s;--x:14.82s">_</i>
+<i class="as-r as-b" style="left:667px;top:630px;--d:14.82s">_</i>
+<i class="as-b as-o" style="left:680px;top:630px;--d:8.07s;--x:14.82s">_</i>
+<i class="as-r as-b" style="left:680px;top:630px;--d:14.82s">_</i>
+<i class="as-b as-o" style="left:693px;top:630px;--d:8.07s;--x:14.82s">_</i>
+<i class="as-r as-b" style="left:693px;top:630px;--d:14.82s">_</i>
+<i class="as-b as-o" style="left:706px;top:630px;--d:8.07s;--x:14.82s">_</i>
+<i class="as-r as-b" style="left:706px;top:630px;--d:14.82s">_</i>
+<i class="as-b as-o" style="left:719px;top:630px;--d:8.07s;--x:14.82s">_</i>
+<i class="as-r as-b" style="left:719px;top:630px;--d:14.82s">_</i>
+<i class="as-b as-o" style="left:732px;top:630px;--d:8.07s;--x:14.82s">_</i>
+<i class="as-r as-b" style="left:732px;top:630px;--d:14.82s">_</i>
+<i class="as-b as-o" style="left:745px;top:630px;--d:8.07s;--x:14.82s">_</i>
+<i class="as-r as-b" style="left:745px;top:630px;--d:14.82s">_</i>
+<i class="as-b as-o" style="left:758px;top:630px;--d:8.07s;--x:14.82s">_</i>
+<i class="as-r as-b" style="left:758px;top:630px;--d:14.82s">_</i>
+<i class="as-b as-o" style="left:771px;top:630px;--d:8.07s;--x:14.82s">_</i>
+<i class="as-r as-b" style="left:771px;top:630px;--d:14.82s">_</i>
+<i class="as-b as-o" style="left:784px;top:630px;--d:8.07s;--x:14.82s">_</i>
+<i class="as-r as-b" style="left:784px;top:630px;--d:14.82s">_</i>
+<i class="as-b as-o" style="left:797px;top:630px;--d:8.07s;--x:14.82s">_</i>
+<i class="as-r as-b" style="left:797px;top:630px;--d:14.82s">_</i>
+<i class="as-b as-o" style="left:810px;top:630px;--d:8.07s;--x:14.82s">_</i>
+<i class="as-r as-b" style="left:810px;top:630px;--d:14.82s">_</i>
+<i class="as-b as-o" style="left:823px;top:630px;--d:8.07s;--x:14.82s">_</i>
+<i class="as-r as-b" style="left:823px;top:630px;--d:14.82s">_</i>
+<i class="as-b as-o" style="left:836px;top:630px;--d:8.07s;--x:14.82s">_</i>
+<i class="as-r as-b" style="left:836px;top:630px;--d:14.82s">_</i>
+<i style="left:979px;top:630px;--d:17.67s">_</i>
+<i style="left:992px;top:630px;--d:17.67s">_</i>
+<i style="left:1291px;top:630px;--d:17.67s">_</i>
+<i style="left:1304px;top:630px;--d:17.67s">_</i>
+<i class="as-b as-o" style="left:498px;top:660px;--d:8.17s;--x:14.92s">/</i>
+<i class="as-r as-b" style="left:498px;top:660px;--d:14.92s">/</i>
+<i class="as-r as-b" style="left:511px;top:660px;--d:15.42s">#</i>
+<i class="as-r as-b" style="left:524px;top:660px;--d:15.44s">#</i>
+<i class="as-r as-b" style="left:537px;top:660px;--d:15.46s">#</i>
+<i class="as-r as-b" style="left:550px;top:660px;--d:15.49s">#</i>
+<i class="as-r as-b" style="left:563px;top:660px;--d:15.51s">#</i>
+<i class="as-r as-b" style="left:576px;top:660px;--d:15.53s">#</i>
+<i class="as-r as-b" style="left:589px;top:660px;--d:15.55s">#</i>
+<i class="as-r as-b" style="left:602px;top:660px;--d:15.57s">#</i>
+<i class="as-r as-b" style="left:615px;top:660px;--d:15.60s">#</i>
+<i class="as-r as-b" style="left:628px;top:660px;--d:15.62s">#</i>
+<i class="as-r as-b" style="left:641px;top:660px;--d:15.64s">#</i>
+<i class="as-r as-b" style="left:654px;top:660px;--d:15.66s">#</i>
+<i class="as-r as-b" style="left:667px;top:660px;--d:15.68s">#</i>
+<i class="as-r as-b" style="left:680px;top:660px;--d:15.71s">#</i>
+<i class="as-r as-b" style="left:693px;top:660px;--d:15.73s">#</i>
+<i class="as-r as-b" style="left:706px;top:660px;--d:15.75s">#</i>
+<i class="as-r as-b" style="left:719px;top:660px;--d:15.77s">#</i>
+<i class="as-r as-b" style="left:732px;top:660px;--d:15.79s">#</i>
+<i class="as-r as-b" style="left:745px;top:660px;--d:15.82s">#</i>
+<i class="as-r as-b" style="left:758px;top:660px;--d:15.84s">#</i>
+<i class="as-r as-b" style="left:771px;top:660px;--d:15.86s">#</i>
+<i class="as-r as-b" style="left:784px;top:660px;--d:15.88s">#</i>
+<i class="as-r as-b" style="left:797px;top:660px;--d:15.90s">#</i>
+<i class="as-r as-b" style="left:810px;top:660px;--d:15.93s">#</i>
+<i class="as-r as-b" style="left:823px;top:660px;--d:15.95s">#</i>
+<i class="as-b as-o" style="left:836px;top:660px;--d:8.17s;--x:14.92s">/</i>
+<i class="as-r as-b" style="left:836px;top:660px;--d:14.92s">/</i>
+<i class="as-b as-o" style="left:849px;top:660px;--d:8.17s;--x:14.92s">|</i>
+<i class="as-r as-b" style="left:849px;top:660px;--d:14.92s">|</i>
+<i style="left:966px;top:660px;--d:17.77s">/</i>
+<i style="left:1304px;top:660px;--d:17.77s">/</i>
+<i class="as-b as-w" style="left:134px;top:690px;--d:8.87s">訂</i>
+<i class="as-b as-w" style="left:160px;top:690px;--d:8.93s">位</i>
+<i class="as-b as-w" style="left:186px;top:690px;--d:8.98s">服</i>
+<i class="as-b as-w" style="left:212px;top:690px;--d:9.04s">務</i>
+<i style="left:251px;top:690px;--d:8.81s">-</i>
+<i style="left:264px;top:690px;--d:8.80s">-</i>
+<i style="left:277px;top:690px;--d:8.79s">-</i>
+<i style="left:290px;top:690px;--d:8.78s">-</i>
+<i style="left:303px;top:690px;--d:8.76s">-</i>
+<i style="left:316px;top:690px;--d:8.75s">-</i>
+<i style="left:329px;top:690px;--d:8.74s">-</i>
+<i style="left:342px;top:690px;--d:8.73s">-</i>
+<i style="left:355px;top:690px;--d:8.72s">-</i>
+<i style="left:368px;top:690px;--d:8.70s">-</i>
+<i style="left:381px;top:690px;--d:8.69s">-</i>
+<i style="left:394px;top:690px;--d:8.68s">-</i>
+<i style="left:407px;top:690px;--d:8.67s">-</i>
+<i style="left:420px;top:690px;--d:8.66s">-</i>
+<i style="left:433px;top:690px;--d:8.64s">-</i>
+<i style="left:446px;top:690px;--d:8.63s">-</i>
+<i style="left:459px;top:690px;--d:8.62s">o</i>
+<i class="as-b as-o" style="left:485px;top:690px;--d:8.27s;--x:15.02s">/</i>
+<i class="as-r as-b" style="left:485px;top:690px;--d:15.02s">/</i>
+<i class="as-r as-b" style="left:498px;top:690px;--d:15.97s">#</i>
+<i class="as-r as-b" style="left:511px;top:690px;--d:15.99s">#</i>
+<i class="as-r as-b" style="left:524px;top:690px;--d:16.01s">#</i>
+<i class="as-r as-b" style="left:537px;top:690px;--d:16.04s">#</i>
+<i class="as-r as-b" style="left:550px;top:690px;--d:16.06s">#</i>
+<i class="as-r as-b" style="left:563px;top:690px;--d:16.08s">#</i>
+<i class="as-r as-b" style="left:576px;top:690px;--d:16.10s">#</i>
+<i class="as-r as-b" style="left:589px;top:690px;--d:16.12s">#</i>
+<i class="as-r as-b" style="left:602px;top:690px;--d:16.15s">#</i>
+<i class="as-r as-b" style="left:615px;top:690px;--d:16.17s">#</i>
+<i class="as-r as-b" style="left:628px;top:690px;--d:16.19s">#</i>
+<i class="as-r as-b" style="left:641px;top:690px;--d:16.21s">#</i>
+<i class="as-r as-b" style="left:654px;top:690px;--d:16.23s">#</i>
+<i class="as-r as-b" style="left:667px;top:690px;--d:16.26s">#</i>
+<i class="as-r as-b" style="left:680px;top:690px;--d:16.28s">#</i>
+<i class="as-r as-b" style="left:693px;top:690px;--d:16.30s">#</i>
+<i class="as-r as-b" style="left:706px;top:690px;--d:16.32s">#</i>
+<i class="as-r as-b" style="left:719px;top:690px;--d:16.34s">#</i>
+<i class="as-r as-b" style="left:732px;top:690px;--d:16.37s">#</i>
+<i class="as-r as-b" style="left:745px;top:690px;--d:16.39s">#</i>
+<i class="as-r as-b" style="left:758px;top:690px;--d:16.41s">#</i>
+<i class="as-r as-b" style="left:771px;top:690px;--d:16.43s">#</i>
+<i class="as-r as-b" style="left:784px;top:690px;--d:16.45s">#</i>
+<i class="as-r as-b" style="left:797px;top:690px;--d:16.48s">#</i>
+<i class="as-r as-b" style="left:810px;top:690px;--d:16.50s">#</i>
+<i class="as-b as-o" style="left:823px;top:690px;--d:8.27s;--x:15.02s">/</i>
+<i class="as-r as-b" style="left:823px;top:690px;--d:15.02s">/</i>
+<i class="as-b as-o" style="left:849px;top:690px;--d:8.27s;--x:15.02s">/</i>
+<i class="as-r as-b" style="left:849px;top:690px;--d:15.02s">/</i>
+<i style="left:1343px;top:690px;--d:18.12s">o</i>
+<i style="left:1356px;top:690px;--d:18.13s">-</i>
+<i style="left:1369px;top:690px;--d:18.14s">-</i>
+<i style="left:1382px;top:690px;--d:18.16s">-</i>
+<i style="left:1395px;top:690px;--d:18.17s">-</i>
+<i style="left:1408px;top:690px;--d:18.18s">-</i>
+<i style="left:1421px;top:690px;--d:18.19s">-</i>
+<i style="left:1434px;top:690px;--d:18.20s">-</i>
+<i style="left:1447px;top:690px;--d:18.22s">-</i>
+<i style="left:1460px;top:690px;--d:18.23s">-</i>
+<i class="as-w" style="left:1486px;top:690px;--d:18.29s">空</i>
+<i class="as-w" style="left:1512px;top:690px;--d:18.35s">位</i>
+<i class="as-w" style="left:1538px;top:690px;--d:18.40s">：</i>
+<i style="left:1564px;top:690px;--d:18.46s">1</i>
+<i style="left:1577px;top:690px;--d:18.51s">2</i>
+<i class="as-w" style="left:1590px;top:690px;--d:18.57s">月</i>
+<i class="as-w" style="left:1616px;top:690px;--d:18.62s">補</i>
+<i class="as-w" style="left:1642px;top:690px;--d:18.68s">第</i>
+<i class="as-w" style="left:1668px;top:690px;--d:18.73s">２</i>
+<i class="as-w" style="left:1694px;top:690px;--d:18.79s">台</i>
+<i class="as-w" style="left:134px;top:720px;--d:9.19s">排</i>
+<i class="as-w" style="left:160px;top:720px;--d:9.25s">座</i>
+<i class="as-w" style="left:186px;top:720px;--d:9.30s">位</i>
+<i class="as-b as-o" style="left:472px;top:720px;--d:8.37s;--x:15.12s">/</i>
+<i class="as-r as-b" style="left:472px;top:720px;--d:15.12s">/</i>
+<i class="as-b as-o" style="left:485px;top:720px;--d:8.37s;--x:15.12s">_</i>
+<i class="as-r as-b" style="left:485px;top:720px;--d:15.12s">_</i>
+<i class="as-b as-o" style="left:498px;top:720px;--d:8.37s;--x:15.12s">_</i>
+<i class="as-r as-b" style="left:498px;top:720px;--d:15.12s">_</i>
+<i class="as-b as-o" style="left:511px;top:720px;--d:8.37s;--x:15.12s">_</i>
+<i class="as-r as-b" style="left:511px;top:720px;--d:15.12s">_</i>
+<i class="as-b as-o" style="left:524px;top:720px;--d:8.37s;--x:15.12s">_</i>
+<i class="as-r as-b" style="left:524px;top:720px;--d:15.12s">_</i>
+<i class="as-b as-o" style="left:537px;top:720px;--d:8.37s;--x:15.12s">_</i>
+<i class="as-r as-b" style="left:537px;top:720px;--d:15.12s">_</i>
+<i class="as-b as-o" style="left:550px;top:720px;--d:8.37s;--x:15.12s">_</i>
+<i class="as-r as-b" style="left:550px;top:720px;--d:15.12s">_</i>
+<i class="as-b as-o" style="left:563px;top:720px;--d:8.37s;--x:15.12s">_</i>
+<i class="as-r as-b" style="left:563px;top:720px;--d:15.12s">_</i>
+<i class="as-b as-o" style="left:576px;top:720px;--d:8.37s;--x:15.12s">_</i>
+<i class="as-r as-b" style="left:576px;top:720px;--d:15.12s">_</i>
+<i class="as-b as-o" style="left:589px;top:720px;--d:8.37s;--x:15.12s">_</i>
+<i class="as-r as-b" style="left:589px;top:720px;--d:15.12s">_</i>
+<i class="as-b as-o" style="left:602px;top:720px;--d:8.37s;--x:15.12s">_</i>
+<i class="as-r as-b" style="left:602px;top:720px;--d:15.12s">_</i>
+<i class="as-b as-o" style="left:615px;top:720px;--d:8.37s;--x:15.12s">_</i>
+<i class="as-r as-b" style="left:615px;top:720px;--d:15.12s">_</i>
+<i class="as-b as-o" style="left:628px;top:720px;--d:8.37s;--x:15.12s">_</i>
+<i class="as-r as-b" style="left:628px;top:720px;--d:15.12s">_</i>
+<i class="as-b as-o" style="left:641px;top:720px;--d:8.37s;--x:15.12s">_</i>
+<i class="as-r as-b" style="left:641px;top:720px;--d:15.12s">_</i>
+<i class="as-b as-o" style="left:654px;top:720px;--d:8.37s;--x:15.12s">_</i>
+<i class="as-r as-b" style="left:654px;top:720px;--d:15.12s">_</i>
+<i class="as-b as-o" style="left:667px;top:720px;--d:8.37s;--x:15.12s">_</i>
+<i class="as-r as-b" style="left:667px;top:720px;--d:15.12s">_</i>
+<i class="as-b as-o" style="left:680px;top:720px;--d:8.37s;--x:15.12s">_</i>
+<i class="as-r as-b" style="left:680px;top:720px;--d:15.12s">_</i>
+<i class="as-b as-o" style="left:693px;top:720px;--d:8.37s;--x:15.12s">_</i>
+<i class="as-r as-b" style="left:693px;top:720px;--d:15.12s">_</i>
+<i class="as-b as-o" style="left:706px;top:720px;--d:8.37s;--x:15.12s">_</i>
+<i class="as-r as-b" style="left:706px;top:720px;--d:15.12s">_</i>
+<i class="as-b as-o" style="left:719px;top:720px;--d:8.37s;--x:15.12s">_</i>
+<i class="as-r as-b" style="left:719px;top:720px;--d:15.12s">_</i>
+<i class="as-b as-o" style="left:732px;top:720px;--d:8.37s;--x:15.12s">_</i>
+<i class="as-r as-b" style="left:732px;top:720px;--d:15.12s">_</i>
+<i class="as-b as-o" style="left:745px;top:720px;--d:8.37s;--x:15.12s">_</i>
+<i class="as-r as-b" style="left:745px;top:720px;--d:15.12s">_</i>
+<i class="as-b as-o" style="left:758px;top:720px;--d:8.37s;--x:15.12s">_</i>
+<i class="as-r as-b" style="left:758px;top:720px;--d:15.12s">_</i>
+<i class="as-b as-o" style="left:771px;top:720px;--d:8.37s;--x:15.12s">_</i>
+<i class="as-r as-b" style="left:771px;top:720px;--d:15.12s">_</i>
+<i class="as-b as-o" style="left:784px;top:720px;--d:8.37s;--x:15.12s">_</i>
+<i class="as-r as-b" style="left:784px;top:720px;--d:15.12s">_</i>
+<i class="as-b as-o" style="left:797px;top:720px;--d:8.37s;--x:15.12s">_</i>
+<i class="as-r as-b" style="left:797px;top:720px;--d:15.12s">_</i>
+<i class="as-b as-o" style="left:810px;top:720px;--d:8.37s;--x:15.12s">/</i>
+<i class="as-r as-b" style="left:810px;top:720px;--d:15.12s">/</i>
+<i class="as-b as-o" style="left:836px;top:720px;--d:8.37s;--x:15.12s">/</i>
+<i class="as-r as-b" style="left:836px;top:720px;--d:15.12s">/</i>
+<i style="left:940px;top:720px;--d:17.87s">/</i>
+<i style="left:953px;top:720px;--d:17.87s">_</i>
+<i style="left:1265px;top:720px;--d:17.87s">_</i>
+<i style="left:1278px;top:720px;--d:17.87s">/</i>
+<i class="as-r as-b" style="left:82px;top:750px;--d:16.67s">(</i>
+<i class="as-r as-b" style="left:95px;top:750px;--d:16.67s">!</i>
+<i class="as-r as-b" style="left:108px;top:750px;--d:16.67s">)</i>
+<i class="as-w as-o" style="left:134px;top:750px;--d:9.46s;--x:16.67s">只</i>
+<i class="as-r as-b as-w" style="left:134px;top:750px;--d:16.67s">只</i>
+<i class="as-w as-o" style="left:160px;top:750px;--d:9.51s;--x:16.67s">有</i>
+<i class="as-r as-b as-w" style="left:160px;top:750px;--d:16.67s">有</i>
+<i class="as-w as-o" style="left:186px;top:750px;--d:9.57s;--x:16.67s">１</i>
+<i class="as-r as-b as-w" style="left:186px;top:750px;--d:16.67s">１</i>
+<i class="as-w as-o" style="left:212px;top:750px;--d:9.62s;--x:16.67s">台</i>
+<i class="as-r as-b as-w" style="left:212px;top:750px;--d:16.67s">台</i>
+<i class="as-w as-o" style="left:238px;top:750px;--d:9.68s;--x:16.67s">，</i>
+<i class="as-r as-b as-w" style="left:238px;top:750px;--d:16.67s">，</i>
+<i class="as-w as-o" style="left:264px;top:750px;--d:9.73s;--x:16.67s">一</i>
+<i class="as-r as-b as-w" style="left:264px;top:750px;--d:16.67s">一</i>
+<i class="as-w as-o" style="left:290px;top:750px;--d:9.79s;--x:16.67s">停</i>
+<i class="as-r as-b as-w" style="left:290px;top:750px;--d:16.67s">停</i>
+<i class="as-w as-o" style="left:316px;top:750px;--d:9.84s;--x:16.67s">全</i>
+<i class="as-r as-b as-w" style="left:316px;top:750px;--d:16.67s">全</i>
+<i class="as-w as-o" style="left:342px;top:750px;--d:9.90s;--x:16.67s">停</i>
+<i class="as-r as-b as-w" style="left:342px;top:750px;--d:16.67s">停</i>
+<i class="as-b as-o" style="left:472px;top:750px;--d:8.47s;--x:15.22s">|</i>
+<i class="as-r as-b" style="left:472px;top:750px;--d:15.22s">|</i>
+<i class="as-b as-o" style="left:485px;top:750px;--d:8.47s;--x:15.22s">_</i>
+<i class="as-r as-b" style="left:485px;top:750px;--d:15.22s">_</i>
+<i class="as-b as-o" style="left:498px;top:750px;--d:8.47s;--x:15.22s">_</i>
+<i class="as-r as-b" style="left:498px;top:750px;--d:15.22s">_</i>
+<i class="as-b as-o" style="left:511px;top:750px;--d:8.47s;--x:15.22s">_</i>
+<i class="as-r as-b" style="left:511px;top:750px;--d:15.22s">_</i>
+<i class="as-b as-o" style="left:524px;top:750px;--d:8.47s;--x:15.22s">_</i>
+<i class="as-r as-b" style="left:524px;top:750px;--d:15.22s">_</i>
+<i class="as-b as-o" style="left:537px;top:750px;--d:8.47s;--x:15.22s">_</i>
+<i class="as-r as-b" style="left:537px;top:750px;--d:15.22s">_</i>
+<i class="as-b as-o" style="left:550px;top:750px;--d:8.47s;--x:15.22s">_</i>
+<i class="as-r as-b" style="left:550px;top:750px;--d:15.22s">_</i>
+<i class="as-b as-o" style="left:563px;top:750px;--d:8.47s;--x:15.22s">_</i>
+<i class="as-r as-b" style="left:563px;top:750px;--d:15.22s">_</i>
+<i class="as-b as-o" style="left:576px;top:750px;--d:8.47s;--x:15.22s">_</i>
+<i class="as-r as-b" style="left:576px;top:750px;--d:15.22s">_</i>
+<i class="as-b as-o" style="left:589px;top:750px;--d:8.47s;--x:15.22s">_</i>
+<i class="as-r as-b" style="left:589px;top:750px;--d:15.22s">_</i>
+<i class="as-b as-o" style="left:602px;top:750px;--d:8.47s;--x:15.22s">_</i>
+<i class="as-r as-b" style="left:602px;top:750px;--d:15.22s">_</i>
+<i class="as-b as-o" style="left:615px;top:750px;--d:8.47s;--x:15.22s">_</i>
+<i class="as-r as-b" style="left:615px;top:750px;--d:15.22s">_</i>
+<i class="as-b as-o" style="left:628px;top:750px;--d:8.47s;--x:15.22s">_</i>
+<i class="as-r as-b" style="left:628px;top:750px;--d:15.22s">_</i>
+<i class="as-b as-o" style="left:641px;top:750px;--d:8.47s;--x:15.22s">_</i>
+<i class="as-r as-b" style="left:641px;top:750px;--d:15.22s">_</i>
+<i class="as-b as-o" style="left:654px;top:750px;--d:8.47s;--x:15.22s">_</i>
+<i class="as-r as-b" style="left:654px;top:750px;--d:15.22s">_</i>
+<i class="as-b as-o" style="left:667px;top:750px;--d:8.47s;--x:15.22s">_</i>
+<i class="as-r as-b" style="left:667px;top:750px;--d:15.22s">_</i>
+<i class="as-b as-o" style="left:680px;top:750px;--d:8.47s;--x:15.22s">_</i>
+<i class="as-r as-b" style="left:680px;top:750px;--d:15.22s">_</i>
+<i class="as-b as-o" style="left:693px;top:750px;--d:8.47s;--x:15.22s">_</i>
+<i class="as-r as-b" style="left:693px;top:750px;--d:15.22s">_</i>
+<i class="as-b as-o" style="left:706px;top:750px;--d:8.47s;--x:15.22s">_</i>
+<i class="as-r as-b" style="left:706px;top:750px;--d:15.22s">_</i>
+<i class="as-b as-o" style="left:719px;top:750px;--d:8.47s;--x:15.22s">_</i>
+<i class="as-r as-b" style="left:719px;top:750px;--d:15.22s">_</i>
+<i class="as-b as-o" style="left:732px;top:750px;--d:8.47s;--x:15.22s">_</i>
+<i class="as-r as-b" style="left:732px;top:750px;--d:15.22s">_</i>
+<i class="as-b as-o" style="left:745px;top:750px;--d:8.47s;--x:15.22s">_</i>
+<i class="as-r as-b" style="left:745px;top:750px;--d:15.22s">_</i>
+<i class="as-b as-o" style="left:758px;top:750px;--d:8.47s;--x:15.22s">_</i>
+<i class="as-r as-b" style="left:758px;top:750px;--d:15.22s">_</i>
+<i class="as-b as-o" style="left:771px;top:750px;--d:8.47s;--x:15.22s">_</i>
+<i class="as-r as-b" style="left:771px;top:750px;--d:15.22s">_</i>
+<i class="as-b as-o" style="left:784px;top:750px;--d:8.47s;--x:15.22s">_</i>
+<i class="as-r as-b" style="left:784px;top:750px;--d:15.22s">_</i>
+<i class="as-b as-o" style="left:797px;top:750px;--d:8.47s;--x:15.22s">_</i>
+<i class="as-r as-b" style="left:797px;top:750px;--d:15.22s">_</i>
+<i class="as-b as-o" style="left:810px;top:750px;--d:8.47s;--x:15.22s">|</i>
+<i class="as-r as-b" style="left:810px;top:750px;--d:15.22s">|</i>
+<i class="as-b as-o" style="left:823px;top:750px;--d:8.47s;--x:15.22s">/</i>
+<i class="as-r as-b" style="left:823px;top:750px;--d:15.22s">/</i>
+<i style="left:940px;top:750px;--d:17.97s">|</i>
+<i style="left:953px;top:750px;--d:17.97s">_</i>
+<i style="left:1265px;top:750px;--d:17.97s">_</i>
+<i style="left:1278px;top:750px;--d:17.97s">|</i>
+<i class="as-b" style="left:654px;top:780px;--d:10.45s">|</i>
+<i class="as-b" style="left:654px;top:810px;--d:10.54s">|</i>
+<i class="as-b" style="left:498px;top:840px;--d:10.77s">_</i>
+<i class="as-b" style="left:511px;top:840px;--d:10.77s">_</i>
+<i class="as-b" style="left:524px;top:840px;--d:10.77s">_</i>
+<i class="as-b" style="left:537px;top:840px;--d:10.77s">_</i>
+<i class="as-b" style="left:550px;top:840px;--d:10.77s">_</i>
+<i class="as-b" style="left:563px;top:840px;--d:10.77s">_</i>
+<i class="as-b" style="left:576px;top:840px;--d:10.77s">_</i>
+<i class="as-b" style="left:589px;top:840px;--d:10.77s">_</i>
+<i class="as-b" style="left:602px;top:840px;--d:10.77s">_</i>
+<i class="as-b" style="left:615px;top:840px;--d:10.77s">_</i>
+<i class="as-b" style="left:628px;top:840px;--d:10.77s">_</i>
+<i class="as-b" style="left:641px;top:840px;--d:10.77s">_</i>
+<i class="as-b" style="left:654px;top:840px;--d:10.63s">v</i>
+<i class="as-b" style="left:667px;top:840px;--d:10.77s">_</i>
+<i class="as-b" style="left:680px;top:840px;--d:10.77s">_</i>
+<i class="as-b" style="left:693px;top:840px;--d:10.77s">_</i>
+<i class="as-b" style="left:706px;top:840px;--d:10.77s">_</i>
+<i class="as-b" style="left:719px;top:840px;--d:10.77s">_</i>
+<i class="as-b" style="left:732px;top:840px;--d:10.77s">_</i>
+<i class="as-b" style="left:745px;top:840px;--d:10.77s">_</i>
+<i class="as-b" style="left:758px;top:840px;--d:10.77s">_</i>
+<i class="as-b" style="left:771px;top:840px;--d:10.77s">_</i>
+<i class="as-b" style="left:784px;top:840px;--d:10.77s">_</i>
+<i class="as-b" style="left:797px;top:840px;--d:10.77s">_</i>
+<i class="as-b" style="left:810px;top:840px;--d:10.77s">_</i>
+<i class="as-b" style="left:823px;top:840px;--d:10.77s">_</i>
+<i class="as-b" style="left:966px;top:840px;--d:12.61s">_</i>
+<i class="as-b" style="left:979px;top:840px;--d:12.61s">_</i>
+<i class="as-b" style="left:992px;top:840px;--d:12.61s">_</i>
+<i class="as-b" style="left:1005px;top:840px;--d:12.61s">_</i>
+<i class="as-b" style="left:1018px;top:840px;--d:12.61s">_</i>
+<i class="as-b" style="left:1031px;top:840px;--d:12.61s">_</i>
+<i class="as-b" style="left:1044px;top:840px;--d:12.61s">_</i>
+<i class="as-b" style="left:1057px;top:840px;--d:12.61s">_</i>
+<i class="as-b" style="left:1070px;top:840px;--d:12.61s">_</i>
+<i class="as-b" style="left:1083px;top:840px;--d:12.61s">_</i>
+<i class="as-b" style="left:1096px;top:840px;--d:12.61s">_</i>
+<i class="as-b" style="left:1109px;top:840px;--d:12.61s">_</i>
+<i class="as-b" style="left:1122px;top:840px;--d:12.61s">_</i>
+<i class="as-b" style="left:1135px;top:840px;--d:12.61s">_</i>
+<i class="as-b" style="left:1148px;top:840px;--d:12.61s">_</i>
+<i class="as-b" style="left:1161px;top:840px;--d:12.61s">_</i>
+<i class="as-b" style="left:1174px;top:840px;--d:12.61s">_</i>
+<i class="as-b" style="left:1187px;top:840px;--d:12.61s">_</i>
+<i class="as-b" style="left:1200px;top:840px;--d:12.61s">_</i>
+<i class="as-b" style="left:1213px;top:840px;--d:12.61s">_</i>
+<i class="as-b" style="left:1226px;top:840px;--d:12.61s">_</i>
+<i class="as-b" style="left:1239px;top:840px;--d:12.61s">_</i>
+<i class="as-b" style="left:1252px;top:840px;--d:12.61s">_</i>
+<i class="as-b" style="left:1265px;top:840px;--d:12.61s">_</i>
+<i class="as-b" style="left:1278px;top:840px;--d:12.61s">_</i>
+<i class="as-b" style="left:1291px;top:840px;--d:12.61s">_</i>
+<i class="as-b" style="left:485px;top:870px;--d:10.87s">/</i>
+<i class="as-b" style="left:836px;top:870px;--d:10.87s">\</i>
+<i class="as-b" style="left:953px;top:870px;--d:12.71s">/</i>
+<i class="as-b" style="left:1304px;top:870px;--d:12.71s">\</i>
+<i class="as-b as-w" style="left:134px;top:900px;--d:11.59s">資</i>
+<i class="as-b as-w" style="left:160px;top:900px;--d:11.65s">料</i>
+<i class="as-b as-w" style="left:186px;top:900px;--d:11.70s">庫</i>
+<i style="left:225px;top:900px;--d:11.53s">-</i>
+<i style="left:238px;top:900px;--d:11.52s">-</i>
+<i style="left:251px;top:900px;--d:11.50s">-</i>
+<i style="left:264px;top:900px;--d:11.49s">-</i>
+<i style="left:277px;top:900px;--d:11.48s">-</i>
+<i style="left:290px;top:900px;--d:11.47s">-</i>
+<i style="left:303px;top:900px;--d:11.46s">-</i>
+<i style="left:316px;top:900px;--d:11.44s">-</i>
+<i style="left:329px;top:900px;--d:11.43s">-</i>
+<i style="left:342px;top:900px;--d:11.42s">-</i>
+<i style="left:355px;top:900px;--d:11.41s">-</i>
+<i style="left:368px;top:900px;--d:11.40s">-</i>
+<i style="left:381px;top:900px;--d:11.38s">-</i>
+<i style="left:394px;top:900px;--d:11.37s">-</i>
+<i style="left:407px;top:900px;--d:11.36s">-</i>
+<i style="left:420px;top:900px;--d:11.35s">-</i>
+<i style="left:433px;top:900px;--d:11.34s">-</i>
+<i style="left:446px;top:900px;--d:11.32s">o</i>
+<i class="as-b" style="left:472px;top:900px;--d:10.97s">|</i>
+<i class="as-b" style="left:485px;top:900px;--d:10.97s">\</i>
+<i class="as-b" style="left:498px;top:900px;--d:10.97s">_</i>
+<i class="as-b" style="left:511px;top:900px;--d:10.97s">_</i>
+<i class="as-b" style="left:524px;top:900px;--d:10.97s">_</i>
+<i class="as-b" style="left:537px;top:900px;--d:10.97s">_</i>
+<i class="as-b" style="left:550px;top:900px;--d:10.97s">_</i>
+<i class="as-b" style="left:563px;top:900px;--d:10.97s">_</i>
+<i class="as-b" style="left:576px;top:900px;--d:10.97s">_</i>
+<i class="as-b" style="left:589px;top:900px;--d:10.97s">_</i>
+<i class="as-b" style="left:602px;top:900px;--d:10.97s">_</i>
+<i class="as-b" style="left:615px;top:900px;--d:10.97s">_</i>
+<i class="as-b" style="left:628px;top:900px;--d:10.97s">_</i>
+<i class="as-b" style="left:641px;top:900px;--d:10.97s">_</i>
+<i class="as-b" style="left:654px;top:900px;--d:10.97s">_</i>
+<i class="as-b" style="left:667px;top:900px;--d:10.97s">_</i>
+<i class="as-b" style="left:680px;top:900px;--d:10.97s">_</i>
+<i class="as-b" style="left:693px;top:900px;--d:10.97s">_</i>
+<i class="as-b" style="left:706px;top:900px;--d:10.97s">_</i>
+<i class="as-b" style="left:719px;top:900px;--d:10.97s">_</i>
+<i class="as-b" style="left:732px;top:900px;--d:10.97s">_</i>
+<i class="as-b" style="left:745px;top:900px;--d:10.97s">_</i>
+<i class="as-b" style="left:758px;top:900px;--d:10.97s">_</i>
+<i class="as-b" style="left:771px;top:900px;--d:10.97s">_</i>
+<i class="as-b" style="left:784px;top:900px;--d:10.97s">_</i>
+<i class="as-b" style="left:797px;top:900px;--d:10.97s">_</i>
+<i class="as-b" style="left:810px;top:900px;--d:10.97s">_</i>
+<i class="as-b" style="left:823px;top:900px;--d:10.97s">_</i>
+<i class="as-b" style="left:836px;top:900px;--d:10.97s">/</i>
+<i class="as-b" style="left:849px;top:900px;--d:10.97s">|</i>
+<i class="as-b" style="left:940px;top:900px;--d:12.81s">|</i>
+<i class="as-b" style="left:953px;top:900px;--d:12.81s">\</i>
+<i class="as-b" style="left:966px;top:900px;--d:12.81s">_</i>
+<i class="as-b" style="left:979px;top:900px;--d:12.81s">_</i>
+<i class="as-b" style="left:992px;top:900px;--d:12.81s">_</i>
+<i class="as-b" style="left:1005px;top:900px;--d:12.81s">_</i>
+<i class="as-b" style="left:1018px;top:900px;--d:12.81s">_</i>
+<i class="as-b" style="left:1031px;top:900px;--d:12.81s">_</i>
+<i class="as-b" style="left:1044px;top:900px;--d:12.81s">_</i>
+<i class="as-b" style="left:1057px;top:900px;--d:12.81s">_</i>
+<i class="as-b" style="left:1070px;top:900px;--d:12.81s">_</i>
+<i class="as-b" style="left:1083px;top:900px;--d:12.81s">_</i>
+<i class="as-b" style="left:1096px;top:900px;--d:12.81s">_</i>
+<i class="as-b" style="left:1109px;top:900px;--d:12.81s">_</i>
+<i class="as-b" style="left:1122px;top:900px;--d:12.81s">_</i>
+<i class="as-b" style="left:1135px;top:900px;--d:12.81s">_</i>
+<i class="as-b" style="left:1148px;top:900px;--d:12.81s">_</i>
+<i class="as-b" style="left:1161px;top:900px;--d:12.81s">_</i>
+<i class="as-b" style="left:1174px;top:900px;--d:12.81s">_</i>
+<i class="as-b" style="left:1187px;top:900px;--d:12.81s">_</i>
+<i class="as-b" style="left:1200px;top:900px;--d:12.81s">_</i>
+<i class="as-b" style="left:1213px;top:900px;--d:12.81s">_</i>
+<i class="as-b" style="left:1226px;top:900px;--d:12.81s">_</i>
+<i class="as-b" style="left:1239px;top:900px;--d:12.81s">_</i>
+<i class="as-b" style="left:1252px;top:900px;--d:12.81s">_</i>
+<i class="as-b" style="left:1265px;top:900px;--d:12.81s">_</i>
+<i class="as-b" style="left:1278px;top:900px;--d:12.81s">_</i>
+<i class="as-b" style="left:1291px;top:900px;--d:12.81s">_</i>
+<i class="as-b" style="left:1304px;top:900px;--d:12.81s">/</i>
+<i class="as-b" style="left:1317px;top:900px;--d:12.81s">|</i>
+<i style="left:1343px;top:900px;--d:13.16s">o</i>
+<i style="left:1356px;top:900px;--d:13.17s">-</i>
+<i style="left:1369px;top:900px;--d:13.18s">-</i>
+<i style="left:1382px;top:900px;--d:13.19s">-</i>
+<i style="left:1395px;top:900px;--d:13.20s">-</i>
+<i style="left:1408px;top:900px;--d:13.22s">-</i>
+<i style="left:1421px;top:900px;--d:13.23s">-</i>
+<i style="left:1434px;top:900px;--d:13.24s">-</i>
+<i style="left:1447px;top:900px;--d:13.25s">-</i>
+<i style="left:1460px;top:900px;--d:13.26s">-</i>
+<i class="as-w" style="left:1486px;top:900px;--d:13.33s">備</i>
+<i class="as-w" style="left:1512px;top:900px;--d:13.38s">機</i>
+<i class="as-w" style="left:1538px;top:900px;--d:13.44s">：</i>
+<i class="as-w" style="left:1564px;top:900px;--d:13.49s">主</i>
+<i class="as-w" style="left:1590px;top:900px;--d:13.55s">機</i>
+<i class="as-w" style="left:1616px;top:900px;--d:13.60s">停</i>
+<i class="as-w" style="left:1642px;top:900px;--d:13.66s">就</i>
+<i class="as-w" style="left:1668px;top:900px;--d:13.71s">接</i>
+<i class="as-w" style="left:1694px;top:900px;--d:13.77s">手</i>
+<i class="as-w" style="left:134px;top:930px;--d:11.86s">存</i>
+<i class="as-w" style="left:160px;top:930px;--d:11.91s">訂</i>
+<i class="as-w" style="left:186px;top:930px;--d:11.97s">位</i>
+<i class="as-b" style="left:472px;top:930px;--d:11.07s">|</i>
+<i class="as-b as-w" style="left:654px;top:930px;--d:11.27s">主</i>
+<i class="as-b" style="left:849px;top:930px;--d:11.07s">|</i>
+<i style="left:875px;top:930px;--d:12.44s">=</i>
+<i style="left:888px;top:930px;--d:12.47s">=</i>
+<i style="left:901px;top:930px;--d:12.50s">=</i>
+<i style="left:914px;top:930px;--d:12.53s">=</i>
+<i class="as-b" style="left:940px;top:930px;--d:12.91s">|</i>
+<i class="as-b as-w" style="left:1122px;top:930px;--d:13.11s">備</i>
+<i class="as-b" style="left:1317px;top:930px;--d:12.91s">|</i>
+<i class="as-w" style="left:134px;top:960px;--d:12.12s">共</i>
+<i class="as-w" style="left:160px;top:960px;--d:12.18s">２</i>
+<i class="as-w" style="left:186px;top:960px;--d:12.23s">台</i>
+<i class="as-b" style="left:485px;top:960px;--d:11.17s">\</i>
+<i class="as-b" style="left:498px;top:960px;--d:11.17s">_</i>
+<i class="as-b" style="left:511px;top:960px;--d:11.17s">_</i>
+<i class="as-b" style="left:524px;top:960px;--d:11.17s">_</i>
+<i class="as-b" style="left:537px;top:960px;--d:11.17s">_</i>
+<i class="as-b" style="left:550px;top:960px;--d:11.17s">_</i>
+<i class="as-b" style="left:563px;top:960px;--d:11.17s">_</i>
+<i class="as-b" style="left:576px;top:960px;--d:11.17s">_</i>
+<i class="as-b" style="left:589px;top:960px;--d:11.17s">_</i>
+<i class="as-b" style="left:602px;top:960px;--d:11.17s">_</i>
+<i class="as-b" style="left:615px;top:960px;--d:11.17s">_</i>
+<i class="as-b" style="left:628px;top:960px;--d:11.17s">_</i>
+<i class="as-b" style="left:641px;top:960px;--d:11.17s">_</i>
+<i class="as-b" style="left:654px;top:960px;--d:11.17s">_</i>
+<i class="as-b" style="left:667px;top:960px;--d:11.17s">_</i>
+<i class="as-b" style="left:680px;top:960px;--d:11.17s">_</i>
+<i class="as-b" style="left:693px;top:960px;--d:11.17s">_</i>
+<i class="as-b" style="left:706px;top:960px;--d:11.17s">_</i>
+<i class="as-b" style="left:719px;top:960px;--d:11.17s">_</i>
+<i class="as-b" style="left:732px;top:960px;--d:11.17s">_</i>
+<i class="as-b" style="left:745px;top:960px;--d:11.17s">_</i>
+<i class="as-b" style="left:758px;top:960px;--d:11.17s">_</i>
+<i class="as-b" style="left:771px;top:960px;--d:11.17s">_</i>
+<i class="as-b" style="left:784px;top:960px;--d:11.17s">_</i>
+<i class="as-b" style="left:797px;top:960px;--d:11.17s">_</i>
+<i class="as-b" style="left:810px;top:960px;--d:11.17s">_</i>
+<i class="as-b" style="left:823px;top:960px;--d:11.17s">_</i>
+<i class="as-b" style="left:836px;top:960px;--d:11.17s">/</i>
+<i class="as-b" style="left:953px;top:960px;--d:13.01s">\</i>
+<i class="as-b" style="left:966px;top:960px;--d:13.01s">_</i>
+<i class="as-b" style="left:979px;top:960px;--d:13.01s">_</i>
+<i class="as-b" style="left:992px;top:960px;--d:13.01s">_</i>
+<i class="as-b" style="left:1005px;top:960px;--d:13.01s">_</i>
+<i class="as-b" style="left:1018px;top:960px;--d:13.01s">_</i>
+<i class="as-b" style="left:1031px;top:960px;--d:13.01s">_</i>
+<i class="as-b" style="left:1044px;top:960px;--d:13.01s">_</i>
+<i class="as-b" style="left:1057px;top:960px;--d:13.01s">_</i>
+<i class="as-b" style="left:1070px;top:960px;--d:13.01s">_</i>
+<i class="as-b" style="left:1083px;top:960px;--d:13.01s">_</i>
+<i class="as-b" style="left:1096px;top:960px;--d:13.01s">_</i>
+<i class="as-b" style="left:1109px;top:960px;--d:13.01s">_</i>
+<i class="as-b" style="left:1122px;top:960px;--d:13.01s">_</i>
+<i class="as-b" style="left:1135px;top:960px;--d:13.01s">_</i>
+<i class="as-b" style="left:1148px;top:960px;--d:13.01s">_</i>
+<i class="as-b" style="left:1161px;top:960px;--d:13.01s">_</i>
+<i class="as-b" style="left:1174px;top:960px;--d:13.01s">_</i>
+<i class="as-b" style="left:1187px;top:960px;--d:13.01s">_</i>
+<i class="as-b" style="left:1200px;top:960px;--d:13.01s">_</i>
+<i class="as-b" style="left:1213px;top:960px;--d:13.01s">_</i>
+<i class="as-b" style="left:1226px;top:960px;--d:13.01s">_</i>
+<i class="as-b" style="left:1239px;top:960px;--d:13.01s">_</i>
+<i class="as-b" style="left:1252px;top:960px;--d:13.01s">_</i>
+<i class="as-b" style="left:1265px;top:960px;--d:13.01s">_</i>
+<i class="as-b" style="left:1278px;top:960px;--d:13.01s">_</i>
+<i class="as-b" style="left:1291px;top:960px;--d:13.01s">_</i>
+<i class="as-b" style="left:1304px;top:960px;--d:13.01s">/</i>
 </div>
