@@ -102,6 +102,7 @@
       box("deck", -150, 150, 15, 18, -100, 100, { shell: 1, tex: "keys", mat: 1 });
       box("lid", -150, 150, 0, 196, -2.5, 2.5, { shell: 1, tex: "screen", mat: 1, rot: 1, py: 18, pz: 98, c: LC, s: LS });
     }
+    for (var q = 0; q < S.length; q++) S[q].ix = q + 1;
     return S;
   }
   var GHOST = [-66, 142, -20, 96.5];           // 上一代主機板的範圍（x0、x1、z0、z1）：實際是 200 × 96 mm（192 cm²），往外推一點當框，才不會跟零件擠在同一格
@@ -159,7 +160,11 @@
     return cx * cz;
   }
 
-  function render(st) {
+  /* 每一張都重用同一批緩衝區，不重新配置 */
+  var B_lum = new Float32Array(NX * NY), B_lum2 = new Float32Array(NX * NY), B_dep = new Float32Array(NX * NY), B_cls = new Uint8Array(NX * NY), B_mat = new Uint8Array(NX * NY), B_id = new Int16Array(NX * NY), B_kcov = new Float32Array(NX * NY);
+  var B_kind = new Uint8Array(COLS * ROWS), B_code = new Uint16Array(COLS * ROWS), B_obj = new Uint8Array(COLS * ROWS), B_pre = new Uint8Array(COLS * ROWS);
+  /* 算一張，回傳每一格的字碼 c、顏色層 k（0 桌面 d、1 w、2 a、3 h、5 l、6 m、7 n）、是不是筆電的一部分 o。回傳的是共用的緩衝區，下一張會蓋掉。 */
+  function cells(st) {
     var S = scene(st), E = st.open || 0, yk = 1 + 1.5 * E, a = (st.yaw || 0) * RAD, pt = (st.pitch || 0) * RAD, s = st.scale || 2.4;
     var ca = Math.cos(a), sa = Math.sin(a), cp = Math.cos(pt), sp = Math.sin(pt);
     var Rx = ca, Rz = -sa, Fx = cp * sa, Fy = -sp, Fz = cp * ca, Ux = sp * sa, Uy = cp, Uz = sp * ca;
@@ -171,7 +176,7 @@
     var CAM = { D: D, ex: ex, ey: ey, ez: ez, fx: Fx, fy: Fy, fz: Fz, ea: ex * Rx + ez * Rz, eb: ex * Ux + ey * Uy + ez * Uz };
     var CA = accel(S, Rx, 0, Rz, Ux, Uy, Uz, 14, CAM), LA = accel(S, Ax, 0, Az, Bx, By, Bz, 14);
     var FX0 = s / SX, FZ0 = RA * s / SY / Math.max(0.25, Uz), fx = FX0, fz = FZ0;   // 一個取樣點在桌面上大約多寬、多深（mm），越遠越大
-    var n = NX * NY, lum = new Float32Array(n), dep = new Float32Array(n), cls = new Uint8Array(n), mat = new Uint8Array(n), id = new Int16Array(n), kcov = new Float32Array(n);
+    var n = NX * NY, lum = B_lum, dep = B_dep, cls = B_cls, mat = B_mat, id = B_id, kcov = B_kcov;
     var H = { t: 0, nx: 0, ny: 0, nz: 0 };
 
     function shadow(x, y, z, nx, ny, nz) {         // 回傳被擋住的程度（0 到 1）；外殼散掉的時候它的影子也跟著淡
@@ -266,12 +271,11 @@
       return v;
     }
 
-    var res_o, res_t, res_g, res_gt, pn0, pn1, pn2, gn0, gn1, gn2, sr, sc, i, j, list, p, g, ok, v;
-    for (sr = 0; sr < NY; sr++) {
-      var cr = (sr / SY) | 0, sy = -((sr + 0.5) / SY - 0.5 - st.oy) * RA * s;
-      for (sc = 0; sc < NX; sc++) {
+    var res_o, res_t, res_g, res_gt, pn0, pn1, pn2, gn0, gn1, gn2, sr, sc, i, j, list, p, g, ok, v, FS = 1;
+    /* 打一個取樣點（第 sr 列、第 sc 欄的取樣格）：結果寫進 lum、dep、cls、mat、id、kcov */
+    function samp(sr, sc) {
         i = sr * NX + sc;
-        var cc = sc >> 1, sx = ((sc + 0.5) / SX - 0.5 - st.ox) * s;
+        var cr = (sr / SY) | 0, sy = -((sr + 0.5) / SY - 0.5 - st.oy) * RA * s, cc = sc >> 1, sx = ((sc + 0.5) / SX - 0.5 - st.ox) * s;
         var ox = ex, oy = ey, oz = ez, dx = Fx * D + Rx * sx + Ux * sy, dy = Fy * D + Uy * sy, dz = Fz * D + Rz * sx + Uz * sy, dl = Math.sqrt(dx * dx + dy * dy + dz * dz);
         dx /= dl; dy /= dl; dz /= dl;
         kcov[i] = -1;
@@ -286,7 +290,7 @@
         p = res_o; g = res_g && res_gt < res_t && hash(cc * 7 + 3, cr * 13 + 5) >= E * 1.1 ? res_g : null;
         var hx, hy, hz;
         if (g) {
-          fx = FX0 * res_gt / D; fz = FZ0 * res_gt / D;
+          fx = FS * FX0 * res_gt / D; fz = FS * FZ0 * res_gt / D;
           hx = ox + dx * res_gt; hy = oy + dy * res_gt; hz = oz + dz * res_gt;
           var up = null, kc = 0, zone = 0;
           if (g.part === "deck" && gn1 > 0.5 && E < 1) {
@@ -296,13 +300,13 @@
             } else up = under(hx, hz);                                    // 鍵盤井以外的金屬面：底下是改過的零件（加深的那條電池）就直接透出冰藍
           }
           if (zone) {
-            kcov[i] = kc; mat[i] = 3; dep[i] = res_gt; id[i] = -(S.indexOf(g) + 1);
+            kcov[i] = kc; mat[i] = 3; dep[i] = res_gt; id[i] = -g.ix;
             if (up) { lum[i] = up.tex === "fan" && xlum(up, hx, hz) < 0.2 ? 0.3 : 0.74; cls[i] = 2; }     // 風扇只亮圓的那一塊，外殼的四個角暗一階
             else { v = 0.16 + Math.exp(-((KCX + 60) * (KCX + 60) + (KCZ + 70) * (KCZ + 70)) / 24000); lum[i] = 0.5 * (0.1 + 1.15 * L1 * v) * (0.55 + 0.45 * sstep(98, 70, KCZ)); cls[i] = 1; }
           } else if (up) {
-            lum[i] = 0.74; mat[i] = 3; cls[i] = 2; dep[i] = res_gt; id[i] = -(S.indexOf(g) + 1);
+            lum[i] = 0.74; mat[i] = 3; cls[i] = 2; dep[i] = res_gt; id[i] = -g.ix;
           } else {
-            GL = 0; v = shade(g, hx, hy, hz, gn0, gn1, gn2); cls[i] = 1; mat[i] = MAT; dep[i] = res_gt; id[i] = -(S.indexOf(g) + 1);
+            GL = 0; v = shade(g, hx, hy, hz, gn0, gn1, gn2); cls[i] = 1; mat[i] = MAT; dep[i] = res_gt; id[i] = -g.ix;
             if (GL) {                                // 螢幕是黑玻璃：照出鍵盤（冰藍的鍵也照得到）
               var dn = dx * gn0 + dy * gn1 + dz * gn2, rx = dx - 2 * dn * gn0, ry = dy - 2 * dn * gn1, rz = dz - 2 * dn * gn2, bt = 1e9, bp = null, b0 = 0, b1 = 0, b2 = 0, qx, qz, v2 = 0, cy = 0;
               for (j = S.length - 2; j < S.length - 1; j++) { if (hit(S[j], hx, hy, hz, rx, ry, rz, H) && H.t < bt) { bt = H.t; bp = S[j]; b0 = H.nx; b1 = H.ny; b2 = H.nz; } }   // 只照得到鍵盤面（倒數第二個方塊）
@@ -318,9 +322,9 @@
             lum[i] = v;
           }
         } else if (p) {
-          fx = FX0 * res_t / D; fz = FZ0 * res_t / D;
+          fx = FS * FX0 * res_t / D; fz = FS * FZ0 * res_t / D;
           hx = ox + dx * res_t; hy = oy + dy * res_t; hz = oz + dz * res_t;
-          lum[i] = shade(p, hx, hy, hz, pn0, pn1, pn2); cls[i] = isCh(p) ? 2 : 1; mat[i] = MAT; dep[i] = res_t; id[i] = S.indexOf(p) + 1;
+          lum[i] = shade(p, hx, hy, hz, pn0, pn1, pn2); cls[i] = isCh(p) ? 2 : 1; mat[i] = MAT; dep[i] = res_t; id[i] = p.ix;
         } else if (res_t > 1e8) { lum[i] = 0; cls[i] = 0; mat[i] = 0; dep[i] = 1e9; id[i] = 0; }
         else {                                     // 桌面：只留筆電周圍一圈光，往外很快暗掉
           hx = ox + dx * res_t; hz = oz + dz * res_t;
@@ -333,10 +337,23 @@
           }
           lum[i] = v; cls[i] = 0; mat[i] = 0; dep[i] = res_t; id[i] = 0;
         }
+    }
+    /* 先每一格只打一點（左上那個取樣點，紋理用整格的大小去平均）；這一格跟上下左右的格子是同一個零件，就把這一點抄給其餘三點；
+       不是同一個零件（輪廓）才把其餘三點補打。光線數大約是全打的三分之一，畫面一樣。 */
+    var r, c, i0, a0;
+    FS = 2;
+    for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) samp(r * SY, c * SX);
+    FS = 1;
+    for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) {
+      i0 = r * SY * NX + c * SX; a0 = id[i0];
+      if ((c > 0 && id[i0 - SX] !== a0) || (c < COLS - 1 && id[i0 + SX] !== a0) || (r > 0 && id[i0 - SY * NX] !== a0) || (r < ROWS - 1 && id[i0 + SY * NX] !== a0)) {
+        samp(r * SY, c * SX + 1); samp(r * SY + 1, c * SX); samp(r * SY + 1, c * SX + 1);
+      } else {
+        for (j = 1; j < 4; j++) { i = i0 + (j >> 1) * NX + (j & 1); lum[i] = lum[i0]; dep[i] = dep[i0]; cls[i] = cls[i0]; mat[i] = mat[i0]; id[i] = a0; kcov[i] = kcov[i0]; }
       }
     }
     // 零件交界：比較遠的那一點壓暗，前後才分得開
-    var lum2 = new Float32Array(n);
+    var lum2 = B_lum2;
     for (sr = 0; sr < NY; sr++) for (sc = 0; sc < NX; sc++) {
       i = sr * NX + sc; v = lum[i];
       if (id[i] !== 0) {
@@ -362,9 +379,9 @@
       }
     }
     // 每一格：幾個取樣點的亮度 → 一個字、一個顏色（顏色另外分深淺：白三階、冰藍兩階，暗的地方用「暗色的密字」而不是「亮色的疏字」）
-    var kind = new Uint8Array(COLS * ROWS), chs = new Array(COLS * ROWS), V = [0, 0, 0, 0, 0, 0], NS = SX * SY, r, c;
+    var kind = B_kind, code = B_code, obj = B_obj, pre = B_pre, V = [0, 0, 0, 0, 0, 0], NS = SX * SY, ac0 = COLS, ac1 = -1, ar0 = ROWS, ar1 = -1;
     for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) {
-      var cnt = [0, 0, 0, 0], mc = [0, 0, 0, 0, 0, 0, 0, 0], mx = 0, mn = 9, sum = 0, mm = 0, sil = 0, i0 = r * SY * NX + c * SX;
+      var cnt = [0, 0, 0, 0], mc = [0, 0, 0, 0, 0, 0, 0, 0], mx = 0, mn = 9, sum = 0, mm = 0, sil = 0; i0 = r * SY * NX + c * SX;
       for (j = 0; j < NS; j++) { i = (r * SY + (j >> 1)) * NX + c * SX + (j & 1); cnt[cls[i]]++; if (id[i] !== id[i0]) sil = 1; if (++mc[mat[i]] > mc[mm] || (mc[mat[i]] === mc[mm] && mat[i] > mm)) mm = mat[i]; }
       var k = cnt[2] >= 2 ? 2 : cnt[1] >= 2 ? 1 : cnt[0] === NS ? 0 : cnt[2] ? 2 : cnt[1] ? 1 : 0;
       for (j = 0; j < NS; j++) {
@@ -375,7 +392,7 @@
       var avg = sum / NS, cb = 1, kd = k;
       var ch = null, lev = avg, kn = 0, ks = 0, kl = 0;
       for (j = 0; j < NS; j++) { i = (r * SY + (j >> 1)) * NX + c * SX + (j & 1); if (kcov[i] >= 0) { kn++; ks += kcov[i]; kl += V[j]; } }
-      if (kn * 2 >= NS) { if (ks / kn < 0.5) { chs[r * COLS + c] = " "; kind[r * COLS + c] = k; continue; } avg = lev = kl / kn; }   // 鍵盤：這一格過半是鍵帽才有字，否則留黑
+      if (kn * 2 >= NS) { if (ks / kn < 0.5) { code[r * COLS + c] = 32; kind[r * COLS + c] = k; pre[r * COLS + c] = k; continue; } avg = lev = kl / kn; }   // 鍵盤：這一格過半是鍵帽才有字，否則留黑
       else if (sil && k !== 0 && cnt[k] < NS) {             // 輪廓：不另外描字。這一格裡東西佔幾成，字就淡幾成（顏色的深淺照東西本身）
         var s2 = 0;
         for (j = 0; j < NS; j++) { i = (r * SY + (j >> 1)) * NX + c * SX + (j & 1); if (cls[i] === k) s2 += V[j]; }
@@ -384,22 +401,26 @@
       if (k === 1) { if (lev > 0.4) cb = 1; else if (lev > 0.16) { cb = 0.62; kd = 6; } else { cb = 0.38; kd = 7; } }
       else if (k === 2) { if (lev > 0.34) cb = 1; else { cb = 0.6; kd = 3; } }
       ch = pickFlat(avg / cb, mm, c, r);
-      chs[r * COLS + c] = ch; kind[r * COLS + c] = kd;
+      code[r * COLS + c] = ch.charCodeAt(0); kind[r * COLS + c] = kd; pre[r * COLS + c] = k;
+      if (kd === 2) { if (c < ac0) ac0 = c; if (c > ac1) ac1 = c; if (r < ar0) ar0 = r; if (r > ar1) ar1 = r; }
     }
-    var lim = st.rows == null ? ROWS : st.rows;
-    var names = ["d", "w", "a", "h", "", "l", "m", "n"], out = { d: [], w: [], a: [], h: [], l: [], m: [], n: [] }, line = {};
+    // 桌面上靠近強調色的格子染一點；點線框蓋在最上面
+    for (r = Math.max(0, ar0 - 2); r <= Math.min(ROWS - 1, ar1 + 2); r++) for (c = Math.max(0, ac0 - 4); c <= Math.min(COLS - 1, ac1 + 4); c++) {
+      i = r * COLS + c; if (pre[i] !== 0) continue;
+      var near = 0;
+      for (var dr = -2; dr <= 2 && !near; dr++) for (var dc = -4; dc <= 4; dc++) { var r2 = r + dr, c2 = c + dc; if (r2 >= 0 && r2 < ROWS && c2 >= 0 && c2 < COLS && kind[r2 * COLS + c2] === 2) { near = 1; break; } }
+      if (near) { kind[i] = 3; if (code[i] === 32) code[i] = 46; }
+    }
+    for (i = 0; i < COLS * ROWS; i++) obj[i] = pre[i] !== 0 && code[i] !== 32 ? 1 : 0;
+    for (var gk in GH) { kind[gk] = 5; code[gk] = GH[gk].charCodeAt(0); obj[gk] = code[gk] !== 32 ? 1 : 0; }
+    return { c: code, k: kind, o: obj };
+  }
+  /* 算一張，回傳七層文字（給 Node 預先算好寫進頁面、以及沒有畫布時用）。st.rows：只印出前幾列。 */
+  function render(st) {
+    var R = cells(st), names = ["d", "w", "a", "h", "", "l", "m", "n"], out = { d: [], w: [], a: [], h: [], l: [], m: [], n: [] }, line = {}, lim = st.rows == null ? ROWS : st.rows, r, c, nm;
     for (r = 0; r < ROWS; r++) {
-      for (var nm in out) line[nm] = "";
-      for (c = 0; c < COLS; c++) {
-        i = r * COLS + c; var kk = kind[i], chh = r < lim ? chs[i] : " ";
-        if (kk === 0) {                            // 附近有強調色：桌面染一點
-          var near = 0;
-          for (var dr = -2; dr <= 2 && !near; dr++) for (var dc = -4; dc <= 4; dc++) { var r2 = r + dr, c2 = c + dc; if (r2 >= 0 && r2 < ROWS && c2 >= 0 && c2 < COLS && kind[r2 * COLS + c2] === 2) { near = 1; break; } }
-          if (near) { kk = 3; if (chh === " " && r < lim) chh = "."; }
-        }
-        if (GH[i] && r < lim) { kk = 5; chh = GH[i]; }
-        for (nm in out) line[nm] += names[kk] === nm ? chh : " ";
-      }
+      for (nm in out) line[nm] = "";
+      for (c = 0; c < COLS; c++) { var kk = R.k[r * COLS + c], chh = r < lim ? String.fromCharCode(R.c[r * COLS + c]) : " "; for (nm in out) line[nm] += names[kk] === nm ? chh : " "; }
       for (nm in out) out[nm].push(line[nm]);
     }
     for (nm in out) out[nm] = out[nm].join("\n");
@@ -416,6 +437,8 @@
   }
   /* 引線要指的那一點（零件上面的正中央）落在第幾欄、第幾列 */
   function anchor(st, part) { var a = ANCHOR[part], E = st.open || 0; return project(st, a[0], Math.max(18, 3 + a[1] * (1 + 1.5 * E) * E), a[2]); }
-  var api = { render: render, project: project, anchor: anchor, COLS: COLS, ROWS: ROWS, CW: CW, CH: CH };
+  /* 給頁面用：一個亮度（0 到 1）照某種材質的字階換成字碼 */
+  function pick(v, m, c, r) { return pickFlat(v, m, c, r).charCodeAt(0); }
+  var api = { render: render, cells: cells, pick: pick, project: project, anchor: anchor, COLS: COLS, ROWS: ROWS, CW: CW, CH: CH };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.AS3D = api;
 })(this);

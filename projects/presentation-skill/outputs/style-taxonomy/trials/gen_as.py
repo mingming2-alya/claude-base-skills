@@ -19,12 +19,15 @@
   7. 改了什麼要畫得出來：改過的零件上方的鍵帽整顆染成冰藍，三樣東西之間留一排、一欄不染色的鍵；
      風扇是一個圓，轉的時候鍵跟著一明一暗。上一代主機板的範圍是一圈白色「•」點線（經過的格子清空，像刻一道細溝），
      框裡現在是三樣東西：縮小的主機板、多出來的風扇、加深的電池。掀開之後俯看內部，三個零件依序亮起。※（簡單版只留冰藍的鍵與說明）
-  8. 是活的：風扇在轉，整台慢慢擺動，可以用手拖著轉；游標移到哪裡，光就偏向哪裡（影子與反光跟著動）。每一格都是當下算的。※
+  8. 是活的，而且要順：風扇在轉，整台慢慢擺動，可以用手拖著轉；游標移到哪裡，光就偏向哪裡（影子與反光跟著動）。
+     每一格都跟著畫面更新的頻率重算（字先畫成小圖、貼到畫布上，不經過文字排版；控制程式在 as_ctrl.js）。※
   9. 說明在右邊，句型一樣：零件、這一代做了什麼；換來的數字最大，旁邊寫它是什麼、上一代是多少。
      引線是一條細的直線，從零件上的一個圈拉到說明，跟著零件動。引線與說明是標註，不是字元畫的一部分；
      字元畫裡的點線只留給上一代主機板的框，兩種線不會混在一起。
- 10. 動態照內容的順序：印出整台 → 外殼散掉、鏡頭靠近看內部 → 主機板、風扇、電池依序亮起（引線與說明同時到）→ 停一下 →
-     鏡頭退回、外殼長回去。外殼先散掉鏡頭才靠近，收的時候反過來，外殼不會蓋到標題。播完回到慢慢擺動。※
+ 10. 每個字是一顆粒子（使用者要的是「變形金剛、流體奈米機器人」的感覺）：筆電從撒滿整頁的塵點聚攏出來；
+     掀開是外觀的字流過去重組成內部，合回去也是；換到下一頁，是這一頁的字流過去組成下一頁（示範用的下一頁是三個大數字）。
+     配對照相對位置（左上去左上），看起來是整團東西被拉成新的形狀，不是炸開再聚回來；下面的先到、上面的後到。
+     播放的順序：聚攏 → 變形成內部 → 主機板、風扇、電池依序亮起（引線與說明同時到）→ 停一下 → 變形回外觀。※
  11. 畫面一開始就是完成的樣子（由 Node 先算好寫進頁面），沒有程式也看得到。
 
 簡單版不能省的：1、2、3、4、5、6、9、11。
@@ -37,6 +40,8 @@
   接手後三輪獨立審查之間改掉的（細節在 as3d_tonal.js 檔頭）：輪廓的挑字法換了三次，最後不描輪廓；亂數過渡拿掉；
   列高 16px 改 13px；正面對稱的角度像一塊牌子，改成四分之三側面；透出來的冰藍原本是一整片，改成整顆鍵染色並留空隙；
   字元畫的引線改成細直線；上一代的範圍從幾段灰色短線改成完整的一圈點線。
+  使用者看過後說動效卡、沒有即時的感覺，也沒有從背景聚攏出來的效果（2026-12-10）：原本每張把七層文字塞回頁面重排，
+  加上每格四條光線，一秒大約十張。改成畫布貼圖、每格先打一條光線（輪廓才補打），並把「列印進場、外殼一格格散掉」換成粒子變形。
 
 執行：python3 gen_as.py（需要 node、fonttools、brotli）
 """
@@ -102,6 +107,15 @@ CSS = """
 .as4{position:absolute;inset:0;background:#070808;color:#ECE8DF;font-family:"AsArt","AsMono",monospace;overflow:hidden}
 .as4-art{position:absolute;left:0;top:0;width:1920px;height:1080px;cursor:grab;touch-action:none}
 .as4-art pre{position:absolute;inset:0;margin:0;font:800 13.3333px/13px "AsArt",monospace;white-space:pre;user-select:none}
+.as4-cv{position:absolute;left:0;top:0;width:1920px;height:1080px;display:none;pointer-events:none}
+.as4-live .as4-cv{display:block}
+.as4-live .as4-art pre{display:none}
+.as4-morph .as4-lead g{visibility:hidden!important}
+.as4-p2 .as4-lab,.as4-p2 .as4-key,.as4-p2 .as4-lead{visibility:hidden!important}
+.as4-p2n{position:absolute;top:744px;white-space:nowrap;visibility:hidden;font-size:28px;line-height:38px}
+.as4-p2show .as4-p2n{visibility:visible}
+.as4-p2n b{font-size:44px;font-weight:800;color:#6FE9F5;margin-right:16px}
+.as4-p2n s{display:block;text-decoration:none;color:#9C988F;word-spacing:-0.3em}
 .as4-w{color:#F2EEE5}
 .as4-m{color:#A5A199}
 .as4-n{color:#66645F}
@@ -128,82 +142,30 @@ CSS = """
 .as4-wait .as4-lab.on,.as4-wait .as4-key.on{visibility:visible}
 """
 
-# 頁面上的控制程式：平常慢慢擺動、風扇在轉、可以拖；按播放時走一遍「印出 → 掀開 → 依序亮起 → 合回去」
-CTRL = r"""
-(function(){
-  var root=document.currentScript.parentNode, art=root.querySelector('.as4-art');
-  var NAMES=['d','n','m','h','w','a','l'], L={};
-  NAMES.forEach(function(n){L[n]=art.querySelector('.as4-'+n);});
-  var ORDER=%(order)s, ROWOF=%(rowof)s, BASE=%(base)s, INSIDE=%(inside)s, LCOL=%(lcol)d, ROWS=%(rows)d, CW=%(cw)d, CH=%(ch)d, LEADX=%(leadx)d;
-  var G={}; ORDER.forEach(function(p){var g=root.querySelector('.as4-lead g[data-part="'+p+'"]');G[p]={g:g,line:g.querySelector('line'),dot:g.querySelector('circle')};});
-  /* 引線：從零件上的一點拉一條直線到說明。零件會動，所以每一格重算；grow 是畫出幾成（從零件往說明長） */
-  function lead(st,p,grow){
-    var a=AS3D.anchor(st,p), x=(a[0]+0.5)*CW, y=(a[1]+0.5)*CH, ty=ROWOF[p]*CH+CH/2, d=Math.sqrt((LEADX-x)*(LEADX-x)+(ty-y)*(ty-y))||1, k=7/d;
-    G[p].dot.setAttribute('cx',x.toFixed(1)); G[p].dot.setAttribute('cy',y.toFixed(1));
-    G[p].line.setAttribute('x1',(x+(LEADX-x)*k).toFixed(1)); G[p].line.setAttribute('y1',(y+(ty-y)*k).toFixed(1));
-    G[p].line.setAttribute('x2',(x+(LEADX-x)*Math.max(k,grow)).toFixed(1)); G[p].line.setAttribute('y2',(y+(ty-y)*Math.max(k,grow)).toFixed(1));
-  }
-  var playing=false, t0=0, clock=0, dyaw=0, dpitch=0, last=0, visible=true, raf=0, lx=0, lz=0, tlx=0, tlz=0;
-  var still=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function ease(x){return x<0?0:x>1?1:x*x*(3-2*x);}
-  function clamp(x){return x<0?0:x>1?1:x;}
-  function mix(a,b,k){return a+(b-a)*k;}
-  function show(p){root.querySelector('.as4-lab[data-part="'+p+'"]').classList.add('on');}
-  function draw(st){var r=AS3D.render(st);NAMES.forEach(function(n){L[n].textContent=r[n];});}
-  var T_PRINT=0.3, D_PRINT=2.2, T_OPEN=3.2, D_OPEN=2.6, T_FIRST=6.4, T_EACH=3.0, T_HOLD=1.2, D_CLOSE=2.6;
-  function state(now){
-    var sway=Math.sin(clock*0.45)*5, st, k=0, kc=0, lit={}, grow={}, rows=ROWS;
-    if(playing){
-      var t=(now-t0)/1000, tClose=T_FIRST+ORDER.length*T_EACH+T_HOLD;
-      // 外殼先散掉，鏡頭才靠近；收的時候鏡頭先退回來，外殼才長回去（外殼不會蓋到標題）
-      k=ease((t-T_OPEN)/(D_OPEN*0.55))-ease((t-tClose-D_CLOSE*0.45)/(D_CLOSE*0.55));
-      kc=ease((t-T_OPEN-D_OPEN*0.35)/(D_OPEN*0.65))-ease((t-tClose)/(D_CLOSE*0.65));
-      rows=Math.round(clamp((t-T_PRINT)/D_PRINT)*ROWS);
-      ORDER.forEach(function(p,i){
-        var u=t-(T_FIRST+i*T_EACH); if(u<0)return;
-        lit[p]=1; grow[p]=clamp((u-0.4)/0.7); G[p].g.classList.add('on');
-        if(u>1.0){show(p); if(i===0)root.querySelector('.as4-key').classList.add('on');}   // 圖例跟第一項（主機板與點線框）一起出現
-      });
-      if(t>tClose+D_CLOSE){root.querySelector('.as4-key').classList.add('on');}
-      if(t>tClose+D_CLOSE+0.6){playing=false;root.classList.remove('as4-wait');}
-    } else { ORDER.forEach(function(p){lit[p]=1;grow[p]=1;}); }
-    lx+=(tlx-lx)*0.18; lz+=(tlz-lz)*0.18;
-    st={yaw:mix(BASE.yaw,INSIDE.yaw,kc)+sway*(1-0.6*kc)+dyaw, pitch:Math.max(24,Math.min(78,mix(BASE.pitch,INSIDE.pitch,kc)+dpitch)),
-        scale:mix(BASE.scale,INSIDE.scale,kc), ox:mix(BASE.ox,INSIDE.ox,kc), oy:mix(BASE.oy,INSIDE.oy,kc), dist:BASE.dist,
-        open:k, t:clock, lit:lit, rows:rows, fade:LCOL+2, lx:lx, lz:lz};
-    ORDER.forEach(function(p){ if(grow[p]!=null) lead(st,p,grow[p]); });
-    return st;
-  }
-  function loop(now){
-    raf=0;
-    if(now-last>=48){ clock+=Math.min(0.1,(now-last)/1000); last=now; draw(state(now)); }
-    if(playing||(visible&&!still)||drag) raf=requestAnimationFrame(loop);
-  }
-  function kick(){ if(!raf){ last=performance.now()-48; raf=requestAnimationFrame(loop); } }
-  function play(){
-    playing=true; t0=performance.now(); dyaw=0; dpitch=0; root.classList.add('as4-wait');
-    root.querySelectorAll('.as4-lab,.as4-key,.as4-lead g').forEach(function(e){e.classList.remove('on');});
-    kick();
-  }
-  var sc=root.closest('.scale');
-  if(sc&&window.MutationObserver){new MutationObserver(function(){if(sc.classList.contains('play')&&!playing)play();}).observe(sc,{attributes:true,attributeFilter:['class']});}
-  if(window.IntersectionObserver){new IntersectionObserver(function(es){visible=es[0].isIntersecting;if(visible)kick();}).observe(root);}
-  var drag=null;
-  art.addEventListener('pointerdown',function(e){if(playing)return;drag={x:e.clientX,y:e.clientY,yaw:dyaw,pitch:dpitch};art.setPointerCapture(e.pointerId);kick();});
-  art.addEventListener('pointermove',function(e){
-    if(!drag){var b=art.getBoundingClientRect();tlx=((e.clientX-b.left)/b.width-0.4)*1.1;tlz=((e.clientY-b.top)/b.height-0.5)*-0.8;return;}   // 沒按著：光跟著游標
-    dyaw=Math.max(-45,Math.min(75,drag.yaw+(e.clientX-drag.x)*0.3));dpitch=Math.max(-24,Math.min(26,drag.pitch+(e.clientY-drag.y)*0.2));});
-  art.addEventListener('pointerleave',function(){tlx=0;tlz=0;});
-  art.addEventListener('pointerup',function(){drag=null;});
-  art.addEventListener('pointercancel',function(){drag=null;});
-  if(!still)kick();
-})();
-"""
+TITLE2 = "山雀筆電：第二代的三個數字"      # 下一頁（示範換頁用）：同樣三個數字放大
+P2_X, P2_BASE, P2_SIZE = [70, 690, 1310], 690, 430   # 三個大數字的左緣、基線、字級（px）
+
+
+def page2_cover():
+    """下一頁的三個大數字：用字元畫的字型畫出來，量每一格（8×13）蓋了幾成，回傳每格一個 0 到 9 的數字。"""
+    from PIL import Image, ImageDraw, ImageFont
+    f = TTFont(HERE / "vendor" / "jetbrains-mono-latin-800-normal.woff2")
+    f.flavor = None
+    buf = io.BytesIO()
+    f.save(buf)
+    buf.seek(0)
+    font = ImageFont.truetype(buf, P2_SIZE)
+    im = Image.new("L", (COLS * CW, ROWS * CH), 0)
+    d = ImageDraw.Draw(im)
+    for x, lab in zip(P2_X, LABELS):
+        d.text((x, P2_BASE), lab[4], font=font, fill=255, anchor="ls")
+    small = im.resize((COLS, ROWS), Image.BOX)
+    return "".join(str(min(9, round(v / 255 * 9))) for v in small.tobytes())
 
 
 def main():
     baked = node("A.render(%s)" % json.dumps(FINAL))
-    text = TITLE + KEYLINE + "".join("".join(l[2:]) for l in LABELS) + "→ 0123456789"
+    text = TITLE + TITLE2 + KEYLINE + "".join("".join(l[2:]) for l in LABELS) + "→ 0123456789"
     chars = "".join(sorted(set("".join(baked.values())) - {"\n"} | set(text) | set(" .:-=+*#%@~;!|\u2022")))
     f400, n400 = font_uri(400, chars)
     f700, n700 = font_uri(700, chars)
@@ -216,6 +178,7 @@ def main():
     for k in "dnmhwal":
         out.append(f'<pre class="as4-{k}">{html.escape(baked[k])}</pre>')
     out.append("</div>")
+    out.append('<canvas class="as4-cv" width="1920" height="1080" aria-hidden="true"></canvas>')
     anchors = node("(function(){var st=%s;return %s.map(function(p){return A.anchor(st,p);});})()" % (json.dumps(FINAL), json.dumps([l[0] for l in LABELS])))
     out.append('<svg class="as4-lead" viewBox="0 0 1920 1080" aria-hidden="true">')
     for (part, row, *_), a in zip(LABELS, anchors):
@@ -232,8 +195,14 @@ def main():
     k1, k2 = KEYLINE.split("：", 1)
     out.append(f'<div class="as4-key"><b>{html.escape(k1)}</b>：{html.escape(k2)}</div>')
     out.append("<script>" + (HERE / "as3d_tonal.js").read_text(encoding="utf-8") + "</script>")
-    out.append("<script>" + CTRL % dict(order=json.dumps([l[0] for l in LABELS]), rowof=json.dumps({l[0]: l[1] for l in LABELS}),
-                                        base=json.dumps(BASE), inside=json.dumps(INSIDE), lcol=LCOL, rows=ROWS, cw=CW, ch=CH, leadx=LEAD_X) + "</script>")
+    for x, (part, row, name, did, big, unit, what, prev) in zip(P2_X, LABELS):
+        out.append(f'<div class="as4-p2n" style="left:{x + 10}px"><b>{html.escape(unit)}</b>{html.escape(name)}的{html.escape(what)}<s>{html.escape(prev)}</s></div>')
+    ctrl = (HERE / "as_ctrl.js").read_text(encoding="utf-8")
+    for key, val in dict(ORDER=[l[0] for l in LABELS], ROWOF={l[0]: l[1] for l in LABELS}, BASE=BASE, INSIDE=INSIDE, LCOL=LCOL, LEADX=LEAD_X,
+                         P2=page2_cover(), TITLES=[TITLE, TITLE2]).items():
+        assert f"__{key}__" in ctrl, key
+        ctrl = ctrl.replace(f"__{key}__", json.dumps(val, ensure_ascii=False))
+    out.append("<script>" + ctrl + "</script>")
     out.append("</div>")
     (HERE / "as.html").write_text("\n".join(out) + "\n", encoding="utf-8")
     print(f"as.html：字元畫 {COLS}×{ROWS}，字型 {n400 + n700 + m400 + m700 + m800} bytes")

@@ -14,7 +14,7 @@ async def main(path, key, frames):
         errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto('file://'+path, wait_until='commit'); await pg.wait_for_timeout(2500)
         el = await pg.query_selector('#t-%s .shell' % key)
-        await el.scroll_into_view_if_needed()
+        await el.scroll_into_view_if_needed(); await pg.wait_for_timeout(6000)   # 有的頁面捲到才開始進場（ASCII 的聚攏約 4 秒），等它落定
         await el.screenshot(path='/tmp/shot/%s.png' % key)
         res = await pg.evaluate("""(key) => { const out=[]; const s=document.querySelector('#t-'+key+' .shell'); const r=s.getBoundingClientRect(); s.querySelectorAll('.scale *').forEach(e=>{ const b=e.getBoundingClientRect(); if(b.width&&(b.left<r.left-1||b.right>r.right+1||b.top<r.top-1||b.bottom>r.bottom+1)) out.push(e.className+' '+e.textContent.slice(0,6)); if(e.scrollWidth>e.clientWidth+1) out.push('wide:'+e.textContent+' '+e.scrollWidth+'>'+e.clientWidth); }); return out.slice(0,20); }""", key)
         print('overflow', res); print('errors', errs)
