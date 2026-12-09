@@ -8,11 +8,11 @@ outs=json.loads(pr.stdout)
 b=base64.b64encode(open(T+'/vendor/jetbrains-mono-latin-700-normal.woff2','rb').read()).decode()
 body=''
 for o in outs:
-    body+='<div class=st>'+''.join(f'<pre class={k}>{html.escape(o[k])}</pre>' for k in 'dwr')+'</div>'
-pathlib.Path('tonal.html').write_text(f'''<meta charset=utf-8><style>@font-face{{font-family:J;src:url(data:font/woff2;base64,{b})}}
-body{{margin:0;background:#000}}.st{{position:relative;width:1920px;height:1088px;background:#0A0909;margin-bottom:8px;overflow:hidden}}
+    body+='<div class=st>'+''.join(f'<pre class={k}>{html.escape(o[k])}</pre>' for k in 'dhwa')+'</div>'
+pathlib.Path('/tmp/shot/tonal.html').write_text(f'''<meta charset=utf-8><style>@font-face{{font-family:J;src:url(data:font/woff2;base64,{b})}}
+body{{margin:0;background:#000}}.st{{position:relative;width:1920px;height:1088px;background:#070808;margin-bottom:8px;overflow:hidden}}
 pre{{position:absolute;inset:0;margin:0;font:700 13.3333px/16px J;white-space:pre}}
-.w{{color:#EDE6D8}}.r{{color:#E5322B;text-shadow:0 0 6px rgba(229,50,43,.55)}}.d{{color:#5E5953}}</style>{body}''')
+.w{{color:#ECE8DF}}.a{{color:#6FE9F5;text-shadow:0 0 7px rgba(80,220,240,.6)}}.h{{color:#2E94A6}}.d{{color:#7C7A75}}</style>{body}''')
 from playwright.async_api import async_playwright
 async def main():
     async with async_playwright() as p:
