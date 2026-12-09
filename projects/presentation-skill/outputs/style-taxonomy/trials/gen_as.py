@@ -50,21 +50,21 @@ import io
 
 HERE = pathlib.Path(__file__).parent
 COLS, ROWS, CW, CH = 145, 60, 8, 16
-AX, AY = 40, 60                      # 畫的左上角
+AX, AY = 40, 40                      # 畫的左上角
 TITLE = "山雀筆電：第二代改了什麼"
 
 # 右邊的說明，由上到下的順序就是出現的順序。每一則的句型一樣：
-# 零件、名稱、這一代做了什麼；換來的數字（絕對值）、單位、它是什麼、上一代是多少
+# 零件、名稱、圖上的記號、這一代做了什麼；換來的數字（絕對值）、單位、它是什麼、圖上的記號、上一代是多少
 LABELS = [
-    ("board", "主機板", "縮小，空出位置給風扇與電池", "82", "cm²", "面積", "上一代 192 cm²"),
-    ("fan", "散熱模組", "多一顆風扇", "43", "°C", "滿載時鍵盤面溫度", "上一代 48°C"),
-    ("batt", "電池", "加深 20 mm，54 → 72 Wh", "16", "小時", "續航", "上一代 12 小時"),
+    ("board", "主機板", "", "縮小，空出位置給風扇與電池", "82", "cm²", "面積", "_ _ _", "上一代 192 cm²"),
+    ("fan", "散熱模組", "", "多一顆風扇", "43", "°C", "滿載時鍵盤面溫度", "", "上一代 48°C"),
+    ("batt", "電池", "////", "加深 20 mm，容量 72 Wh", "16", "小時", "續航", "", "上一代 12 小時"),
 ]
 # 沿用上一代的零件：只有名稱，灰字
-OLD = [("deck", "鍵盤面"), ("base", "底蓋")]
-LX = 1218                             # 說明的左緣
+OLD = [("deck", "鍵盤面")]
+LX = 1170                             # 說明的左緣
 ALL = [k[0] for k in LABELS] + [k[0] for k in OLD]
-FINAL = dict(l1=8, l2=24, pull=5, bs=3, bt=2, fan=1, lit={k[0]: 1 for k in LABELS}, lead={k: 999 for k in ALL})
+FINAL = dict(lb=5, l2=28, bs=3, bt=2, fan=1, lit={k[0]: 1 for k in LABELS}, lead={k: 999 for k in ALL})
 
 
 def node(expr):
@@ -109,22 +109,20 @@ CSS = """
 .as3-art .as3-hot{color:#C4372A;font-weight:700}
 .as3-art .as3-ink{color:#1B1A18;font-weight:800}
 .as3-art .as3-inkd{color:#1B1A18}
-.as3-lab{position:absolute;left:%(lx)spx;width:680px;white-space:nowrap}
+.as3-lab{position:absolute;left:%(lx)spx;width:720px;white-space:nowrap}
 .as3-lab h3{margin:0;font-size:32px;line-height:40px;font-weight:700}
 .as3-lab h3 span{font-weight:400;margin-left:22px}
 .as3-lab s{text-decoration:none;color:#69645B}
 .as3-lab h3 b{font-weight:700;color:#B4281F}
-.as3-lab p{margin:2px 0 0;display:flex;align-items:baseline;font-size:28px;line-height:1}
+.as3-lab p{margin:2px 0 0;display:grid;grid-template-columns:196px 236px auto;align-items:baseline;font-size:26px;line-height:1}
 .as3-lab p b{font-size:72px;line-height:76px;font-weight:700;color:#B4281F;letter-spacing:-1px}
-.as3-lab p b i{font-style:normal;font-size:40px;letter-spacing:0;margin-left:6px}
-.as3-lab p span{margin-left:24px}
-.as3-lab p s{margin-left:22px}
-.as3-old{font-size:28px;line-height:40px;color:#69645B}
+.as3-lab p b i{font-style:normal;font-size:40px;letter-spacing:0;margin-left:4px}
+.as3-lab u{text-decoration:none;font-weight:700;color:#B4281F;margin-right:16px}
+.as3-lab p u{float:right;margin-right:14px}
+.as3-old{font-size:26px;line-height:40px;color:#69645B}
 .as3-old b{font-weight:700;margin-right:22px}
-.as3-key{position:absolute;left:%(lx)spx;top:176px;font-size:24px;line-height:44px;white-space:nowrap;color:#69645B}
-.as3-key i{font-style:normal;font-weight:700;color:#B4281F;display:inline-block;width:112px}
-.as3-wait .as3-lab,.as3-wait .as3-key{visibility:hidden}
-.as3-wait .as3-lab.on,.as3-wait .as3-key.on{visibility:visible}
+.as3-wait .as3-lab{visibility:hidden}
+.as3-wait .as3-lab.on{visibility:visible}
 """
 
 # 頁面上的控制程式：一列一列印出來 → 一列一列拆開 → 沿用的零件標上名稱 → 改過的零件一個一個從上一代變成這一代
@@ -142,11 +140,11 @@ CTRL = r"""
   var T_PRINT=0.4, D_PRINT=2.4, T_OPEN=3.4, D_OPEN=3.2, T_OLD=7.2, T_FIRST=9.6, T_EACH=3.0;
   function play(){
     cancelAnimationFrame(raf);playing=true;root.classList.add('as3-wait');
-    root.querySelectorAll('.as3-lab,.as3-key').forEach(function(e){e.classList.remove('on');});
+    root.querySelectorAll('.as3-lab').forEach(function(e){e.classList.remove('on');});
     var t0=performance.now();
     (function step(now){
       var t=(now-t0)/1000, e=ease((t-T_OPEN)/D_OPEN);
-      var st={l1:Math.round(FINAL.l1*e),l2:Math.round(FINAL.l2*e),pull:Math.round(FINAL.pull*e),bs:0,bt:0,fan:0,lit:{},lead:{},rows:%(first)d+Math.round(clamp((t-T_PRINT)/D_PRINT)*(%(rows)d-%(first)d))};
+      var st={lb:Math.round(FINAL.lb*e),l2:Math.round(FINAL.l2*e),bs:0,bt:0,fan:0,lit:{},lead:{},rows:%(first)d+Math.round(clamp((t-T_PRINT)/D_PRINT)*(%(rows)d-%(first)d))};
       OLD.forEach(function(p){ var u=t-T_OLD; if(u<0)return; st.lead[p]=Math.round(clamp(u/0.8)*LEN[p]); if(u>0.8)show(p); });
       ORDER.forEach(function(p,i){
         var u=t-(T_FIRST+i*T_EACH); if(u<0)return;
@@ -158,7 +156,6 @@ CTRL = r"""
         if(u>2.1)show(p);
       });
       var end=T_FIRST+ORDER.length*T_EACH;
-      if(t>end-0.5)root.querySelector('.as3-key').classList.add('on');
       draw(st);
       if(t<end) raf=requestAnimationFrame(step); else {playing=false;root.classList.remove('as3-wait');draw(FINAL);}
     })(t0);
@@ -171,11 +168,11 @@ CTRL = r"""
 
 def main():
     baked = node("A.render(%s)" % json.dumps(FINAL))
-    compact = node("A.plain(%s)" % json.dumps(dict(l1=0, l2=0, pull=0, bs=0, bt=0, fan=0))).split("\n")
+    compact = node("A.plain(%s)" % json.dumps(dict(lb=0, l2=0, bs=0, bt=0, fan=0))).split("\n")
     first = next(i for i, r in enumerate(compact) if r.strip())      # 合著的時候最上面一列：從這一列開始印
     lead = node("Object.fromEntries(Object.entries(A.LEAD).map(([k,v])=>[k,{len:v.length,row:v[v.length-1][1]}]))")
-    text = TITLE + "".join("".join(l[1:]) for l in LABELS) + "".join(o[1] for o in OLD) + "沿用上一代的範圍電池加深部分→ 0123456789"
-    chars = "".join(sorted(set("".join(baked.values())) - {"\n"} | set(text) | set(" _|/\\.-'()[]:=#o+0123456789")))
+    text = TITLE + "".join("".join(l[1:]) for l in LABELS) + "".join(o[1] for o in OLD) + "沿用上一代→ 0123456789"
+    chars = "".join(sorted(set("".join(baked.values())) - {"\n"} | set(text) | set(" _|/\\.-'()[]:=#o+~0123456789")))
     f400, n400 = font_uri(400, chars)
     f700, n700 = font_uri(700, chars)
     latin = "".join(c for c in chars if ord(c) < 0x2000 or c == "−")
@@ -192,12 +189,13 @@ def main():
     def top(part):                     # 引線停在這一則第一行的高度
         return AY + (lead[part]["row"] + 1) * CH - 27
 
-    for part, name, did, big, unit, what, prev in LABELS:
-        out.append(f'<div class="as3-lab" data-part="{part}" style="top:{top(part)}px"><h3>{html.escape(name)}<span>{html.escape(did)}</span></h3>'
-                   f'<p><b>{html.escape(big)}<i>{html.escape(unit)}</i></b><span>{html.escape(what)}</span><s>{html.escape(prev)}</s></p></div>')
+    for part, name, mark1, did, big, unit, what, mark2, prev in LABELS:
+        m1 = f"<u>{html.escape(mark1)}</u>" if mark1 else ""
+        m2 = f"<u>{html.escape(mark2)}</u>" if mark2 else ""
+        out.append(f'<div class="as3-lab" data-part="{part}" style="top:{top(part)}px"><h3>{html.escape(name)}<span>{m1}{html.escape(did)}</span></h3>'
+                   f'<p><b>{html.escape(big)}<i>{html.escape(unit)}</i></b><span>{html.escape(what)}{m2}</span><s>{html.escape(prev)}</s></p></div>')
     for part, name in OLD:
         out.append(f'<div class="as3-lab as3-old" data-part="{part}" style="top:{top(part)}px"><b>{html.escape(name)}</b>沿用上一代</div>')
-    out.append('<div class="as3-key"><div><i>_ _ _ _</i>上一代主機板的範圍</div><div><i>////</i>電池加深的部分</div></div>')
     out.append("<script>" + (HERE / "as3d.js").read_text(encoding="utf-8") + "</script>")
     out.append("<script>" + CTRL % dict(order=json.dumps([l[0] for l in LABELS]), old=json.dumps([o[0] for o in OLD]), final=json.dumps(FINAL),
                                         len=json.dumps({k: v["len"] for k, v in lead.items()}), rows=ROWS, first=first) + "</script>")
