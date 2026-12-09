@@ -5,15 +5,23 @@
 這一版的題目是實體產品說明：一台筆電（虛構的 K14）拆開來，標出這一代跟上一代不同的地方。
 
 字元畫的講究（做的時候逐條對照）：
-  1. 畫是算出來的：as3d.js 把立體的筆電模型算成字元。面用字元的墨量表現受光、影子與表面花紋
-     （扇葉、鰭片、熱管的反光、電芯、線路），稜線與輪廓另外換成 _ - | / \\。字元小而密（每格 4×8）。
-  2. 顏色只有兩種意思：紅＝這一代改的零件（面是紅、線是深紅），灰線＝沿用上一代的（螢幕、鍵盤面，
-     只畫線不填面，所以看得到底下）。引線與文字用墨黑。
-  3. 骨架是拆解圖：左邊是拆開的東西，右邊是文字，中間拉引線；引線也是字元。
-  4. 右邊每一項：零件與改了什麼一行，換來的數字最大，旁邊寫它是什麼、上一代是多少。
-  5. 動態是這個媒材自己的：整台先合著轉過來，再一層一層拆開，然後由上到下，改過的零件一個一個
+  1. 畫是算出來的立體模型（as3d.js），用字元畫自己的立體畫法（斜投影）：寬是橫的、高是直的、
+     深度往右上斜，所以稜線剛好落在字元本來就有的方向上（_ 與 -、|、/）。
+  2. 面：每個面只給一種深淺（上面最淡、正面次之、右側面最深），被別的零件遮到光的地方再深一階，
+     用對應墨量的字元；底蓋的上面留白。字元小而密（每格 4×8）。
+  3. 線：稜線、圓的邊、零件上的細節（扇葉、鰭片、電芯的縫、標籤、進氣孔、鍵帽、觸控板、
+     螢幕內框與玻璃斜線）都是立體的線段，投影後換成字元，被擋住的不畫。
+  4. 顏色只有兩種意思：紅＝這一代改的零件（面是紅、線是深紅），灰線＝沿用上一代的（螢幕、鍵盤面，
+     只畫線不填面）。引線與文字用墨黑。虛線＝上一代電池的後緣，多出來的那一條比較密。
+  5. 骨架是拆解圖：左邊是拆開的東西（螢幕、鍵盤面、散熱模組、主機板、電池、底蓋），右邊是文字，
+     中間拉引線；引線也是字元。
+  6. 右邊每一項：零件與改了什麼一行，換來的數字最大，旁邊寫它是什麼、上一代是多少。
+  7. 動態是這個媒材自己的：整台先合著轉過來，再一層一層拆開，然後由上到下，改過的零件一個一個
      變紅、拉出引線、出現說明。播完就靜止；之後可以用手拖著轉。
-  6. 畫面一開始就是完成的樣子（由 Node 先算好寫進頁面），沒有程式也看得到。
+  8. 畫面一開始就是完成的樣子（由 Node 先算好寫進頁面），沒有程式也看得到。
+
+走過的彎路（記下來免得重來）：先試過「逐格算受光、用字元濃淡當照片」的畫法，在這個解析度下
+每一層都糊成一片點；改成「工程線圖＋每面一種深淺」，再把投影從任意角度改成斜投影，線才乾淨。
 
 舊版（訂位系統的拆解圖，手排字元）保留在 gen_as_v2_flow.py。
 
@@ -29,7 +37,7 @@ from chargrid import font_uri
 HERE = pathlib.Path(__file__).parent
 COLS, ROWS, CW, CH = 240, 116, 4, 8
 AX, AY = 40, 126                      # 畫的左上角
-FIT_COLS, FIT_ROWS = (3, 200), (1, 114)  # 筆電要放進的範圍（右邊留給引線）
+FIT_COLS, FIT_ROWS = (3, 196), (5, 111)  # 筆電要放進的範圍（右邊留給引線）
 TITLE = "K14 筆電第二代：這一代改了什麼"
 
 # 右邊的說明，由上到下的順序就是出現的順序：
@@ -84,7 +92,7 @@ CSS = """
 .as3-ttl{position:absolute;left:54px;top:36px;font-weight:700;font-size:58px;line-height:1.2;white-space:nowrap}
 .as3-art{position:absolute;left:%(ax)spx;top:%(ay)spx;width:%(aw)spx;height:%(ah)spx;cursor:grab;touch-action:none}
 .as3-art pre{position:absolute;inset:0;margin:0;font:700 8px/8px "AsMono",monospace;white-space:pre;user-select:none}
-.as3-cold{color:#8A857A}
+.as3-cold{color:#7C776C}
 .as3-hot{color:#C2392B}
 .as3-line{color:#7E140D}
 .as3-ink{color:#1C1B19}
@@ -142,7 +150,7 @@ def main():
     final = dict(FINAL, leaders=leaders())
     baked = bake(final)
     art_chars = set("".join(baked.values())) - {"\n"}
-    text = TITLE + "".join("".join(l[1:]) for l in LABELS) + "紅：這一代改的　灰線：沿用上一代（螢幕、鍵盤面）→ "
+    text = TITLE + "".join("".join(l[1:]) for l in LABELS) + "紅＝這一代改的　灰線＝沿用上一代　虛線＝上一代電池的後緣→ "
     chars = "".join(sorted(art_chars | set(text) | set(" .:*+cx%#XMB_-|/\\o,'`")))
     f400, n400 = font_uri(400, chars)
     f700, n700 = font_uri(700, chars)
@@ -156,7 +164,7 @@ def main():
         y = LY0 + i * LSTEP
         out.append(f'<div class="as3-lab" data-part="{part}" style="top:{y}px"><h3>{html.escape(name)}<span>{('<s>' + html.escape(was) + ' →</s> ') if was else ''}<b>{html.escape(now)}</b></span></h3>'
                    f'<p><b>{html.escape(big)}</b><span>{html.escape(what)}　<s>{html.escape(prev)}</s></span></p></div>')
-    out.append('<div class="as3-key"><i class="h">紅</i>：這一代改的　<i class="c">灰線</i>：沿用上一代（螢幕、鍵盤面）</div>')
+    out.append('<div class="as3-key"><i class="h">紅</i>＝這一代改的　<i class="c">灰線</i>＝沿用上一代　<i class="c">虛線</i>＝上一代電池的後緣</div>')
     out.append("<script>" + (HERE / "as3d.js").read_text(encoding="utf-8") + "</script>")
     out.append("<script>" + CTRL % dict(order=json.dumps([l[0] for l in LABELS]), leaders=json.dumps(leaders()), final=json.dumps(FINAL)) + "</script>")
     out.append("</div>")

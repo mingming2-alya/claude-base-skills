@@ -17,7 +17,7 @@
   var RAMP = " .:*+cx%#XMB";                           // 照粗體字的墨量由淡到濃排（量過）
   var DEG = Math.PI / 180;
   var OBLX = 0.36, OBLY = 0.6;                         // 深度每 1 公釐，在畫面上往右、往上各走幾公釐
-  var LIFT = { top: 44, mid: 0, base: -44 };           // 拆開到底時各層的位移（公釐）
+  var LIFT = { top: 158, th: 30, mid: 0, base: -52 };           // 拆開到底時各層的位移（公釐）
 
   function ring(r, n) { var p = []; for (var j = 0; j <= n; j++) p.push([r * Math.cos(j / n * 6.2832), r * Math.sin(j / n * 6.2832)]); return p; }
   function rect(x0, z0, x1, z1) { return [[x0, z0], [x1, z0], [x1, z1], [x0, z1], [x0, z0]]; }
@@ -27,36 +27,48 @@
   // tone：上面的深淺（0 留白，1 最濃）；正面與側面會自動再深一點。
   // decals：畫在上面的細節，零件自己的座標 [x, z] 的折線。
   function scene() {
-    var S = [], G = [], k, d;
+    var S = [], G = [], OLD = [], k, d;
     function box(group, layer, c, h, tone, decals) { S.push({ kind: "box", group: group, layer: layer, c: c, h: h, tone: tone, decals: decals || [] }); }
     function cyl(group, layer, c, r, hy, tone, decals) { S.push({ kind: "cyl", group: group, layer: layer, c: c, h: [r, hy, r], tone: tone, decals: decals || [] }); }
     // 底蓋：一圈內緣、後面一排進氣孔、前面一條腳墊
     d = [rect(-150, -100, 150, 100), rect(-120, -92, 120, -84)];
     for (k = 0; k < 11; k++) d.push([[-100 + k * 20, 62], [-100 + k * 20, 90]]);
-    box("base", "base", [0, 6, 0], [160, 6, 110], 0, d);
+    box("base", "base", [0, 4, 0], [160, 8, 110], 0, d);
     // 主機板、兩條記憶體、固態硬碟
-    box("board", "mid", [-8, 13.5, 56], [94, 1.5, 40], 0.2, [rect(14, -34, 34, -22), rect(62, 12, 86, 30), rect(-90, -36, -76, -12), rect(-34, 24, -6, 34)]);
-    box("board", "mid", [-62, 18, 42], [24, 3, 7], 0.62);
-    box("board", "mid", [-62, 18, 66], [24, 3, 7], 0.62);
-    box("board", "mid", [52, 17, 38], [30, 2, 9], 0.45, [rect(-26, -5, -10, 5)]);
+    box("board", "mid", [-8, 13.5, 63], [94, 1.5, 33], 0.2, [rect(14, -29, 34, -19), rect(62, 8, 86, 26), rect(-90, -29, -76, -8), rect(-34, 20, -6, 29)]);
+    box("board", "mid", [-62, 18, 50], [24, 3, 7], 0.62);
+    box("board", "mid", [-62, 18, 72], [24, 3, 7], 0.62);
+    box("board", "mid", [52, 17, 44], [30, 2, 9], 0.45, [rect(-26, -5, -10, 5)]);
     // 散熱：均熱板、兩條熱管、兩顆風扇、兩排鰭片
-    box("thermal", "mid", [-8, 18, 62], [22, 3, 22], 0.3, [rect(-14, -14, 14, 14)]);
-    box("thermal", "mid", [-4, 23.2, 56], [104, 2.2, 3.4], 0.5);
-    box("thermal", "mid", [-4, 23.2, 68], [108, 2.2, 3.4], 0.5);
-    var fanD = [ring(7, 14), ring(24, 32)];
-    for (k = 0; k < 6; k++) { var a = k * 6.2832 / 6, bl = []; for (var r = 8; r <= 23; r += 3) bl.push([r * Math.cos(a + (r - 8) * 0.05), r * Math.sin(a + (r - 8) * 0.05)]); fanD.push(bl); }
-    cyl("thermal", "mid", [-128, 20, 62], 29, 8, 0.08, fanD);
-    cyl("thermal", "mid", [128, 20, 62], 29, 8, 0.08, fanD);
+    box("thermal", "th", [-8, 18, 62], [22, 3, 22], 0.3, [rect(-14, -14, 14, 14)]);
+    box("thermal", "th", [-4, 23.2, 56], [104, 2.2, 3.4], 0.5);
+    box("thermal", "th", [-4, 23.2, 68], [108, 2.2, 3.4], 0.5);
+    var fanD = [ring(7, 14), ring(24.5, 36)];
+    cyl("thermal", "th", [-128, 20, 62], 29, 8, 0.08, fanD);
+    cyl("thermal", "th", [128, 20, 62], 29, 8, 0.08, fanD);
+    S[S.length - 1].fan = S[S.length - 2].fan = true;
     var finD = []; for (k = 1; k < 10; k++) finD.push([[-29 + k * 5.8, -6], [-29 + k * 5.8, 6]]);
-    box("thermal", "mid", [-128, 20, 101], [29, 8, 6], 0.1, finD);
-    box("thermal", "mid", [128, 20, 101], [29, 8, 6], 0.1, finD);
+    box("thermal", "th", [-128, 20, 101], [29, 8, 6], 0.1, finD);
+    box("thermal", "th", [128, 20, 101], [29, 8, 6], 0.1, finD);
     // 電池：三顆電芯、標籤、接頭
-    box("batt", "mid", [0, 18, -54], [150, 6, 48], 0.1,
-      [[[-50, -48], [-50, 48]], [[50, -48], [50, 48]], rect(-30, -12, 30, 12), [[-22, -4], [22, -4]], [[-22, 4], [6, 4]], rect(84, 34, 112, 48)]);
-    // 沿用上一代的：鍵盤面與螢幕，只畫線
-    G.push({ kind: "box", layer: "top", c: [0, 36, 0], h: [160, 4, 110], rot: 0, top: [rect(-146, 6, 146, 100), rect(-54, -98, 54, -26)] });
-    G.push({ kind: "box", layer: "top", c: [0, 40 + 95, 110], h: [160, 95, 3], rot: 0, front: [rect(-152, -84, 152, 88)] });
-    return { solids: S, ghosts: G };
+    box("batt", "mid", [0, 19, -46], [150, 7, 56], 0.1,
+      [[[-50, -56], [-50, 56]], [[50, -56], [50, 56]], rect(-30, -22, 30, 2), [[-22, -14], [22, -14]], [[-22, -6], [6, -6]], rect(84, 44, 112, 56)]);
+    // 上一代電池的後緣（虛線）：主機板縮小之後，電池往後多出一條
+    OLD.push({ layer: "mid", y: 26.4, pts: [[-150, -12], [150, -12]] });
+    S[S.length - 1].grow = 34;                                 // 電池自己的座標：z 大於這個值的那一條是這一代多出來的
+    // 鍵盤：五排鍵、最下面一排中間是空白鍵；觸控板
+    var keys = [rect(-146, 6, 146, 100), rect(-54, -98, 54, -26)], kz, kx;
+    for (k = 1; k < 5; k++) { kz = 6 + 94 * k / 5; keys.push([[-146, kz], [146, kz]]); }
+    for (k = 0; k < 5; k++) for (kx = 1; kx < 14; kx++) {
+      if (k === 0 && kx > 4 && kx < 10) continue;                // 空白鍵
+      var xx = -146 + 292 * (kx + (k % 2) * 0.5) / 14.5;
+      keys.push([[xx, 6 + 94 * k / 5], [xx, 6 + 94 * (k + 1) / 5]]);
+    }
+    G.push({ kind: "box", layer: "top", c: [0, 36, 0], h: [160, 4, 110], rot: 0, top: keys });
+    // 螢幕：內框，右上角兩道斜線表示玻璃
+    G.push({ kind: "box", layer: "top", c: [0, 40 + 92, 110], h: [160, 92, 3], rot: 0,
+      front: [rect(-152, -82, 152, 84), [[96, 22], [128, 70]], [[76, 44], [92, 68]]] });
+    return { solids: S, ghosts: G, old: OLD };
   }
 
   function render(st) {
@@ -116,11 +128,18 @@
         i = gy * COLS + gx; p = P[hit.id];
         var lx = hit.x, ly = hit.y, lz = hit.z, face = hit.face, nx, ny, nz, bid = hit.id, bt = hit.t, tone;
         if (face === 6) { var rr = Math.sqrt(lx * lx + lz * lz) || 1; nx = lx / rr; ny = 0; nz = lz / rr; } else { nx = NRM[face][0]; ny = NRM[face][1]; nz = NRM[face][2]; }
-        if (face === 0) tone = p.tone;
+        if (face === 0) {
+          tone = p.tone;
+          if (p.grow && lz > p.grow) tone = 0.34;
+          if (p.fan) {                                         // 扇葉：一圈彎的深淺相間
+            var fr = Math.sqrt(lx * lx + lz * lz);
+            if (fr < 7) tone = 0.5; else if (fr < 24.5) tone = Math.sin(7 * Math.atan2(lz, lx) + fr * 0.22) > 0.1 ? 0.36 : 0.0;
+          }
+        }
         else tone = Math.max(p.tone, 0.08) + 0.2 + 0.3 * (1 - Math.max(0, nx * Ld[0] + ny * Ld[1] + nz * Ld[2]) / 0.6);   // 背光的面比較深
         if (face === 0) {                                      // 影子：從打到的點往光的方向再射一條線
           cast(lx + p.c[0], ly + p.oy + 0.7, lz + p.c[2], Ld[0], Ld[1], Ld[2], true);
-          if (hit.id >= 0) tone += 0.12;
+          if (hit.id >= 0) tone += 0.085;
         }
         ID[i] = bid; T[i] = bt; TONE[i] = tone;
       }
@@ -178,6 +197,16 @@
       }
     }
     function path(pts, mode) { stampNo++; for (var j = 0; j < pts.length - 1; j++) seg(pts[j], pts[j + 1], mode); }
+    // 虛線：把線切成一小段一小段，隔一段畫一段（灰色）
+    function dashed(pts) {
+      for (var j = 0; j < pts.length - 1; j++) {
+        var a = pts[j], b = pts[j + 1], L = Math.sqrt(Math.pow((b[0] - a[0]) * CW, 2) + Math.pow((b[1] - a[1]) * CH, 2)), nseg = Math.max(1, Math.round(L / 12));
+        for (var q = 0; q < nseg; q += 2) {
+          var t0 = q / nseg, t1 = Math.min(1, (q + 1) / nseg);
+          path([[a[0] + (b[0] - a[0]) * t0, a[1] + (b[1] - a[1]) * t0, a[2] + (b[2] - a[2]) * t0], [a[0] + (b[0] - a[0]) * t1, a[1] + (b[1] - a[1]) * t1, a[2] + (b[2] - a[2]) * t1]], 0);
+        }
+      }
+    }
 
     var CORN = [[-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1], [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]];
     // 12 條稜線：兩端的角、相鄰的兩個面（0 +x、1 -x、2 +y、3 -y、4 +z、5 -z）
@@ -209,9 +238,10 @@
     }
     for (k = 0; k < G.length; k++) boxLines(G[k], G[k].c[1] + LIFT[G[k].layer] * ex, 2);
     for (k = 0; k < P.length; k++) { p = P[k]; (p.kind === "box" ? boxLines : cylLines)(p, p.oy, lit[p.group] ? 1 : 0); }
+    if (st.old !== false) sc.old.forEach(function (o) { dashed(o.pts.map(function (q) { return proj(q[0], o.y + LIFT[o.layer] * ex, q[1]); })); });
 
     // ── 引線：從零件上的一點往右拉，轉直角到文字那一列 ──
-    var anchors = { thermal: [150, 28, 44], board: [84, 15, 22], batt: [150, 18, -102], base: [160, 6 + LIFT.base * ex, -110] };
+    var anchors = { thermal: [150, 28 + LIFT.th * ex, 44], board: [86, 15, 34], batt: [150, 19, -102], base: [160, 6 + LIFT.base * ex, -110] };
     (st.leaders || []).forEach(function (L) {
       if (!lit[L.part]) return;
       var a = anchors[L.part], q = proj(a[0], a[1], a[2]), col = Math.round(q[0]) + 1, row = Math.floor(q[1]), c, r2;
