@@ -2492,4 +2492,5 @@
   - 第三版的線圖程式（`as3d.js`）從工作目錄拿掉，留在 git 歷史裡。
 - **還沒做到的**：透出來的零件形狀還看不清（風扇的葉片、主機板的晶片）；鍵帽有的地方斷斷續續；桌面的字一排一排偏規則；俯看內部那一段零件偏平。**還沒有送獨立審查**（門檻 8.5、最多三輪）。
 - **同步的檔案**：`STATUS.md`、`LOG.md`、`outputs/style-taxonomy/trials/`（`as3d_tonal.js`、`gen_as.py`、`as.html`、`build.py`、`index.html`；刪除 `as3d.js`）。已發布到「招牌頁試作」。
+- **使用者說要放到新的專案繼續（2026-12-09）**：先把交接補齊：截圖工具放進 `trials/shot.py`；`STATUS.md` 第 17 點寫下不在 repo 裡的三件事（發布頁面的 slug 與網址、工具、參考截圖沒進 repo）。同步的檔案：`STATUS.md`、`LOG.md`、`outputs/style-taxonomy/trials/shot.py`。
 
