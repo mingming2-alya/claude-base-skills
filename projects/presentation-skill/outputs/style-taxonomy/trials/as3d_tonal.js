@@ -1,5 +1,5 @@
-/* ASCII 字元畫：筆電的濃淡算圖（第四版，試畫中，還沒接上頁面）。瀏覽器與 Node 共用。內容為虛構。
- * 目前發布的頁面仍由 as3d.js（第三版線圖）與 gen_as.py 產生；這個檔做好後會取代它們。
+/* ASCII 字元畫：筆電的濃淡算圖（第四版）。瀏覽器與 Node 共用，頁面由 gen_as.py 產生。內容為虛構。
+ * 第三版（格點線圖）使用者不採用，程式留在 git 歷史裡。
  *
  * 標竿是使用者給的參考（見 inputs/style-references/ascii-benchmark-2026-12-09.md）：
  * 深色底、整片鋪滿字、字當墨點做出光影與體積、顏色極少、即時算而且會動。
@@ -11,13 +11,14 @@
  * 「一體」靠三件事：地面也是同一套算圖的一部分（一盞燈照下來，往四周很快暗掉，筆電的影子落在上面；
  * 使用者看過後說背景太搶，所以桌面只留筆電周圍一圈光、字要暗而稀）；
  * 每一格都有字，沒有空的黑底；強調色的光會染到旁邊的格子。
- * 顏色四層：w 白＝筆電　a 冰藍＝這一代改的零件（透過鍵盤面看得到）　h 暗藍＝強調色染到的地方　d 灰＝地面。
+ * 顏色五層：w 白＝筆電　a 冰藍＝這一代改的零件（透過鍵盤面看得到）　h 暗藍＝強調色染到的地方　d 灰＝地面　l 引線。
  *
  * 模型的單位是 mm：x 往右、y 往上、z 往後，原點在機身正中央的桌面上。
  *
  * 狀態 st：
- *   yaw、pitch 鏡頭的角度（度）　open 鍵盤面與螢幕掀開的程度（0 整台、1 只剩內部）
+ *   yaw、pitch 鏡頭的角度（度）　open 鍵盤面與螢幕散掉的程度（0 整台、1 只剩內部）
  *   t 時間（秒，風扇會轉）　lit 哪些零件已經講到（變藍）　scale 每一欄代表幾 mm　ox、oy 機身中央落在第幾欄、第幾列
+ *   fade 桌面的字到第幾欄淡完（右邊留給說明文字）　rows 只印出前幾列（列印進場用）　leads 引線：[{part, row, col, n}]，從零件拉到第 row 列、第 col 欄，n 是畫出幾格
  */
 (function (root) {
   "use strict";
@@ -50,11 +51,10 @@
     box("fan2", 68, 140, 3, 11, 4, 92, { tex: "housing" });
     cyl("fan2", 104, 48, 33, 11, 13, { tex: "fan", dir: -1 });
     box("fan2", 12, 68, 9, 12, 50, 58, { tex: "pipe" });
-    // 外殼：鍵盤面與螢幕。掀開時往上移走
+    // 外殼：鍵盤面與螢幕。掀開時不是飛走，是一格一格散掉（見 render）
     if (st.open < 1) {
-      var lift = st.open * 300;
-      box("deck", -150, 150, 15 + lift, 18 + lift, -100, 100, { shell: 1, tex: "keys" });
-      box("screen", -150, 150, 18 + lift, 212 + lift, 97, 102, { shell: 1, tex: "screen" });
+      box("deck", -150, 150, 15, 18, -100, 100, { shell: 1, tex: "keys" });
+      box("screen", -150, 150, 18, 212, 97, 102, { shell: 1, tex: "screen" });
     }
     return S;
   }
@@ -121,10 +121,34 @@
         return 0.62;
       case "screen":                             // 螢幕：外框亮，畫面暗而有掃描線
         if (nz > -0.5) return 0.7;
-        if (Math.abs(x) > 143 || y > p.y1 - 7 || y < p.y0 + 10) return 0.8;
-        return 0.1 + 0.1 * (Math.floor(y / 4) % 2) + 0.35 * Math.max(0, 1 - Math.abs((y - p.y0) - 150 + x * 0.35) / 22);
+        if (Math.abs(x) > 142 || y > p.y1 - 8 || y < p.y0 + 12) return 1.05;
+        return 0.015 + 0.42 * Math.pow(Math.max(0, 1 - Math.abs((y - p.y0) - 120 + x * 0.5) / 30), 1.5);
       default: return 1;
     }
+  }
+
+  /* 引線：從零件上的一點往右拉一條橫線，到說明旁邊再轉直，停在說明那一列。零件會動，所以每一格重算。 */
+  var ANCHOR = { board: [-6, 14, 78], fan: [104, 14, 44], batt: [70, 14, -24] };
+  var TURN = { board: 150, fan: 153, batt: 147 };
+  function leaders(st, Rx, Rz, Ux, Uy, Uz, s) {
+    var out = {}, L = st.leads || [];
+    for (var q = 0; q < L.length; q++) {
+      var a = ANCHOR[L[q].part], x = a[0], y = a[1] - 40, z = a[2], cells = [];
+      var c0 = Math.round(st.ox + (x * Rx + z * Rz) / s), r0 = Math.round(st.oy - (x * Ux + y * Uy + z * Uz) / (2 * s));
+      var ct = TURN[L[q].part], r1 = L[q].row, c1 = L[q].col, c, r;
+      cells.push([c0, r0, "o"]);
+      for (c = c0 + 1; c < ct; c++) cells.push([c, r0, "-"]);
+      if (r1 === r0) cells.push([ct, r0, "-"]);
+      else {
+        var step = r1 > r0 ? 1 : -1;
+        cells.push([ct, r0, "+"]);
+        for (r = r0 + step; r !== r1 && Math.abs(r - r0) < ROWS; r += step) cells.push([ct, r, "|"]);
+        cells.push([ct, r1, "+"]);
+      }
+      for (c = ct + 1; c <= c1; c++) cells.push([c, r1, "-"]);
+      for (var i = 0; i < cells.length && i < L[q].n; i++) if (cells[i][0] >= 0 && cells[i][0] < COLS && cells[i][1] >= 0 && cells[i][1] < ROWS) out[cells[i][1] * COLS + cells[i][0]] = cells[i][2];
+    }
+    return out;
   }
 
   function render(st) {
@@ -134,20 +158,23 @@
     var L = [-0.48, 0.72, -0.5], lit = st.lit || {}, xray = 1 - st.open;
     var n = COLS * ROWS, lum = new Float32Array(n), dep = new Float32Array(n), col = new Uint8Array(n), id = new Int16Array(n);
     var res = {}, r, c, i, hx, hy, hz, d, v;
+    var BB = { x0: -152, x1: 152, y0: -1, y1: 215, z0: -102, z1: 104 };
     function changed(p) { return (p.part === "board" && lit.board) || (p.part === "fan2" && lit.fan) || (p.part === "batt" && lit.batt); }
     for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) {
       i = r * COLS + c;
       var sx = (c - st.ox) * s, sy = -(r - st.oy) * 2 * s;
       var ox = Rx * sx + Ux * sy - Fx * 1500, oy = Uy * sy - Fy * 1500 + 40, oz = Rz * sx + Uz * sy - Fz * 1500;
-      cast(S, ox, oy, oz, Fx, Fy, Fz, res);
-      var p = res.o, g = res.g && res.gt < res.t ? res.g : null, pt2 = res.t, gt = res.gt;
+      if (hitBox(BB, ox, oy, oz, Fx, Fy, Fz, H)) cast(S, ox, oy, oz, Fx, Fy, Fz, res);
+      else { res.g = null; res.gt = 1e9; res.o = S[0]; res.t = -oy / Fy; res.nx = 0; res.ny = 1; res.nz = 0; }
+      var p = res.o, g = res.g && res.gt < res.t && hash(c * 7 + 3, r * 13 + 5) >= st.open * 1.1 ? res.g : null, pt2 = res.t, gt = res.gt;
       var pn = [res.nx, res.ny, res.nz], gn = [res.gnx, res.gny, res.gnz];
       var pv = 0, isCh = false;
       if (p) {
         hx = ox + Fx * pt2; hy = oy + Fy * pt2; hz = oz + Fz * pt2;
         if (p.k === 2) {                         // 桌面：一盞燈照下來，往四周漸暗
           var rr = (hx * hx + (hz + 20) * (hz + 20)) / (250 * 250);
-          pv = 0.3 * Math.exp(-rr * 1.3) * (g ? 1 : (shadow(S, hx, hy, hz, 0, 1, 0, L) ? 0.22 : 1));
+          pv = 0.3 * Math.exp(-rr * 1.3) * Math.max(0, Math.min(1, (st.fade == null ? 1e9 : st.fade - c) / 14));
+          if (pv > 0.02 && !g && hx > -160 && hx < 420 && hz > -110 && hz < 330 && shadow(S, hx, hy, hz, 0, 1, 0, L)) pv *= 0.22;
         } else {
           d = Math.max(0, pn[0] * L[0] + pn[1] * L[1] + pn[2] * L[2]);
           isCh = changed(p);
@@ -159,7 +186,7 @@
         d = Math.max(0, gn[0] * L[0] + gn[1] * L[1] + gn[2] * L[2]);
         var tk = tex(g, hx, hy, hz, gn[0], gn[1], gn[2], st);
         v = (0.16 + 0.84 * d * (shadow(S, hx, hy, hz, gn[0], gn[1], gn[2], L) ? 0.3 : 1)) * tk;
-        if (isCh && g.part === "deck" && gn[1] > 0.5) { lum[i] = Math.min(1, (0.45 + 0.75 * pv) * (0.55 + 0.45 * tk)); col[i] = 2; }
+        if (isCh && g.part === "deck" && gn[1] > 0.5) { lum[i] = Math.min(1, (0.2 + 1.1 * pv) * (0.8 + 0.2 * tk)); col[i] = 2; }
         else { lum[i] = v; col[i] = 1; }
         dep[i] = gt; id[i] = -(S.indexOf(g) + 1);
       } else if (p) {
@@ -168,9 +195,9 @@
       } else { lum[i] = 0; col[i] = 3; dep[i] = 1e9; id[i] = 0; }
     }
     // 零件交界：比較遠的那一格壓暗；強調色的光染到旁邊
-    var W = [], A = [], Hh = [], D = [];
+    var W = [], A = [], Hh = [], D = [], Ll = [], lim = st.rows == null ? ROWS : st.rows, LD = leaders(st, Rx, Rz, Ux, Uy, Uz, s);
     for (r = 0; r < ROWS; r++) {
-      var lw = "", la = "", lh = "", ld = "";
+      var lw = "", la = "", lh = "", ld = "", ll = "";
       for (c = 0; c < COLS; c++) {
         i = r * COLS + c; v = lum[i]; var k = col[i];
         if (k !== 3 && id[i] !== 0) {
@@ -182,14 +209,15 @@
           for (var dr = -2; dr <= 2 && !near; dr++) for (var dc = -4; dc <= 4; dc++) { var rr2 = r + dr, cc = c + dc; if (rr2 >= 0 && rr2 < ROWS && cc >= 0 && cc < COLS && col[rr2 * COLS + cc] === 2) { near = 1; break; } }
           if (near && k === 3) { k = 4; v = Math.max(v, 0.14); }
         }
-        var q = Math.pow(Math.min(1, v), 0.8) * (RAMP.length - 1) + (hash(c, r) - 0.5) * 0.7;
+        var q = Math.pow(Math.min(1, v), 0.8) * (RAMP.length - 1) + (hash(c, r) - 0.5) * Math.min(0.7, 0.15 + v * 2.2);
         q = q < 0 ? 0 : q > RAMP.length - 1 ? RAMP.length - 1 : Math.round(q);
-        var chh = RAMP[q];
-        lw += k === 1 ? chh : " "; la += k === 2 ? chh : " "; lh += k === 4 ? chh : " "; ld += k === 3 ? chh : " ";
+        var chh = r < lim ? RAMP[q] : " ";
+        if (LD[i]) { k = 5; chh = LD[i]; }
+        lw += k === 1 ? chh : " "; la += k === 2 ? chh : " "; lh += k === 4 ? chh : " "; ld += k === 3 ? chh : " "; ll += k === 5 ? chh : " ";
       }
-      W.push(lw); A.push(la); Hh.push(lh); D.push(ld);
+      W.push(lw); A.push(la); Hh.push(lh); D.push(ld); Ll.push(ll);
     }
-    return { w: W.join("\n"), a: A.join("\n"), h: Hh.join("\n"), d: D.join("\n") };
+    return { w: W.join("\n"), a: A.join("\n"), h: Hh.join("\n"), d: D.join("\n"), l: Ll.join("\n") };
   }
 
   var api = { render: render, COLS: COLS, ROWS: ROWS, CW: CW, CH: CH };
