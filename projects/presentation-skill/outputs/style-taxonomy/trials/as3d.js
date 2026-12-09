@@ -33,10 +33,10 @@
     // 鍵盤面
     box("deck", "deck", false, 0, 38, 0, 160, 4, 110, "deck");
     // 螢幕：以鍵盤面後緣為軸往後仰
-    box("screen", "deck", false, 0, 42 + 104, 110, 160, 104, 3, "screen", 36 * DEG);
+    box("screen", "deck", false, 0, 42 + 104, 110, 160, 104, 3, "screen", 50 * DEG);
     return P;
   }
-  var LIFT = { base: -84, board: 0, thermal: 60, deck: 150 };   // 拆開到底時各層的位移
+  var LIFT = { base: -92, board: 0, thermal: 72, deck: 178 };   // 拆開到底時各層的位移
 
   function fract(x) { return x - Math.floor(x); }
   // 表面花紋：回傳亮度倍率（1 是原本的亮度，越小越暗）。face：0 上、1 前後、2 左右。
@@ -161,13 +161,13 @@
           // 這一格裡最前面的零件來畫這條線；全空就不畫
           if (front >= 0) {
             if (bits === 15 || bits === 0) {
-              var dk0 = Math.pow(1 - Math.min(1, own >= 0 ? LUM[i] : fl), 0.8);
+              var dk0 = 0.14 + 0.86 * Math.pow(1 - Math.min(1, own >= 0 ? LUM[i] : fl), 0.8);
               ch = RAMP.charAt(Math.max(1, Math.min(RAMP.length - 1, Math.round(dk0 * (RAMP.length - 1)))));
             } else ch = EDGE[bits];
             own = front;
           }
         } else if (own >= 0) {
-          var dk = Math.pow(1 - Math.min(1, LUM[i]), 0.8);
+          var dk = 0.14 + 0.86 * Math.pow(1 - Math.min(1, LUM[i]), 0.8);
           ch = RAMP.charAt(Math.max(1, Math.min(RAMP.length - 1, Math.round(dk * (RAMP.length - 1)))));
         }
         if (own >= 0 && ch !== " ") {

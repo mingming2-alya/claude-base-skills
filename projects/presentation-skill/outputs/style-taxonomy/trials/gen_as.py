@@ -39,7 +39,7 @@ LABELS = [
 ]
 LX = 1130                             # 說明的左緣
 LY0, LSTEP = 300, 172                 # 第一則的頂、每則的間距
-FINAL = dict(yaw=32, pitch=30, explode=1, lit={k[0]: 1 for k in LABELS})
+FINAL = dict(yaw=32, pitch=30, explode=1, scale=1.5, lit={k[0]: 1 for k in LABELS})
 
 
 def leaders():
@@ -65,8 +65,8 @@ CSS = """
 .as3-ttl{position:absolute;left:54px;top:44px;font-weight:700;font-size:58px;line-height:1.2;white-space:nowrap}
 .as3-art{position:absolute;left:%(ax)spx;top:%(ay)spx;width:%(aw)spx;height:%(ah)spx;cursor:grab;touch-action:none}
 .as3-art pre{position:absolute;inset:0;margin:0;font:400 12px/12px "AsMono",monospace;white-space:pre;user-select:none}
-.as3-cold{color:#5F5A51;font-weight:700}
-.as3-hot{color:#B4281F;font-weight:700}
+.as3-cold{color:#48443D;font-weight:700}
+.as3-hot{color:#A81F17;font-weight:700}
 .as3-ink{color:#1C1B19}
 .as3-lab{position:absolute;left:%(lx)spx;width:760px}
 .as3-lab h3{margin:0;font-size:40px;line-height:1.15;font-weight:700}
@@ -86,7 +86,7 @@ CTRL = r"""
   var root=document.currentScript.parentNode, art=root.querySelector('.as3-art');
   var L={hot:art.querySelector('.as3-hot'),cold:art.querySelector('.as3-cold'),ink:art.querySelector('.as3-ink')};
   var ORDER=%(order)s, LEAD=%(leaders)s, FINAL=%(final)s;
-  var st={yaw:FINAL.yaw,pitch:FINAL.pitch,explode:1,lit:FINAL.lit,leaders:LEAD}, raf=0, playing=false;
+  var st={yaw:FINAL.yaw,pitch:FINAL.pitch,explode:1,scale:FINAL.scale,ox:FINAL.ox,oy:FINAL.oy,lit:FINAL.lit,leaders:LEAD}, raf=0, playing=false;
   function draw(){var r=AS3D.render(st);L.hot.textContent=r.hot;L.cold.textContent=r.cold;L.ink.textContent=r.ink;}
   function ease(x){return x<0?0:x>1?1:x*x*(3-2*x);}
   function play(){
@@ -113,7 +113,21 @@ CTRL = r"""
 """
 
 
+def fit(state):
+    """把整台筆電放進畫的範圍中間：先算一次，量出外框，再調位置。"""
+    for _ in range(2):
+        b = bake(dict(state, leaders=[]))
+        rows = [("".join(a if a != " " else c for a, c in zip(h, k))) for h, k in zip(b["hot"].split("\n"), b["cold"].split("\n"))]
+        ys = [i for i, r in enumerate(rows) if r.strip()]
+        xs = [j for r in rows for j, ch in enumerate(r) if ch != " "]
+        state["ox"] = state.get("ox", 70) + (2 + 140) / 2 - (min(xs) + max(xs)) / 2
+        state["oy"] = state.get("oy", 44) + (ROWS - 1) / 2 - (min(ys) + max(ys)) / 2
+        print("外框", min(xs), max(xs), min(ys), max(ys))
+    return state
+
+
 def main():
+    fit(FINAL)
     final = dict(FINAL, leaders=leaders())
     baked = bake(final)
     art_chars = set("".join(baked.values())) - {"\n"}
