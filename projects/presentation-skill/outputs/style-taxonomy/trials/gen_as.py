@@ -115,12 +115,12 @@ CSS = """
 .as4-ttl{position:absolute;left:64px;top:30px;font-weight:700;font-size:52px;line-height:1.2;white-space:nowrap}
 .as4-lab{position:absolute;left:%(lx)spx;width:620px;white-space:nowrap}
 .as4-lab h3{margin:0;font-size:32px;line-height:40px;font-weight:700}
-.as4-lab h3 span{font-weight:400;margin-left:20px;color:#D8D4CB}
+.as4-lab h3 span{font-weight:400;margin-left:20px;color:#D8D4CB;word-spacing:-0.3em}
 .as4-lab p{margin:4px 0 0;display:grid;grid-template-columns:206px auto;align-items:center;font-size:26px;line-height:34px}
 .as4-lab p b{font-size:72px;line-height:76px;font-weight:800;color:#6FE9F5;letter-spacing:-1px}
 .as4-lab p b i{font-style:normal;font-size:40px;letter-spacing:0;margin-left:4px}
 .as4-lab p span{display:block}
-.as4-lab p s{display:block;text-decoration:none;color:#9C988F}
+.as4-lab p s{display:block;text-decoration:none;color:#9C988F;word-spacing:-0.3em}
 .as4-key{position:absolute;left:%(lx)spx;top:1006px;font-size:24px;line-height:32px;white-space:nowrap;color:#9C988F}
 .as4-key b{color:#6FE9F5;font-weight:700}
 .as4-wait .as4-lab,.as4-wait .as4-key,.as4-wait .as4-lead g{visibility:hidden}
@@ -162,7 +162,7 @@ CTRL = r"""
       ORDER.forEach(function(p,i){
         var u=t-(T_FIRST+i*T_EACH); if(u<0)return;
         lit[p]=1; grow[p]=clamp((u-0.4)/0.7); G[p].g.classList.add('on');
-        if(u>1.0)show(p);
+        if(u>1.0){show(p); if(i===0)root.querySelector('.as4-key').classList.add('on');}   // 圖例跟第一項（主機板與點線框）一起出現
       });
       if(t>tClose+D_CLOSE){root.querySelector('.as4-key').classList.add('on');}
       if(t>tClose+D_CLOSE+0.6){playing=false;root.classList.remove('as4-wait');}

@@ -43,13 +43,13 @@
   /* 每種材質有自己的一組字（字階），照量到的墨量由淡到濃；amp 是兩階之間過渡的寬度（1＝完全用機率撒點，桌面的灰塵感；小＝一帶一帶的）。 */
   var MATS = {
     ground: [" .:-", 1.0],                         // 桌面：稀疏的點
-    metal:  [" .-:=+*#%@", 0.14],                     // 機身的金屬：橫向的筆畫
+    metal:  [" .:+*#%@", 0.14],                     // 機身的金屬：橫向的筆畫
     glass:  [" .:;+*", 0.35],                      // 螢幕：點狀的光
-    key:    [" .:=#%@", 0.2],                      // 鍵帽
-    part:   [" .:-=+*#%@", 0.3],                   // 內部零件
-    pouch:  [" .-~=*#%", 0.14],                      // 電芯的鋁箔袋
+    key:    [" .:+*#%@", 0.0],                      // 鍵帽
+    part:   [" .:+*#%@", 0.14],                   // 內部零件
+    pouch:  [" .:+*#%", 0.14],                      // 電芯的鋁箔袋
     fin:    [" .:!|#@", 0.2],                      // 散熱片：直的筆畫
-    blade:  [" .:-=+*#%@", 0.3]                    // 風扇葉片
+    blade:  [" .:+*#%@", 0.14]                    // 風扇葉片
   };
   var MATN = ["ground", "metal", "glass", "key", "part", "pouch", "fin", "blade"], MR = [];
   function ink(ch) { var s = 0; if (ch !== " ") for (var q = 0; q < 6; q++) s += GLYPHS[ch][q]; return s; }
@@ -171,7 +171,7 @@
     var CAM = { D: D, ex: ex, ey: ey, ez: ez, fx: Fx, fy: Fy, fz: Fz, ea: ex * Rx + ez * Rz, eb: ex * Ux + ey * Uy + ez * Uz };
     var CA = accel(S, Rx, 0, Rz, Ux, Uy, Uz, 14, CAM), LA = accel(S, Ax, 0, Az, Bx, By, Bz, 14);
     var FX0 = s / SX, FZ0 = RA * s / SY / Math.max(0.25, Uz), fx = FX0, fz = FZ0;   // 一個取樣點在桌面上大約多寬、多深（mm），越遠越大
-    var n = NX * NY, lum = new Float32Array(n), dep = new Float32Array(n), cls = new Uint8Array(n), mat = new Uint8Array(n), id = new Int16Array(n);
+    var n = NX * NY, lum = new Float32Array(n), dep = new Float32Array(n), cls = new Uint8Array(n), mat = new Uint8Array(n), id = new Int16Array(n), kcov = new Float32Array(n);
     var H = { t: 0, nx: 0, ny: 0, nz: 0 };
 
     function shadow(x, y, z, nx, ny, nz) {         // 回傳被擋住的程度（0 到 1）；外殼散掉的時候它的影子也跟著淡
@@ -210,7 +210,7 @@
       MAT = p.mat;
       switch (p.tex) {
         case "keys":
-          if (ny < 0.5) return 0.62;
+          if (ny < 0.5) return 0.98;
           if (z > 2 && z < 94 && Math.abs(x) < 136) { MAT = 3; v = (z < 4 || z > 92 || Math.abs(x) > 133.8) ? 0 : keys(x, z, fx, fz); return 0.03 + v * 0.5; }
           if (z > -90 && z < -20 && Math.abs(x) < 54) { e = Math.min(54 - Math.abs(x), Math.min(z + 90, -20 - z)); return e < 4.2 ? 0.06 : 0.44; }   // 觸控板：一圈細邊、裡面略暗
           return 0.62;
@@ -222,7 +222,7 @@
           if (Math.abs(x) > 140 || v > 187 || v < 11) return -0.02;                   // 黑邊
           e = (v - 96) * 0.82 + x * 0.55;                                              // 一道斜的反光，兩邊柔柔地淡掉
           return -(0.025 + 0.4 * Math.exp(-(e - 44) * (e - 44) / 1500) + 0.2 * Math.exp(-(e + 44) * (e + 44) / 300));   // 負值＝不吃主光
-        case "wall": return 0.62;
+        case "wall": return 0.98;
         case "floor":
           if (ny < 0.5) return 0.78;
           return 0.06;
@@ -259,7 +259,7 @@
       var d = nx * L0 + ny * L1 + nz * L2; if (d < 0) d = 0;
       if (d > 0) d *= 1 - (isCh(p) ? 0.3 : 0.78) * shadow(x, y, z, nx, ny, nz);
       var pool = 0.16 + 1.0 * Math.exp(-((x + 60) * (x + 60) + (z + 70) * (z + 70)) / 24000);
-      if (MAT === 1 || MAT === 5) k *= 0.84 + 0.32 * (0.6 * vn(x / 26 + 40, z / 5 + 40) + 0.4 * vn(x / 7 + 90, z / 8 + 90));   // 金屬的髮絲紋、鋁箔袋的皺摺
+      if (MAT === 1 || MAT === 5) k *= 0.84 + 0.32 * (0.6 * vn(x / 26 + 40, z / 5 + 40) + 0.4 * vn(x / 7 + 90, z / 8 + 90));   // 金屬與鋁箔袋表面緩慢的明暗起伏
       if (isCh(p) && pool < 0.75) pool = 0.75;      // 講到的零件自己帶一點光，不會因為離光圈遠就暗掉
       var v = k * ((isCh(p) ? 0.22 : 0.1) + 1.15 * d * pool);
       if (p.part === "deck" && ny > 0.5) v *= 0.55 + 0.45 * sstep(98, 70, z);   // 轉軸附近暗一點：螢幕擋住了一部分的光
@@ -274,6 +274,7 @@
         var cc = sc >> 1, sx = ((sc + 0.5) / SX - 0.5 - st.ox) * s;
         var ox = ex, oy = ey, oz = ez, dx = Fx * D + Rx * sx + Ux * sy, dy = Fy * D + Uy * sy, dz = Fz * D + Rz * sx + Uz * sy, dl = Math.sqrt(dx * dx + dy * dy + dz * dz);
         dx /= dl; dy /= dl; dz /= dl;
+        kcov[i] = -1;
         res_o = null; res_g = null; res_t = dy < -1e-6 ? -oy / dy : 1e9; res_gt = 1e9; pn0 = 0; pn1 = 1; pn2 = 0;
         list = look(CA, sx, sy);
         if (list) for (j = 0; j < list.length; j++) {
@@ -287,15 +288,19 @@
         if (g) {
           fx = FX0 * res_gt / D; fz = FZ0 * res_gt / D;
           hx = ox + dx * res_gt; hy = oy + dy * res_gt; hz = oz + dz * res_gt;
-          var up = null, kc = 0;
-          if (g.part === "deck" && gn1 > 0.5 && E < 1) {                  // 鍵盤面底下是改過的零件：上面的鍵帽（整顆）染成冰藍
-            if (hz > 4 && hz < 92 && Math.abs(hx) < 133.8) { kc = keys(hx, hz, fx, fz); up = kc > 0.02 ? under(KCX, KCZ) : null; }
-            else if (!(hz > 2 && hz < 94 && Math.abs(hx) < 136)) { up = under(hx, hz); kc = -1; }
+          var up = null, kc = 0, zone = 0;
+          if (g.part === "deck" && gn1 > 0.5 && E < 1) {
+            if (hz > 2 && hz < 94 && Math.abs(hx) < 136) {                // 鍵盤井：鍵帽整顆同一個亮度（照鍵帽中心的受光），鍵縫全黑；底下是改過的零件，整顆變冰藍
+              zone = 1; kc = (hz < 4 || hz > 92 || Math.abs(hx) > 133.8) ? 0 : keys(hx, hz, fx, fz);
+              up = kc > 0 ? under(KCX, KCZ) : null;
+            } else up = under(hx, hz);                                    // 鍵盤井以外的金屬面：底下是改過的零件（加深的那條電池）就直接透出冰藍
           }
-          if (up) {
-            v = xlum(up, hx, hz);
-            if (kc < 0) { lum[i] = 0.16 + 0.8 * v; mat[i] = up.mat; } else { lum[i] = 0.03 + kc * (0.14 + 0.8 * v); mat[i] = 3; }   // 暗的零件（電路板、風扇外殼）鍵是暗藍，亮的鍵是亮藍
-            cls[i] = 2; dep[i] = res_gt; id[i] = -(S.indexOf(g) + 1);
+          if (zone) {
+            kcov[i] = kc; mat[i] = 3; dep[i] = res_gt; id[i] = -(S.indexOf(g) + 1);
+            if (up) { lum[i] = up.tex === "fan" && xlum(up, hx, hz) < 0.2 ? 0.3 : 0.74; cls[i] = 2; }     // 風扇只亮圓的那一塊，外殼的四個角暗一階
+            else { v = 0.16 + Math.exp(-((KCX + 60) * (KCX + 60) + (KCZ + 70) * (KCZ + 70)) / 24000); lum[i] = 0.5 * (0.1 + 1.15 * L1 * v) * (0.55 + 0.45 * sstep(98, 70, KCZ)); cls[i] = 1; }
+          } else if (up) {
+            lum[i] = 0.74; mat[i] = 3; cls[i] = 2; dep[i] = res_gt; id[i] = -(S.indexOf(g) + 1);
           } else {
             GL = 0; v = shade(g, hx, hy, hz, gn0, gn1, gn2); cls[i] = 1; mat[i] = MAT; dep[i] = res_gt; id[i] = -(S.indexOf(g) + 1);
             if (GL) {                                // 螢幕是黑玻璃：照出鍵盤（冰藍的鍵也照得到）
@@ -349,6 +354,7 @@
         var q0 = proj(seg[j][0], gy, seg[j][1]), q1 = proj(seg[j][2], gy, seg[j][3]);
         var px0 = q0[0] / SX * CW, py0 = q0[1] / SY * CH, px1 = q1[0] / SX * CW, py1 = q1[1] / SY * CH, len = Math.sqrt((px1 - px0) * (px1 - px0) + (py1 - py0) * (py1 - py0));
         for (; gone <= len; gone += 8.5, gn++) {
+          if (E < 0.5 && gone > 52 && gone < len - 52) continue;      // 外殼在的時候只留四個角（鍵盤面上已經有很多東西）
           var qc = Math.round((px0 + (px1 - px0) * gone / len) / CW - 0.5), qr = Math.round((py0 + (py1 - py0) * gone / len) / CH - 0.5);
           if (qc >= 0 && qc < COLS && qr >= 0 && qr < ROWS && GH[qr * COLS + qc] !== "\u2022") GH[qr * COLS + qc] = gn & 1 ? " " : "\u2022";
         }
@@ -367,8 +373,10 @@
         V[j] = v; sum += v; if (v > mx) mx = v; if (v < mn) mn = v;
       }
       var avg = sum / NS, cb = 1, kd = k;
-      var ch = null, lev = avg;
-      if (sil && k !== 0 && cnt[k] < NS) {             // 輪廓：不另外描字。這一格裡東西佔幾成，字就淡幾成（顏色的深淺照東西本身）
+      var ch = null, lev = avg, kn = 0, ks = 0, kl = 0;
+      for (j = 0; j < NS; j++) { i = (r * SY + (j >> 1)) * NX + c * SX + (j & 1); if (kcov[i] >= 0) { kn++; ks += kcov[i]; kl += V[j]; } }
+      if (kn * 2 >= NS) { if (ks / kn < 0.5) { chs[r * COLS + c] = " "; kind[r * COLS + c] = k; continue; } avg = lev = kl / kn; }   // 鍵盤：這一格過半是鍵帽才有字，否則留黑
+      else if (sil && k !== 0 && cnt[k] < NS) {             // 輪廓：不另外描字。這一格裡東西佔幾成，字就淡幾成（顏色的深淺照東西本身）
         var s2 = 0;
         for (j = 0; j < NS; j++) { i = (r * SY + (j >> 1)) * NX + c * SX + (j & 1); if (cls[i] === k) s2 += V[j]; }
         lev = s2 / cnt[k]; avg = s2 / NS;
