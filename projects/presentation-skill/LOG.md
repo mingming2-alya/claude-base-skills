@@ -2460,3 +2460,4 @@
 - **沒有達標**：使用者定的門檻是獨立審查 8.5 分、最多三輪。三輪用完，最高 7.5。模型沒有把它說成達標；發布時在頁面說明裡寫明三輪的分數。
 - **用量**：三次審查子代理合計約 38 萬 token（12、12、14 萬）。
 - **同步的檔案**：`STATUS.md`、`LOG.md`、`outputs/style-taxonomy/trials/`（`as3d.js`、`gen_as.py`、`as.html`、`build.py`、`index.html`、`vendor/jetbrains-mono-*.woff2`、`vendor/jetbrains-mono-LICENSE.txt`）。已發布到「招牌頁試作」（ASCII 放在最上面）。
+- **表單回覆（2026-12-09）**：下一步＝「我先看，再說哪裡不行」；招牌頁以**電腦或投影**為準（維持現在的字級與細節，不為手機把字放大）。「自由旋轉要不要補回來」她跳過沒答，仍未決定，目前維持拿掉。
