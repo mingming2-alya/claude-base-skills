@@ -15,18 +15,18 @@ from fontTools.ttLib import TTFont
 from PIL import Image, ImageDraw, ImageFont
 
 K = 8                                   # 放大倍數
-CW, CH, SIZE = 8, 16, 13.3333
+CW, CH, SIZE = 8, 13, 13.3333
 CHARS = "".join(chr(c) for c in range(33, 127))
 
 
 def main():
-    f = TTFont("vendor/jetbrains-mono-latin-700-normal.woff2")
+    f = TTFont("vendor/jetbrains-mono-latin-800-normal.woff2")
     f.flavor = None
     buf = io.BytesIO()
     f.save(buf)
     buf.seek(0)
     font = ImageFont.truetype(buf, round(SIZE * K))
-    base = (-0.8 + 1.02 * SIZE) * K     # 半行距 (16 − 1.32×13.3333)/2 = −0.8
+    base = ((CH - 1.32 * SIZE) / 2 + 1.02 * SIZE) * K     # 半行距 (行高 − 1.32×字級)/2
     out = {}
     for ch in CHARS:
         im = Image.new("L", (CW * K, CH * K), 0)
