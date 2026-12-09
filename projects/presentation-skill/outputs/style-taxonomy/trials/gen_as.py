@@ -119,7 +119,9 @@ CTRL = r"""
   var st={yaw:0,pitch:0,obl:1,explode:1,scale:FINAL.scale,ox:FINAL.ox,oy:FINAL.oy,lit:FINAL.lit,leaders:LEAD}, raf=0, playing=false;
   function draw(){var r=AS3D.render(st);L.hot.textContent=r.hot;L.line.textContent=r.line;L.cold.textContent=r.cold;L.ink.textContent=r.ink;}
   function ease(x){return x<0?0:x>1?1:x*x*(3-2*x);}
-  function obl(){return Math.max(0,1-(Math.abs(st.yaw)+Math.abs(st.pitch))/26);}
+  // 轉動的姿勢：正面時用斜投影；轉開之後斜投影慢慢退掉，換成真的從上面往下看 30 度
+  var tilt=0;
+  function pose(yaw,tl){st.yaw=yaw;tilt=tl;var o=Math.max(0,1-Math.abs(yaw)/26);st.obl=o;st.pitch=30*(1-o)+tl;}
   var T_TURN=3.0, T_OPEN=3.2, T_FIRST=6.8, T_EACH=1.9;
   function play(){
     cancelAnimationFrame(raf);playing=true;root.classList.add('as3-wait');
@@ -127,18 +129,18 @@ CTRL = r"""
     var t0=performance.now();
     (function step(now){
       var t=(now-t0)/1000, lit={};
-      var k=1-ease(t/T_TURN); st.yaw=38*k; st.pitch=30*k; st.obl=obl();
+      pose(38*(1-ease(t/T_TURN)),0);
       st.explode=ease((t-T_OPEN)/3.0);
       ORDER.forEach(function(p,i){ if(t>T_FIRST+i*T_EACH){lit[p]=1;root.querySelector('.as3-lab[data-part="'+p+'"]').classList.add('on');} });
       st.lit=lit; draw();
-      if(t<T_FIRST+ORDER.length*T_EACH) raf=requestAnimationFrame(step); else {playing=false;st.lit=FINAL.lit;st.yaw=0;st.pitch=0;st.obl=1;root.classList.remove('as3-wait');draw();}
+      if(t<T_FIRST+ORDER.length*T_EACH) raf=requestAnimationFrame(step); else {playing=false;st.lit=FINAL.lit;pose(0,0);root.classList.remove('as3-wait');draw();}
     })(t0);
   }
   var sc=root.closest('.scale');
   if(sc&&window.MutationObserver){new MutationObserver(function(){if(sc.classList.contains('play')&&!playing)play();}).observe(sc,{attributes:true,attributeFilter:['class']});}
   var drag=null;
-  art.addEventListener('pointerdown',function(e){if(playing)return;drag={x:e.clientX,y:e.clientY,yaw:st.yaw,pitch:st.pitch};art.setPointerCapture(e.pointerId);});
-  art.addEventListener('pointermove',function(e){if(!drag)return;st.yaw=Math.max(-70,Math.min(70,drag.yaw+(e.clientX-drag.x)*0.35));st.pitch=Math.max(0,Math.min(60,drag.pitch+(e.clientY-drag.y)*0.25));st.obl=obl();cancelAnimationFrame(raf);raf=requestAnimationFrame(draw);});
+  art.addEventListener('pointerdown',function(e){if(playing)return;drag={x:e.clientX,y:e.clientY,yaw:st.yaw,tilt:tilt};art.setPointerCapture(e.pointerId);});
+  art.addEventListener('pointermove',function(e){if(!drag)return;pose(Math.max(-75,Math.min(75,drag.yaw+(e.clientX-drag.x)*0.35)),Math.max(-8,Math.min(30,drag.tilt+(e.clientY-drag.y)*0.2)));cancelAnimationFrame(raf);raf=requestAnimationFrame(draw);});
   art.addEventListener('pointerup',function(){drag=null;});
   art.addEventListener('pointercancel',function(){drag=null;});
 })();
