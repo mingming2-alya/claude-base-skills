@@ -1,36 +1,36 @@
-/* 拆解製圖・ASCII 字元圖：筆電拆解的字元畫（第五版，格點畫法）。瀏覽器與 Node 共用。內容為虛構。
+/* 拆解製圖・ASCII 字元圖：筆電拆解的字元畫（格點畫法，第三輪）。瀏覽器與 Node 共用。內容為虛構。
  *
  * 畫法：零件是對齊格點的方塊，用字元畫自己的斜投影畫出來。
  *   u ＝往右幾欄（1 欄 = 3 mm）　v ＝往上幾列（1 列 = 6 mm）　w ＝往後幾排（1 排 = 10 mm）
  *   往後 1 排 ＝ 畫面上往左 1 欄、往上 1 列，所以深度方向的稜線剛好是一列一個「\」。
  *   （往左斜是為了讓右邊乾淨：側面都在左邊，引線往右拉不會穿過別的零件。）
  *   欄 = OX + u − w；高度 y = v + w 的橫線，是第 R0 − y 列的「_」（底線在那一列的下緣）。
- * 方塊的畫法照字元畫的老規矩（下面是寬 7、高 2、深 2 的樣子）：
- *       _______
- *      |\      \
- *      | \______\
- *      \ |      |
- *       \|______|
+ * 方塊三個面各一種深淺：上面留白（或畫零件自己的細節）、正面用「=」、左側面用「#」。
+ *        ________
+ *       |\       \
+ *       |#\_______\
+ *       \##|=======|
+ *        \#|=======|
  * 由後往前、由下往上一個一個蓋上去（後畫的蓋掉先畫的），所以被擋住的線不會露出來。
  *
  * 圖層（一格只屬於一層，各層各自一個 <pre>，顏色與粗細在頁面的 CSS 裡）：
- *   cold 沿用零件的外形線（灰、粗）　faint 沿用零件的細節（灰、細）
- *   line 改過零件的外形線（深紅、粗）　hot 改過零件的細節與填色（紅、細）
- *   ink 還沒講到的零件的外形線（墨、粗）　inkd 還沒講到的細節、引線（墨、細）
- *   coldi、linei 是同色的細線：面與面之間的稜線用細的，只有輪廓用粗的（製圖的規矩）
+ *   cold 沿用零件的輪廓與側面（灰、粗）　coldi 沿用零件面與面之間的稜線（灰、細）　faint 沿用零件的細節與正面（淡灰、細）
+ *   line 改過零件的輪廓與側面（深紅、粗）　linei 改過零件的稜線（深紅、細）　hot 改過零件的細節與正面（紅）
+ *   ink 還沒講到的零件的輪廓與側面（墨、粗）　inkd 還沒講到的稜線與細節、黑色引線（墨、細）
+ *   lead 灰色引線
  *
  * 狀態 st：
- *   l1 內部零件離底蓋幾列（0 合著，7 拆開）　l2 鍵盤面離底蓋幾列（0 合著，31 拆開）
- *   bd 主機板前緣退後幾排（0 上一代，2 這一代）　bt 電池後緣加深幾排（0 上一代，2 這一代）
- *   pull 電池往前拉開幾排（0 合著，3 拆開）　fan 第二顆風扇在不在　lit 哪些零件已經講到（變紅）　lead 每條引線畫出幾格　rows 只印出前幾列（列印進場用）
+ *   l1 內部零件離底蓋幾列（0 貼著，8 拆開）　l2 鍵盤面離內部零件幾列（0 貼著，32 拆開）　pull 電池往前拉開幾排（0，5）
+ *   bs 主機板縮了幾步（0 上一代，3 這一代）　fan 第二顆風扇在不在　bt 電池後緣加深幾排（0 上一代，2 這一代）
+ *   lit 哪些零件已經講到（變紅）　lead 每條引線畫出幾格　rows 只印出前幾列（列印進場用）
  */
 (function (root) {
   "use strict";
   var COLS = 145, ROWS = 60, CW = 8, CH = 16;
-  var OX = 23, R0 = 58;
-  var COLD = 1, FAINT = 2, LINE = 3, HOT = 4, INK = 5, INKD = 6, COLDI = 7, LINEI = 8;
-  var NAMES = ["", "cold", "faint", "line", "hot", "ink", "inkd", "coldi", "linei"];
-  var INNER = [0, COLDI, 0, LINEI, 0, INKD, 0, 0, 0];   // 外形線的層 → 同色的細線層
+  var OX = 23, R0 = 59;
+  var COLD = 1, FAINT = 2, LINE = 3, HOT = 4, INK = 5, INKD = 6, COLDI = 7, LINEI = 8, LEADG = 9;
+  var NAMES = ["", "cold", "faint", "line", "hot", "ink", "inkd", "coldi", "linei", "lead"];
+  var INNER = [0, COLDI, 0, LINEI, 0, INKD];   // 輪廓的層 → 同色的細線層
   var ch, ly;
 
   function clear() { ch = new Array(COLS * ROWS); ly = new Uint8Array(COLS * ROWS); for (var i = 0; i < ch.length; i++) ch[i] = " "; }
@@ -43,31 +43,27 @@
   function row(y) { return R0 - y; }
   function col(u, w) { return OX + u - w; }
 
-  /* 方塊。o = {u0,u1,v0,v1,w0,w1, L 外形線的層, F 細節的層, top(u,w) 上面的花紋, front 正面的字, side 側面的字} */
+  /* 方塊。o = {u0,u1,v0,v1,w0,w1, L 輪廓的層, F 細節的層, top(u,w) 上面的花紋, noback 不畫後緣（給截斷的零件）} */
   function box(o) {
     var cl = col(o.u0, o.w0), cr = col(o.u1, o.w0), yb = o.v0 + o.w0, yt = o.v1 + o.w0;
-    var D = o.w1 - o.w0, H = o.v1 - o.v0, W = o.u1 - o.u0, L = o.L, F = o.F || L, k, c, y, m, s;
+    var D = o.w1 - o.w0, H = o.v1 - o.v0, W = o.u1 - o.u0, L = o.L, F = o.F, I = INNER[L] || L, k, c, y, m, s;
     // 清空：正面、上面、左側面
     for (y = yb; y < yt; y++) for (c = cl; c <= cr; c++) put(c, row(y), " ");
     for (k = 0; k < D; k++) for (c = cl - k; c <= cr - k; c++) put(c, row(yt + k), " ");
-    if (H > 0) for (y = yb; y < yt + D; y++) for (m = 1; m <= D; m++) {
+    for (y = yb; y < yt + D; y++) for (m = 1; m <= D; m++) {
       if ((m >= Math.max(1, y - yt + 1) && m <= Math.min(D - 1, y - yb)) || (m === y - yb + 1) || (m === D && y >= yb + D)) put(cl - m, row(y), " ");
     }
-    // 面
+    // 面：上面的花紋、正面「=」、左側面「#」
     if (o.top) for (k = 1; k < D; k++) for (c = 1; c < W; c++) { s = o.top(o.u0 + c, o.w0 + k); if (s && s !== " ") put(cl - k + c, row(yt + k), s, F); }
-    if (o.front) for (y = yb + 1; y < yt; y++) for (c = cl + 1; c < cr; c++) put(c, row(y), o.front, F);
-    if (o.side && H > 0) for (y = yb; y < yt + D; y++) for (m = Math.max(1, y - yt + 1); m <= Math.min(D - 1, y - yb); m++) put(cl - m, row(y), o.side, F);
+    for (y = yb; y < yt; y++) for (c = cl + 1; c < cr; c++) put(c, row(y), "=", F);
+    for (y = yb; y < yt + D; y++) for (m = Math.max(1, y - yt + 1); m <= Math.min(D - 1, y - yb); m++) put(cl - m, row(y), "#", L);
     // 線：輪廓粗，面與面之間的稜線細
-    var I = H > 0 ? (INNER[L] || L) : L;
-    if (H > 0) {
-      for (c = cl + 1; c < cr; c++) put(c, row(yb), "_", L);
-      for (y = yb; y < yt; y++) { put(cl, row(y), "|", I); put(cr, row(y), "|", L); }
-      for (k = 0; k < D; k++) put(cl - 1 - k, row(yb + k), "\\", L);
-      for (y = yb + D; y < yt + D; y++) put(cl - D, row(y), "|", L);
-    }
+    for (y = yb; y < yt; y++) { put(cl, row(y), "|", I); put(cr, row(y), o.round ? ")" : "|", L); }
+    for (k = 0; k < D; k++) put(cl - 1 - k, row(yb + k), "\\", L);
+    for (y = yb + D; y < yt + D; y++) put(cl - D, row(y), "|", L);
     for (c = cl + 1; c < cr; c++) put(c, row(yt), "_", I);
     for (k = 0; k < D; k++) { put(cl - k, row(yt + k), "\\", I); put(cr - k, row(yt + k), "\\", L); }
-    for (c = cl - D + 1; c <= cr - D; c++) put(c, row(yt + D), "_", L);
+    if (!o.noback) for (c = cl - D + 1; c <= cr - D; c++) put(c, row(yt + D), "_", L);
   }
   /* 貼在面上的平行四邊形（不清空底下）。 */
   function flat(u0, u1, w0, w1, v, L, fill, F) {
@@ -77,49 +73,42 @@
     for (k = 0; k < D; k++) { put(cl - k, row(yt + k), "\\", L); put(cr - k, row(yt + k), "\\", L); }
     for (c = cl - D + 1; c <= cr - D; c++) put(c, row(yt + D), "_", L);
   }
-  /* 寫在面上的一串字，從 (u, w) 那一格往右。「~」是擦掉那一格。 */
-  function text(u, v, w, s, l) { for (var i = 0; i < s.length; i++) put(col(u, w) + i, row(v + w), s[i] === "~" ? " " : s[i], l); }
+  /* 寫在面上的一串字，從 (u, w) 那一格往右。「~」是擦掉那一格，空白不動。 */
+  function text(u, v, w, s, l) { for (var i = 0; i < s.length; i++) if (s[i] !== " ") put(col(u, w) + i, row(v + w), s[i] === "~" ? " " : s[i], l); }
 
-  /* 鍵盤每一排的鍵的邊界（u），由前排到後排；每排深 2。 */
+  /* 鍵盤每一排的鍵的邊界（u），由前排到後排；每排深 2。只畫得到前三排，後面截斷。 */
   var KEYS = [
     [8, 15, 21, 28, 62, 69, 76, 81, 87, 92],
     [8, 21, 27, 33, 39, 45, 51, 57, 63, 69, 75, 81, 92],
-    [8, 18, 24, 30, 36, 42, 48, 54, 60, 66, 72, 78, 92],
-    [8, 17, 23, 29, 35, 41, 47, 53, 59, 65, 71, 77, 83, 92],
-    [8, 14, 20, 26, 32, 38, 44, 50, 56, 62, 68, 74, 80, 86, 92]
+    [8, 18, 24, 30, 36, 42, 48, 54, 60, 66, 72, 78, 92]
   ];
-  var KW0 = 8;
+  var KW0 = 8, CUT = 14;
 
-  /* 風扇：圓在這種畫法下是一個往左上斜的橢圓。這一塊是手排的，寫的時候不斜，畫的時候每往後一排左移一欄。
-     由後排到前排，寬 23（外殼的內側）。 */
+  /* 風扇（離心扇）：外圈是一個往左上斜的橢圓，裡面一圈彎葉片，中間是軸。手排的；寫的時候不斜，
+     畫的時候每往後一排左移一欄。由後排到前排，寬 23（外殼的內側）。「b」是葉片：左邊那顆畫「(」，右邊那顆畫「)」，兩顆對轉。 */
   var FAN = [
     "        _______        ",
-    "     .-'       '-.     ",
-    "   .'             '.   ",
-    "  (                 )  ",
-    "   '.             .'   ",
-    "     '-._______.-'     "
+    "     .-' b b b '-.     ",
+    "   .' b b b b b b '.   ",
+    "  ( b b b (o) b b b )  ",
+    "   '. b b b b b b .'   ",
+    "     '-._b_b_b_.-'     "
   ];
-  var BLADE = [
-    "                       ",
-    "           \\ |         ",
-    "           \\|          ",
-    "      -----o-----      ",
-    "          |\\           ",
-    "         | \\           "
-  ];
-  function fan(u0, v, ring, blade) {
+  function fan(u0, v, ring, blade, glyph) {
     for (var j = 0; j < FAN.length; j++) {
       var w = 18 - j;
       for (var i = 0; i < 23; i++) {
-        if (BLADE[j][i] !== " ") put(col(u0 + 1 + i, w), row(v + w), BLADE[j][i], blade);
-        else if (FAN[j][i] !== " ") put(col(u0 + 1 + i, w), row(v + w), FAN[j][i], ring);
+        var s = FAN[j][i];
+        if (s === " ") continue;
+        if (s === "b") put(col(u0 + 1 + i, w), row(v + w), glyph, blade);
+        else if (j === 3 && i >= 10 && i <= 12) put(col(u0 + 1 + i, w), row(v + w), s, blade);
+        else put(col(u0 + 1 + i, w), row(v + w), s, ring);
       }
     }
   }
 
-  /* 引線：從零件上的一點拉到右邊，停在右邊那一則說明的高度。路徑是一格一格的；遇到外形線就讓它（不蓋掉）。
-     每條引線只走空的地方：主機板的從後緣往上，走內部零件與鍵盤面之間的空隙。 */
+  /* 引線：從零件面上的一點拉到右邊，停在右邊那一則說明的高度。路徑是一格一格的；遇到線就讓它（不蓋掉）。
+     每條引線只走空的地方：主機板的從後緣往上，走內部零件與鍵盤面之間的空隙；其餘四條都是一條橫線。 */
   function path(c, r, segs) {
     var out = [[c, r, "o"]], i, j;
     c++;
@@ -131,20 +120,19 @@
     return out;
   }
   var LEAD = {
-    screen: path(96, 3, [["_", 48]]),
-    deck: path(108, 13, [["_", 36]]),
-    board: path(70, 31, [["/", 3], ["_", 52], ["/", 8], ["_", 11]]),
-    fan: path(105, 37, [["_", 14], ["/", 5], ["_", 20]]),
-    batt: path(111, 44, [["_", 33]]),
-    base: path(118, 56, [["_", 26]])
+    deck: path(109, 18, [["_", 35]]),
+    board: path(63, 30, [["/", 3], ["_", 78]]),
+    fan: path(96, 36, [["_", 48]]),
+    batt: path(108, 47, [["_", 36]]),
+    base: path(113, 56, [["_", 31]])
   };
-  var OLD = { screen: 1, deck: 1, base: 1 };
+  var OLD = { deck: 1, base: 1 };
   function leader(p, n) {
     var cells = LEAD[p];
     for (var i = 0; i < cells.length && i < n; i++) {
       var g = get(cells[i][0], cells[i][1]);
       if (g === "|" || g === "/" || g === "\\") continue;
-      put(cells[i][0], cells[i][1], cells[i][2], OLD[p] ? FAINT : INKD);
+      put(cells[i][0], cells[i][1], cells[i][2], OLD[p] ? LEADG : INKD);
     }
   }
 
@@ -155,77 +143,70 @@
     function LL(p) { return lit[p] ? LINE : INK; }
     function FF(p) { return lit[p] ? HOT : INKD; }
 
-    /* ── 底蓋（沿用）：薄板，從上面看是空的 ── */
-    box({ u0: 0, u1: 100, v0: 0, v1: 1, w0: 0, w1: 20, L: COLD, F: FAINT });
+    /* ── 底蓋（沿用）：薄板 ── */
+    box({ u0: 0, u1: 100, v0: 0, v1: 1, w0: 0, w1: 20, L: COLD, F: FAINT, round: 1,
+      top: function (u, w) { return (u + 2 * w) % 4 === 0 ? "." : " "; } });
 
-    /* ── 內部零件：同一個平面，高 1。前半是電池，後半由左到右是風扇、主機板、風扇 ── */
+    /* ── 內部零件：同一個平面，高 2。前半是電池，後半由左到右是風扇、主機板、風扇 ── */
     v = 1 + st.l1;
-    var bw = 9 + (st.bd || 0);            // 主機板的前緣（上一代 9，這一代 11）
+    var bs = st.bs || 0;
+    var bu = [97, 87, 77, 67][bs];        // 主機板的右緣（上一代 97，這一代 67）
+    var bw = [9, 10, 11, 11][bs];         // 主機板的前緣（上一代 9，這一代 11）
     var tw = 7 + (st.bt || 0);            // 電池的後緣（上一代 7，這一代 9）
+    var pw = st.pull || 0;
+
+    // 主機板縮小空出來的位置：上一代的範圍用虛線留在原地（畫在零件的底面那一層）
+    if (bs > 0) {
+      var gl = col(33, 9), gr = col(97, 9);
+      for (k = 0; k < 2; k++) for (c = gl - k; c <= gr - k; c++) put(c, row(v + 9 + k), " ");
+      for (k = 0; k < bw - 9; k++) { put(gl - k, row(v + 9 + k), "\\", FF("board")); }
+      for (k = 0; k < 10; k++) if (k < 2 || k % 2 === 0) put(gr - k, row(v + 9 + k), "\\", FF("board"));
+      for (c = gl + 2; c < gr; c += 2) put(c, row(v + 9), "_", FF("board"));
+      for (c = col(bu, 19) + 2; c <= col(97, 19); c += 2) put(c, row(v + 19), "_", FF("board"));
+    }
     // 左風扇（沿用）
-    box({ u0: 4, u1: 28, v0: v, v1: v + 1, w0: 11, w1: 19, L: COLD, F: FAINT });
-    fan(4, v + 1, COLD, FAINT);
-    text(6, v + 1, 12, "+", FAINT); text(26, v + 1, 12, "+", FAINT);
+    box({ u0: 3, u1: 27, v0: v, v1: v + 2, w0: 11, w1: 19, L: COLD, F: FAINT });
+    fan(3, v + 2, COLD, FAINT, "(");
+    text(5, v + 2, 12, "+", FAINT); text(25, v + 2, 12, "+", FAINT);
     // 主機板
-    box({ u0: 31, u1: 69, v0: v, v1: v + 1, w0: bw, w1: 19, L: LL("board"), F: FF("board") });
-    flat(45, 55, 15, 18, v + 1, FF("board"), "#");
-    text(34, v + 1, 14, "[::::::::::]", FF("board"));
-    text(34, v + 1, 13, "[::::::::::]", FF("board"));
-    text(53, v + 1, 14, "[========o]", FF("board"));
-    text(53, v + 1, 13, "[]  []  [#]", FF("board"));
-    text(35, v + 1, 16, "[##]", FF("board"));
-    if (bw <= 11) { text(33, v + 1, 12, "+", FF("board")); text(67, v + 1, 12, "+", FF("board")); }
-    text(33, v + 1, 18, "+", FF("board"));
-    text(60, v + 1, 16, "[##]", FF("board"));
+    box({ u0: 33, u1: bu, v0: v, v1: v + 2, w0: bw, w1: 19, L: LL("board"), F: FF("board") });
+    flat(45, 55, 15, 18, v + 2, FF("board"), "#");
+    text(35, v + 2, 14, "[::::::]", FF("board"));
+    text(35, v + 2, 13, "[::::::]", FF("board"));
+    text(55, v + 2, 14, "[=====o]", FF("board"));
+    text(55, v + 2, 13, "[] [] [#]", FF("board"));
+    text(37, v + 2, 16, "[##]", FF("board"));
+    text(60, v + 2, 16, "[##]", FF("board"));
+    text(35, v + 2, 18, "+", FF("board")); text(bu - 2, v + 2, 18, "+", FF("board"));
+    if (bw < 11) text(35, v + 2, bw + 1, "+", FF("board")); else text(35, v + 2, 12, "+", FF("board"));
+    for (u = 70; u + 8 < bu; u += 10) { text(u, v + 2, 16, "[##]", FF("board")); text(u, v + 2, 14, "[::::]", FF("board")); text(u, v + 2, 12, "[] [#]", FF("board")); }
     // 右風扇（這一代新增）
     if (st.fan) {
-      box({ u0: 72, u1: 96, v0: v, v1: v + 1, w0: 11, w1: 19, L: LL("fan"), F: FF("fan") });
-      fan(72, v + 1, LL("fan"), FF("fan"));
-      text(74, v + 1, 12, "+", FF("fan"));
+      box({ u0: 73, u1: 97, v0: v, v1: v + 2, w0: 11, w1: 19, L: LL("fan"), F: FF("fan") });
+      fan(73, v + 2, LL("fan"), FF("fan"), ")");
+      text(75, v + 2, 12, "+", FF("fan")); text(95, v + 2, 12, "+", FF("fan"));
     }
     // 導熱管：左邊沿用，右邊新增
-    for (u = 25; u < 45; u++) put(col(u, 17), row(v + 1 + 17), "=", FAINT);
-    if (st.fan) for (u = 56; u < 76; u++) put(col(u, 17), row(v + 1 + 17), "=", FF("fan"));
-    // 主機板退後空出來的那一段：上一代的前緣用虛線留著
-    if (st.bd >= 1) {
-      c = col(31, 9); k = col(69, 9);
-      put(c, row(v + 9), "|", FF("board")); put(k, row(v + 9), "|", FF("board"));
-      for (u = c + 2; u < k - 1; u += 2) put(u, row(v + 9), "_", FF("board"));
-      if (st.bd >= 2) {
-        put(c, row(v + 10), "\\", FF("board")); put(k, row(v + 10), "\\", FF("board"));
-        for (u = c + 2; u < k - 1; u += 2) put(u, row(v + 10), "_", FF("board"));
-        for (u = 0; u < 10; u++) put(c + 15 + u, row(v + 9), "  -20 mm  "[u], LL("board"));
-      }
-    }
-    // 電池：拆開時往前拉 pull 排；後面多出來的兩排用「#」填滿
-    var pw = st.pull || 0;
-    box({ u0: 4, u1: 96, v0: v, v1: v + 1, w0: 1 - pw, w1: tw - pw, L: LL("batt"), F: FF("batt"),
-      top: function (u, w) { return w + pw >= 7 ? "#" : (u === 27 || u === 50 || u === 73) ? "\\" : " "; } });
-    if (tw >= 9) text(43, v + 1, 8 - pw, "~+20 mm~", LL("batt"));
-    text(36, v + 1, 4 - pw, tw >= 9 ? "72 Wh" : "54 Wh", FF("batt"));
+    for (u = 24; u < 45; u++) put(col(u, 17), row(v + 2 + 17), "=", FAINT);
+    if (st.fan) for (u = 56; u < 78; u++) put(col(u, 17), row(v + 2 + 17), "=", FF("fan"));
+    // 電池：拆開時往前拉 pull 排；後面多出來的兩排畫斜線
+    box({ u0: 4, u1: 96, v0: v, v1: v + 2, w0: 1 - pw, w1: tw - pw, L: LL("batt"), F: FF("batt"),
+      top: function (u, w) { return w + pw >= 7 ? "/" : (u === 27 || u === 50 || u === 73) ? "\\" : " "; } });
 
-    /* ── 鍵盤面（沿用） ── */
-    v = 1 + st.l2;
-    box({ u0: 0, u1: 100, v0: v, v1: v + 1, w0: 0, w1: 20, L: COLD, F: FAINT });
+    /* ── 鍵盤面（沿用）：只畫前半，後面截斷 ── */
+    v = 3 + st.l1 + st.l2;
+    box({ u0: 0, u1: 100, v0: v, v1: v + 1, w0: 0, w1: CUT, L: COLD, F: FAINT, noback: 1, round: 1 });
     for (j = 0; j < KEYS.length; j++) {
       w = KW0 + 2 * j;
       var b = KEYS[j];
       for (u = b[0] + 1; u < b[b.length - 1]; u++) put(col(u, w), row(v + 1 + w), "_", FAINT);
       for (i = 0; i < b.length; i++) for (k = 0; k < 2; k++) put(col(b[i], w + k), row(v + 1 + w + k), "\\", FAINT);
     }
-    w = KW0 + 2 * KEYS.length;
-    for (u = 9; u <= 92; u++) put(col(u, w), row(v + 1 + w), "_", FAINT);
     flat(37, 63, 2, 6, v + 1, FAINT);
-    for (w = 13; w <= 17; w++) { text(3, v + 1, w, ": :", FAINT); text(95, v + 1, w, ": :", FAINT); }
-    text(10, v + 1, 19, "[======]", FAINT); text(82, v + 1, 19, "[======]", FAINT);
-
-    /* ── 螢幕（沿用）：立在鍵盤面的後緣，只畫下半截，上緣是斷開線 ── */
-    var S = st.s == null ? 5 : st.s, yb = v + 1 + 20, cl = col(0, 20), cr = col(100, 20);
-    for (j = 0; j < S; j++) { for (c = cl; c <= cr; c++) put(c, row(yb + j), " "); put(cl, row(yb + j), "|", COLD); put(cr, row(yb + j), "|", COLD); }
-    for (c = cl + 1; c < cr; c++) put(c, row(yb), "_", COLD);
-    for (c = cl + 4; c < cr - 3; c++) put(c, row(yb + 1), "_", FAINT);
-    for (j = 1; j < S; j++) { put(cl + 3, row(yb + j), "|", FAINT); put(cr - 3, row(yb + j), "|", FAINT); }
-    for (c = cl; c <= cr; c++) { i = (c - cl) % 20; put(c, row(yb + S - 1), i === 9 ? "/" : i === 10 ? "\\" : "_", COLD); }
+    // 截斷線：一條直線，中間一道折
+    var br = row(v + 1 + CUT), b0 = col(0, CUT), b1 = col(100, CUT);
+    for (c = b0 + 1; c <= b1; c++) put(c, br, "_", COLD);
+    put(b0 + 30, br, "/", COLD); put(b0 + 31, br, "\\", COLD); put(b0 + 32, br, "/", COLD); put(b0 + 33, br, "\\", COLD);
 
     /* ── 引線 ── */
     for (var p in LEAD) if (lead[p]) leader(p, lead[p]);
@@ -246,6 +227,6 @@
   }
   function plain(st) { draw(st); var s = ""; for (var r = 0; r < ROWS; r++) s += ch.slice(r * COLS, (r + 1) * COLS).join("").replace(/\s+$/, "") + "\n"; return s; }
 
-  var api = { render: render, plain: plain, COLS: COLS, ROWS: ROWS, CW: CW, CH: CH, LEAD: LEAD };
+  var api = { render: render, plain: plain, COLS: COLS, ROWS: ROWS, CW: CW, CH: CH, LEAD: LEAD, NAMES: NAMES.slice(1) };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.AS3D = api;
 })(this);
