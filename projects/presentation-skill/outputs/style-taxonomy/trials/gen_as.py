@@ -6,23 +6,35 @@
 題目是實體產品說明：虛構的「山雀筆電：第二代改了什麼」。
 
 這一版的講究（做的時候逐條對照；標「※」的是簡單版可以省的）：
-  1. 字是墨點，不是線：每一格的字由受光算出來（as3d_tonal.js），亮的地方字密、暗的地方字疏。
-  2. 整個畫面是一體的：桌面也在同一套算圖裡，一盞燈照下來，筆電的影子落在桌上；
-     背景要退後，只留筆電周圍一圈光，往外很快暗進黑色（使用者：背景不能搶）。
-  3. 看得到整台筆電（螢幕立著、鍵盤面有鍵帽），先讓人認出是什麼東西。
-  4. 顏色只有三種意思：白＝筆電，冰藍＝第二代改過的零件，灰＝桌面。冰藍會染到旁邊的格子。
-  5. 改了什麼要畫得出來：改過的零件從鍵盤面底下透出冰藍色；掀開之後，俯看內部，一個一個亮起來。※
-  6. 是活的：風扇在轉，整台慢慢擺動，可以用手拖著轉。每一格都是當下算的。※
-  7. 說明在右邊，句型一樣：零件、這一代做了什麼；換來的數字最大，旁邊寫它是什麼、上一代是多少。
-     引線從零件拉到說明，跟著零件動。
-  8. 動態照內容的順序：印出整台 → 掀開 → 主機板、風扇、電池依序亮起 → 合回去。播完回到慢慢擺動。※
-  9. 畫面一開始就是完成的樣子（由 Node 先算好寫進頁面），沒有程式也看得到。
+  1. 字是墨點，不是線：每一格的字由受光算出來（as3d_tonal.js）。平的面照濃淡挑字，
+     輪廓照形狀挑字（一格取六個點，挑六塊墨量最接近的字；墨量由 glyph_table.py 從字型量出來）。
+  2. 每種材質有自己的一組字：金屬是橫的筆畫加細顆粒，玻璃是點，鍵帽是一塊一塊，散熱片是直的筆畫，桌面是稀疏的灰塵。
+     看得出材質，就不會整面同一個字。
+  3. 整個畫面是一體的：桌面也在同一套算圖裡，只留筆電周圍一圈光，往外很快暗進黑色（使用者：背景不能搶）；
+     筆電的影子落在桌上；螢幕是黑玻璃，照得出鍵盤（冰藍的鍵也照得到）。
+  4. 看得到整台筆電：正面略高處往下看（透視，近大遠小），螢幕、鍵盤、觸控板都認得出來。
+     鍵盤面在前面所以大，改過的零件看得清楚。鍵帽刻意畫得比真的少而大（四排十二顆），字元畫才分得出一顆一顆。
+  5. 顏色只有三種意思：白＝筆電，冰藍＝第二代改過的零件，灰＝桌面。
+  6. 改了什麼要畫得出來：改過的零件上方的鍵帽變成冰藍（零件越亮鍵越亮，風扇轉的時候鍵跟著一明一暗）；
+     點線框是上一代主機板的範圍，框裡現在是三樣東西：縮小的主機板、多出來的風扇、加深的電池。
+     掀開之後俯看內部，三個零件依序亮起。※（簡單版只留冰藍的鍵與說明）
+  7. 是活的：風扇在轉，整台慢慢擺動，可以用手拖著轉；游標移到哪裡，光就偏向哪裡（影子與反光跟著動）。每一格都是當下算的。※
+  8. 說明在右邊，句型一樣：零件、這一代做了什麼；換來的數字最大，旁邊寫它是什麼、上一代是多少。
+     引線從零件拉到說明，跟著零件動；主機板的引線往上走，不穿過右邊的風扇。
+  9. 動態照內容的順序：印出整台 → 外殼散掉、鏡頭靠近看內部 → 主機板、風扇、電池依序亮起 → 鏡頭退回、外殼長回去。
+     外殼先散掉鏡頭才靠近，收的時候反過來，外殼不會蓋到標題。播完回到慢慢擺動。※
+ 10. 畫面一開始就是完成的樣子（由 Node 先算好寫進頁面），沒有程式也看得到。
 
-簡單版不能省的：1、2、3、4、7、9。
+簡單版不能省的：1、2、3、4、5、8、10。
 
-走過的彎路：前三版把字當線畫工程圖（任意角度線圖 6.5 分、格點線框 7 分、加厚的格點圖 7.5 分），
-使用者指出沒有質感、看得出是程式排的，並給了濃淡畫法的參考；線圖因此整個不用，程式在 git 歷史裡。
-濃淡的第一張試畫把內部零件貼在純黑底上，她說像剝離的、不是一體；加了受光的桌面後又說背景太搶。
+走過的彎路：
+  前三版把字當線畫工程圖（任意角度線圖 6.5 分、格點線框 7 分、加厚的格點圖 7.5 分），使用者指出沒有質感、看得出是程式排的，
+  並給了濃淡畫法的參考；線圖因此整個不用，程式在 git 歷史裡。
+  濃淡的第一張試畫把內部零件貼在純黑底上，她說像剝離的、不是一體；加了受光的桌面後又說背景太搶。
+  第四版一開始是「一格一條光線、十階固定字、平行投影、斜看」：螢幕是最大的一塊空框，鍵盤面被壓成薄薄一條，零件糊成一團。
+  接手後改的順序與原因：① 一格取六點、輪廓看形狀挑字（輪廓才不是鋸齒色塊）；② 但表面的小紋理也看形狀挑字會變成一鍋亂碼，
+  所以只有輪廓看形狀，表面一律看濃淡，鍵帽與零件的紋理要大到跨好幾格；③ 輪廓用的字從全部符號減到十七個筆畫單純的，才有規律；
+  ④ 平行投影斜看時螢幕永遠佔一半、鍵盤面很薄，改成透視的正面俯看；⑤ 透出來的零件原本整塊蓋掉鍵盤，改成鍵帽照畫、只是染色。
 
 執行：python3 gen_as.py（需要 node、fonttools、brotli）
 """
@@ -45,17 +57,18 @@ TITLE = "山雀筆電：第二代改了什麼"
 # 右邊的說明，由上到下的順序就是出現的順序（也是因果的順序）。
 # 零件、停在第幾列、名稱、這一代做了什麼、換來的數字、單位、它是什麼、上一代是多少
 LABELS = [
-    ("board", 24, "主機板", "縮小，空出位置給風扇與電池", "82", "cm²", "面積", "上一代 192 cm²"),
-    ("fan", 38, "散熱模組", "多一顆風扇", "43", "°C", "滿載時鍵盤面溫度", "上一代 48°C"),
-    ("batt", 52, "電池", "加深 20 mm，容量 72 Wh", "16", "小時", "續航", "上一代 12 小時"),
+    ("board", 21, "主機板", "縮小，空出位置給風扇與電池", "82", "cm²", "面積", "上一代 192 cm²"),
+    ("fan", 35, "散熱模組", "多一顆風扇", "43", "°C", "滿載時鍵盤面溫度", "上一代 48°C"),
+    ("batt", 49, "電池", "加深 20 mm，容量 72 Wh", "16", "小時", "續航", "上一代 12 小時"),
 ]
 LCOL = 156                            # 引線停在第幾欄
 LX = (LCOL + 2) * CW + 6              # 說明的左緣
-BASE = dict(yaw=-26, pitch=27, scale=2.95, ox=82, oy=47)      # 整台的鏡頭
-INSIDE = dict(yaw=-14, pitch=52, scale=2.35, ox=84, oy=38)    # 掀開後俯看內部的鏡頭
+# 鏡頭：正面略高處往下看（透視）。鍵盤面在前面所以大，改過的零件看得清楚；螢幕在後面往後仰。
+BASE = dict(yaw=0, pitch=50, dist=600, scale=3.1, ox=77, oy=46.2)      # 整台
+INSIDE = dict(yaw=0, pitch=66, dist=600, scale=2.3, ox=77, oy=38.5)    # 外殼散掉後，更俯一點、更近一點看內部
 FINAL = dict(BASE, open=0, t=0.4, fade=LCOL + 2, lit={k[0]: 1 for k in LABELS},
              leads=[dict(part=k[0], row=k[1], col=LCOL, n=999) for k in LABELS])
-KEYLINE = "冰藍色：第二代改過的零件，從鍵盤面底下透出來"
+KEYLINE = "冰藍：第二代改過的零件　　點線：上一代主機板的範圍"
 
 
 def node(expr):
@@ -89,7 +102,7 @@ CSS = """
 .as4-art pre{position:absolute;inset:0;margin:0;font:700 13.3333px/16px "AsArt",monospace;white-space:pre;user-select:none}
 .as4-w{color:#ECE8DF}
 .as4-a{color:#6FE9F5;text-shadow:0 0 7px rgba(80,220,240,.6)}
-.as4-h{color:#2E94A6}
+.as4-h{color:#3FAFC4}
 .as4-d{color:#5A5854}
 .as4-l{color:#CFCBC2}
 .as4-ttl{position:absolute;left:64px;top:30px;font-weight:700;font-size:52px;line-height:1.2;white-space:nowrap}
@@ -101,7 +114,7 @@ CSS = """
 .as4-lab p b i{font-style:normal;font-size:40px;letter-spacing:0;margin-left:4px}
 .as4-lab p span{display:block}
 .as4-lab p s{display:block;text-decoration:none;color:#9C988F}
-.as4-key{position:absolute;left:64px;top:1018px;font-size:24px;line-height:32px;white-space:nowrap;color:#9C988F}
+.as4-key{position:absolute;left:%(lx)spx;top:1000px;font-size:24px;line-height:32px;white-space:nowrap;color:#9C988F}
 .as4-key b{color:#6FE9F5;font-weight:700}
 .as4-wait .as4-lab,.as4-wait .as4-key{visibility:hidden}
 .as4-wait .as4-lab.on,.as4-wait .as4-key.on{visibility:visible}
@@ -114,19 +127,21 @@ CTRL = r"""
   var NAMES=['d','h','w','a','l'], L={};
   NAMES.forEach(function(n){L[n]=art.querySelector('.as4-'+n);});
   var ORDER=%(order)s, ROWOF=%(rowof)s, BASE=%(base)s, INSIDE=%(inside)s, LCOL=%(lcol)d, ROWS=%(rows)d;
-  var playing=false, t0=0, clock=0, dyaw=0, dpitch=0, last=0, visible=true, raf=0;
+  var playing=false, t0=0, clock=0, dyaw=0, dpitch=0, last=0, visible=true, raf=0, lx=0, lz=0, tlx=0, tlz=0;
   var still=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function ease(x){return x<0?0:x>1?1:x*x*(3-2*x);}
   function clamp(x){return x<0?0:x>1?1:x;}
   function mix(a,b,k){return a+(b-a)*k;}
   function show(p){root.querySelector('.as4-lab[data-part="'+p+'"]').classList.add('on');}
   function draw(st){var r=AS3D.render(st);NAMES.forEach(function(n){L[n].textContent=r[n];});}
-  var T_PRINT=0.3, D_PRINT=2.2, T_OPEN=3.2, D_OPEN=2.4, T_FIRST=6.2, T_EACH=3.0, D_CLOSE=2.4;
+  var T_PRINT=0.3, D_PRINT=2.2, T_OPEN=3.2, D_OPEN=2.6, T_FIRST=6.4, T_EACH=3.0, D_CLOSE=2.6;
   function state(now){
-    var sway=Math.sin(clock*0.45)*5, st, k=0, lit={}, leads=[], rows=ROWS;
+    var sway=Math.sin(clock*0.45)*4, st, k=0, kc=0, lit={}, leads=[], rows=ROWS;
     if(playing){
       var t=(now-t0)/1000, tClose=T_FIRST+ORDER.length*T_EACH;
-      k=ease((t-T_OPEN)/D_OPEN)-ease((t-tClose)/D_CLOSE);
+      // 外殼先散掉，鏡頭才靠近；收的時候鏡頭先退回來，外殼才長回去（外殼不會蓋到標題）
+      k=ease((t-T_OPEN)/(D_OPEN*0.55))-ease((t-tClose-D_CLOSE*0.45)/(D_CLOSE*0.55));
+      kc=ease((t-T_OPEN-D_OPEN*0.35)/(D_OPEN*0.65))-ease((t-tClose)/(D_CLOSE*0.65));
       rows=Math.round(clamp((t-T_PRINT)/D_PRINT)*ROWS);
       ORDER.forEach(function(p,i){
         var u=t-(T_FIRST+i*T_EACH); if(u<0)return;
@@ -136,9 +151,10 @@ CTRL = r"""
       if(t>tClose+D_CLOSE){root.querySelector('.as4-key').classList.add('on');}
       if(t>tClose+D_CLOSE+0.6){playing=false;root.classList.remove('as4-wait');}
     } else { ORDER.forEach(function(p){lit[p]=1;leads.push({part:p,row:ROWOF[p],col:LCOL,n:999});}); }
-    st={yaw:mix(BASE.yaw,INSIDE.yaw,k)+sway*(1-0.5*k)+dyaw, pitch:Math.max(10,Math.min(75,mix(BASE.pitch,INSIDE.pitch,k)+dpitch)),
-        scale:mix(BASE.scale,INSIDE.scale,k), ox:mix(BASE.ox,INSIDE.ox,k), oy:mix(BASE.oy,INSIDE.oy,k),
-        open:k, t:clock, lit:lit, leads:leads, rows:rows, fade:LCOL+2};
+    lx+=(tlx-lx)*0.18; lz+=(tlz-lz)*0.18;
+    st={yaw:mix(BASE.yaw,INSIDE.yaw,kc)+sway*(1-0.6*kc)+dyaw, pitch:Math.max(24,Math.min(78,mix(BASE.pitch,INSIDE.pitch,kc)+dpitch)),
+        scale:mix(BASE.scale,INSIDE.scale,kc), ox:mix(BASE.ox,INSIDE.ox,kc), oy:mix(BASE.oy,INSIDE.oy,kc), dist:BASE.dist,
+        open:k, t:clock, lit:lit, leads:leads, rows:rows, fade:LCOL+2, lx:lx, lz:lz};
     return st;
   }
   function loop(now){
@@ -157,7 +173,10 @@ CTRL = r"""
   if(window.IntersectionObserver){new IntersectionObserver(function(es){visible=es[0].isIntersecting;if(visible)kick();}).observe(root);}
   var drag=null;
   art.addEventListener('pointerdown',function(e){if(playing)return;drag={x:e.clientX,y:e.clientY,yaw:dyaw,pitch:dpitch};art.setPointerCapture(e.pointerId);kick();});
-  art.addEventListener('pointermove',function(e){if(!drag)return;dyaw=Math.max(-70,Math.min(70,drag.yaw+(e.clientX-drag.x)*0.3));dpitch=Math.max(-17,Math.min(45,drag.pitch+(e.clientY-drag.y)*0.2));});
+  art.addEventListener('pointermove',function(e){
+    if(!drag){var b=art.getBoundingClientRect();tlx=((e.clientX-b.left)/b.width-0.4)*1.1;tlz=((e.clientY-b.top)/b.height-0.5)*-0.8;return;}   // 沒按著：光跟著游標
+    dyaw=Math.max(-60,Math.min(60,drag.yaw+(e.clientX-drag.x)*0.3));dpitch=Math.max(-24,Math.min(26,drag.pitch+(e.clientY-drag.y)*0.2));});
+  art.addEventListener('pointerleave',function(){tlx=0;tlz=0;});
   art.addEventListener('pointerup',function(){drag=null;});
   art.addEventListener('pointercancel',function(){drag=null;});
   if(!still)kick();
