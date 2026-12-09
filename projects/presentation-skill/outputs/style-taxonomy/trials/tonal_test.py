@@ -12,7 +12,7 @@ for o in outs:
 pathlib.Path('/tmp/shot/tonal.html').write_text(f'''<meta charset=utf-8><style>@font-face{{font-family:J;src:url(data:font/woff2;base64,{b})}}
 body{{margin:0;background:#000}}.st{{position:relative;width:1920px;height:1088px;background:#070808;margin-bottom:8px;overflow:hidden}}
 pre{{position:absolute;inset:0;margin:0;font:700 13.3333px/16px J;white-space:pre}}
-.w{{color:#ECE8DF}}.a{{color:#6FE9F5;text-shadow:0 0 7px rgba(80,220,240,.6)}}.h{{color:#2E94A6}}.d{{color:#7C7A75}}</style>{body}''')
+.w{{color:#ECE8DF}}.a{{color:#6FE9F5;text-shadow:0 0 7px rgba(80,220,240,.6)}}.h{{color:#2E94A6}}.d{{color:#5A5854}}</style>{body}''')
 from playwright.async_api import async_playwright
 async def main():
     async with async_playwright() as p:
