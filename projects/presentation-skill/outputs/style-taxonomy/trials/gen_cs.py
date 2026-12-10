@@ -8,6 +8,8 @@
 「小字好多，很不友善，就是內容不夠精簡」。第二版全部拿掉，她說「刪過頭，加回一些」，
 並問「縱軸的意思？」。第三版加回三樣：縱軸的名稱與刻度、規劃三項的上線季度與準備度、
 三句話各一行原因；字都在 20px 以上（見「走過的彎路」）。
+第四版是她看過第三版後的兩點：「背景跟內容沒有合在一起」「這一頁跟下一頁的銜接，還是很像一般 PPT，
+沒有發揮 html 的最大特色」。改法見講究 13、14。
 
 顧問報告頁的講究（做的時候逐條對照）：
   1. 一頁一張圖，圖就是主視覺。年度成果與次年規劃接成同一座橋（瀑布圖）：
@@ -33,10 +35,23 @@
      2026 年底那一根長到頂時，右欄的大數字同時數到 47。整段慢而穩，不彈跳。
      全部到齊後，三句話一句一句出現，圖上對應的那一欄同時亮一下。全長約 17 秒（使用者說節奏剛好）。
  12. 游標移到某一欄（或右欄的某一句），那一欄整條亮起，其餘退後。
+ 13. 背景跟內容是同一套東西，不是底圖上貼一張圖：
+     整頁是兩張紙。左邊是已經發生的 2026（素紙、實心的墨），右邊是還沒發生的 2027
+     （一條上下出血的淺色紙，上面有橫線，長條是斜線）。標題也照同一條邊界拆成兩半，
+     各自站在自己那張紙上。紙上的橫線每 10 個百分點一條，對齊左邊縱軸的刻度。
+     長條用 multiply 疊在紙上，紙紋蓋在最上面，所以紙的顏色、橫線、細紋都會透進長條與字裡。
+     不用圓角卡片與陰影（第三版的白卡片是「浮在背景上」的主因）。
+ 14. 換頁不是切到另一張圖，是同一批東西搬到新的位置（按「換到下一頁」）：
+     下一頁是「2027 年規劃：三項計畫的時程」，縱軸不變，橫軸換成四季。
+     規劃那張紙往左鋪滿，2026 的實績往左退場，只留 2026 年底那一根滑到最左邊當起點；
+     三根規劃的長條高度不變、往右拉長到年底，變成一階一階的台階；欄名與數字跟著飛到台階旁邊；
+     標題的「2027 年規劃」滑到左上角，後面接上「：三項計畫的時程」；右欄兩個大數字不動，三句話換成各季。
+     做法是每個東西帶著兩頁的位置，換頁只切一個 class，位置由 CSS 補間，
+     所以按到一半再按一次，會從當下的位置折回去（一般簡報軟體的換頁做不到這個）。
 
-這一頁是最精緻的做法（招牌頁＝最精緻）。簡單版可以省的：紙的細紋、數字跟著數上去、
+這一頁是最精緻的做法（招牌頁＝最精緻）。簡單版可以省的：紙的細紋與橫線、換頁時的搬移（改成淡入淡出）、數字跟著數上去、
 括線合計的累加、游標連動、說明出現時對應的那一欄亮一下、右欄大數字的斜線填色（改成灰色實心）。
-不能省的：橋的加總對得起來、實績與規劃的區分、從零開始的座標與縱軸的名稱、圖上標記與說明的對應、資料來源。
+不能省的：橋的加總對得起來、實績與規劃的區分（含兩張紙）、從零開始的座標與縱軸的名稱、圖上標記與說明的對應、資料來源。
 
 走過的彎路：
   - 第一版照顧問報告的慣例把「該有的」都放上去：圖號與單位、四項圖例、座標刻度與格線、
@@ -51,6 +66,16 @@
     三句話只有結論、沒有原因。第三版加回這三樣，其餘（流程數資料列、圖例、圖號、註腳、
     大數字底下的補充）維持拿掉。
     教訓：精簡的界線是「少了它會不會看不懂」，縱軸是什麼、計畫什麼時候做，屬於少了就看不懂的。
+  - 第三版把規劃那一半墊在一張白色圓角卡片上（有陰影），底下是有細紋的米色紙。
+    使用者說「背景跟內容沒有合在一起」（跟她對 ASCII 那一張說的同一件事）。
+    原因：背景只是底色，內容是另外貼上去的一層；卡片的陰影更強調「浮著」。
+    第四版讓背景自己有意義（兩張紙＝兩個年度，橫線＝縱軸的刻度），標題與圖都照它對齊。
+    教訓（兩張招牌頁都被說同一句話）：背景要參與內容的結構，不能只是底色加紋理。
+  - 截換頁途中的畫面時，直接等幾百毫秒再截會截到已經結束的樣子（無頭瀏覽器截圖本身就要半秒以上）；
+    要用 document.getAnimations() 把補間暫停、把 currentTime 設到要看的時間再截。
+  - 換頁的補間寫在 .cs-mx 這類 class 上時，會被「[data-k] 的變淡」那條規則蓋掉（它的選擇器比較重）；
+    兩邊都寫成 .cs 開頭、補間那條放後面。
+  - 下一頁的台階若也用 multiply，紅色的風險保留疊在綠色台階上會變成髒褐色；那一片改回一般疊法。
   - 橫向格線加回來會跟括線只差 3 個像素、兩條平行線打架；所以縱軸只留名稱、刻度數字與短刻度線。
   - 年度目標與「超出 2 個百分點」原本想在 2026 年底那一根旁邊放實心小牌，
     但那裡同時有總數、連接線、減項的標籤，擠不下；改成圖上只留一條虛線、「目標 45」與標記 ①
@@ -183,24 +208,45 @@ def harvey(q):
             f'<path d="M11,11 L11,1.8 A9.2,9.2 0 {1 if q > 2 else 0} 1 {x:.2f},{y:.2f} Z" fill="{INK}"/></svg>')
 
 
+# 下一頁（示範換頁用）：同一個縱軸，橫軸換成 2027 年的四季
+QX0, QW = 320, 232
+GO = [QX0 + QW * (j + 0.5) for j in range(3)]      # 三項計畫上線的位置（各季的中間）
+END = QX0 + QW * 4
+BAND_R = 1404                                      # 規劃那一張紙的右緣（也是右欄的分隔）
+
+
+def mv(x2=None, y2=None, w2=None, md=0.0):
+    """換到下一頁時要搬到哪裡：回傳 (class, style)。沒給的方向不動。"""
+    cls, sty = [], []
+    for key, v, c in (("x2", x2, "cs-mx"), ("y2", y2, "cs-my"), ("w2", w2, "cs-mw")):
+        if v is not None:
+            cls.append(c)
+            sty.append(f"--{key}:{v:.1f}px")
+    if md:
+        sty.append(f"--md:{md:.2f}s")
+    return " ".join(cls), ";".join(sty)
+
+
 def build():
     cols, k = columns()
     H, svg, top = [], [], []                 # 一般的元素、線、最上層的元素
     T = {}
-
-    # ── 頁首 ──
-    H.append(f'<div class="cs-trk" style="left:{ML}px;top:44px"><i></i>{t5("山雀科技")}<b>{t5("營運數位化辦公室")}</b><em>{t4("2026 年度報告")}</em></div>')
-    H.append(f'<h3 class="cs-ttl" style="left:{ML}px;top:106px">{serif("2026 年度成果與 2027 年規劃")}</h3>')
-    H.append(f'<p class="cs-sub" style="left:{ML}px;top:190px">{t4("流程自動化率（%）與每一項帶來的增減")}</p>')
-    svg.append(f'<line class="cs-l2" x1="{ML}" y1="88" x2="{MR}" y2="88"/>')
-    svg.append(f'<line class="cs-l1" x1="{ML}" y1="258" x2="{MR}" y2="258"/>')
-    svg.append(f'<line class="cs-l1" x1="1404" y1="290" x2="1404" y2="{YBOT}"/>')
-
-    # ── 零軸 ──
     px1 = PX0 + PITCH * 11 + GAP
     plan_x = PX0 + PITCH * 6 + GAP
+    band1, band2 = plan_x - 8, 256
+
+    # ── 頁首：標題分成兩半，跟底下兩張紙、圖的兩半對齊 ──
+    H.append(f'<div class="cs-trk" style="left:{ML}px;top:44px"><i></i>{t5("山雀科技")}<b>{t5("營運數位化辦公室")}</b><em>{t4("2026 年度報告")}</em></div>')
+    H.append(f'<h3 class="cs-ttl cs-p1" style="left:{ML}px;top:106px">{serif("2026 年度成果")}</h3>')
+    H.append(f'<h3 class="cs-ttl cs-mx" style="left:{band1 + 26}px;top:106px;--x2:{ML}px">{serif("2027 年規劃")}<span class="cs-p2o">{serif("：三項計畫的時程")}</span></h3>')
+    H.append(f'<p class="cs-sub cs-p1" style="left:{ML}px;top:190px">{t4("流程自動化率（%）與每一項帶來的增減")}</p>')
+    H.append(f'<p class="cs-sub cs-p1f" style="left:{band1 + 26}px;top:190px">{t4("斜線是規劃，還沒發生")}</p>')
+    H.append(f'<p class="cs-sub cs-p2o" style="left:{ML}px;top:190px">{t4("流程自動化率（%）在 2027 年各季的變化")}</p>')
+    svg.append(f'<line class="cs-l2" x1="{ML}" y1="88" x2="{MR}" y2="88"/>')
+    svg.append(f'<line class="cs-l1" x1="{ML}" y1="258" x2="{MR}" y2="258"/>')
+
+    # ── 零軸與縱軸（兩頁共用，不動）──
     svg.append(f'<path class="cs-l2 cs-draw" pathLength="1" style="{st(d=0.2, u=0.9)}" d="M{PX0},{Y0} H{px1}"/>')
-    # 縱軸：寫出它是什麼，加四個刻度（不畫橫向格線，免得跟括線、連接線打架）
     H.append(f'<div class="cs-ax cs-fade" style="{st(left=ML, top=yv(60) - 62, d=0.3)}">{t5("自動化率（%）")}</div>')
     for v in (0, 20, 40, 60):
         H.append(f'<div class="cs-tick cs-fade" style="{st(left=PX0 - 74, top=yv(v) - 14, d=0.3)}">{n6(str(v))}</div>')
@@ -210,21 +256,39 @@ def build():
     # ── 長條 ──
     t = 1.0
     bars, seq, run = {}, {"act": [], "plan": []}, {"act": 0, "plan": 0}
+    dx5 = cx(0) - cx(5)
     for i, c in enumerate(cols):
         x = cx(i) - BW / 2
         neg = c["val"] < 0 and c["kind"] == "delta"
         typ = ("tot" if c["kind"] == "total" else "neg" if neg else "pos")
         if c["grp"] == "plan":
             typ = "p" + typ
-        if i == 6:                           # 換到 2027：先停一下，底色先到
+        yc = yv((c["lo"] + c["hi"]) / 2)
+        j = i - 6
+        # 換到下一頁時：實績那幾根退場，2026 年底移到最左邊，規劃三項往右拉長成台階，風險保留移到年底
+        if i < 5:
+            mb = mvv = ml = ("cs-p1", "")
+        elif i == 5:
+            mb, mvv, ml = mv(x2=x + dx5, md=0.05), mv(x2=cx(i) - PITCH / 2 - 10 + dx5, md=0.05), mv(x2=cx(i) - PITCH / 2 - 6 + dx5, md=0.05)
+        elif i < 9:
+            mb = mv(x2=GO[j], w2=END - GO[j], md=0.1 + 0.08 * j)
+            mvv = mv(x2=GO[j] - 88, y2=yc - 18, md=0.1 + 0.08 * j)
+            ml = mv(x2=GO[j] - 172, y2=yc - 15, md=0.1 + 0.08 * j)
+        elif i == 9:
+            mb = mv(x2=END - 116, w2=116, md=0.34)
+            mvv = mv(x2=END - 110, y2=yv(c["hi"]) - 42, md=0.34)
+            ml = mv(x2=END - 204, y2=yv(c["hi"]) - 36, md=0.34)
+        else:
+            mb = mvv = ml = ("", "")
+        if i == 6:                           # 換到 2027：先停一下，規劃那張紙先鋪上來
             t += 0.55
-            H.insert(0, f'<div class="cs-plan cs-fade" style="{st(left=plan_x - 8, top=272, width=px1 - plan_x + 16, height=YBOT - 272, d=t, u=0.9)}"></div>')
-            t += 0.5
+            bc, bs = mv(x2=band2, w2=BAND_R - band2)
+            H.insert(0, f'<div class="cs-plan cs-wipe {bc}" style="{st(left=band1, top=0, width=BAND_R - band1, height=1080, d=t, u=1.0)};{bs}"></div>')
+            t += 0.6
         if c["kind"] == "delta":
-            # 連接線：從上一根的頂端接過來
             lvl = c["hi"] if neg else c["lo"]
             xa = cx(i - 1) + BW / 2
-            svg.append(f'<path class="cs-conn cs-draw" pathLength="1" style="{st(d=t, u=0.3)}" d="M{xa:.1f},{yv(lvl):.1f} H{x:.1f}"/>')
+            svg.append(f'<path class="cs-conn cs-draw cs-p1" pathLength="1" style="{st(d=t, u=0.3)}" d="M{xa:.1f},{yv(lvl):.1f} H{x:.1f}"/>')
             tb, dur = t + 0.22, 0.7
             if not seq[c["grp"]]:
                 T["g_" + c["grp"]] = t
@@ -233,54 +297,53 @@ def build():
         else:
             if i > 0:
                 xa = cx(i - 1) + BW / 2
-                svg.append(f'<path class="cs-conn cs-draw" pathLength="1" style="{st(d=t, u=0.3)}" d="M{xa:.1f},{yv(c["hi"]):.1f} H{x:.1f}"/>')
+                svg.append(f'<path class="cs-conn cs-draw cs-p1" pathLength="1" style="{st(d=t, u=0.3)}" d="M{xa:.1f},{yv(c["hi"]):.1f} H{x:.1f}"/>')
             tb, dur = t + (0.22 if i else 0), 1.05
-        H.append(f'<div class="cs-bar cs-b-{typ} {"cs-dn" if neg else "cs-up"}" data-k="{i}" '
-                 f'style="{st(left=x, top=yv(c["hi"]), width=BW, height=(c["hi"] - c["lo"]) * S, d=tb, u=dur)}"></div>')
+        H.append(f'<div class="cs-bar cs-b-{typ} {"cs-dn" if neg else "cs-up"} {mb[0]}" data-k="{i}" '
+                 f'style="{st(left=x, top=yv(c["hi"]), width=BW, height=(c["hi"] - c["lo"]) * S, d=tb, u=dur)};{mb[1]}"></div>')
         bars[i] = (tb, dur)
-        # 數字標籤
         if c["kind"] == "total":
-            H.append(f'<div class="cs-val cs-tv cs-fade" data-k="{i}" style="{st(left=cx(i) - PITCH / 2 - 10, top=yv(c["hi"]) - 64, width=PITCH + 20, d=tb, u=0.4)}">'
+            H.append(f'<div class="cs-val cs-tv cs-fade {mvv[0]}" data-k="{i}" style="{st(left=cx(i) - PITCH / 2 - 10, top=yv(c["hi"]) - 64, width=PITCH + 20, d=tb, u=0.4)};{mvv[1]}">'
                      f'<span data-cs-n="{c["val"]}" data-cs-d="{tb * PACE:.2f}" data-cs-u="{dur * PACE:.2f}">{n8(str(c["val"]))}</span><small>{n7("%")}</small></div>')
         else:
             sign = "−" if neg else "+"
             ytxt = yv(c["lo"]) + 6 if neg else yv(c["hi"]) - 42
-            H.append(f'<div class="cs-val cs-dv {"cs-neg" if neg else ""} cs-fade" data-k="{i}" style="{st(left=cx(i) - PITCH / 2, top=ytxt, width=PITCH, d=tb + 0.1, u=0.4)}">'
+            H.append(f'<div class="cs-val cs-dv {"cs-neg" if neg else ""} cs-fade {mvv[0]}" data-k="{i}" style="{st(left=cx(i) - PITCH / 2, top=ytxt, width=PITCH, d=tb + 0.1, u=0.4)};{mvv[1]}">'
                      f'{n7(sign)}<span data-cs-n="{abs(c["val"])}" data-cs-d="{(tb + 0.1) * PACE:.2f}" data-cs-u="{0.6 * PACE:.2f}">{n7(str(abs(c["val"])))}</span></div>')
-        # 欄名
         lab = t7(c["label"]) if c["kind"] == "total" else t5(c["label"])
-        H.append(f'<div class="cs-lab {"cs-b" if c["kind"] == "total" else ""} cs-fade" data-k="{i}" style="{st(left=cx(i) - PITCH / 2 - 6, top=Y0 + 14, width=PITCH + 12, d=t, u=0.4)}">{lab}</div>')
+        H.append(f'<div class="cs-lab {"cs-b" if c["kind"] == "total" else ""} cs-fade {ml[0]}" data-k="{i}" style="{st(left=cx(i) - PITCH / 2 - 6, top=Y0 + 14, width=PITCH + 12, d=t, u=0.4)};{ml[1]}">{lab}</div>')
         if c["grp"] == "plan" and c["ready"] is not None:
-            H.append(f'<div class="cs-pq cs-fade" data-k="{i}" style="{st(left=cx(i) - PITCH / 2, top=Y0 + 50, width=PITCH, d=tb + 0.25, u=0.4)}">'
-                     f'<b>{n7(c["when"])}{t7(" 上線")}</b><span>{harvey(c["ready"])}{t4(READY[c["ready"]])}</span></div>')
-        # 游標連動用的整欄底色與感應區
-        H.insert(0, f'<div class="cs-band" data-k="{i}" style="{st(left=cx(i) - PITCH / 2, top=YTOP, width=PITCH, height=YBOT - YTOP - 8)}"></div>')
+            qc, qs = mv(x2=GO[j] - PITCH / 2, y2=Y0 + 16, md=0.1 + 0.08 * j)
+            H.append(f'<div class="cs-pq cs-fade {qc}" data-k="{i}" style="{st(left=cx(i) - PITCH / 2, top=Y0 + 50, width=PITCH, d=tb + 0.25, u=0.4)};{qs}">'
+                     f'<b class="cs-p1f">{n7(c["when"])}{t7(" 上線")}</b><span>{harvey(c["ready"])}{t4(READY[c["ready"]])}</span></div>')
+        # 游標連動用的整欄底色與感應區（只在這一頁用）
+        H.insert(0, f'<div class="cs-band cs-p1f" data-k="{i}" style="{st(left=cx(i) - PITCH / 2, top=YTOP, width=PITCH, height=YBOT - YTOP - 8)}"></div>')
         top.append(f'<div class="cs-hit" data-k="{i}" style="{st(left=cx(i) - PITCH / 2, top=YTOP, width=PITCH, height=YBOT - YTOP - 8)}"></div>')
         t = tb + (dur if c["kind"] == "total" else 0.6)
 
         if i == 5:
             T["v26"] = bars[5]
-            # 年度目標：一條虛線穿過 2026 年底那一根，伸到空隙裡
             yt = yv(TARGET26)
-            H.append(f'<div class="cs-tgt cs-wipe" style="{st(left=cx(5) - BW / 2 - 12, top=yt - 1, width=BW + 12 + 36, d=t, u=0.6)}"></div>')
-            H.append(f'<div class="cs-tgt cs-in cs-wipe" style="{st(left=cx(5) - BW / 2, top=yt - 1, width=BW, d=t + 0.08, u=0.35)}"></div>')
-            H.append(f'<div class="cs-tgl cs-fade" style="{st(left=cx(5) + BW / 2 + 10, top=yt + 18, d=t + 0.4, u=0.4)}">{t5("目標")}<b>{n7(str(TARGET26))}</b></div>')
+            H.append(f'<div class="cs-tgt cs-wipe cs-p1" style="{st(left=cx(5) - BW / 2 - 12, top=yt - 1, width=BW + 12 + 36, d=t, u=0.6)}"></div>')
+            H.append(f'<div class="cs-tgt cs-in cs-wipe cs-p1" style="{st(left=cx(5) - BW / 2, top=yt - 1, width=BW, d=t + 0.08, u=0.35)}"></div>')
+            H.append(f'<div class="cs-tgl cs-fade cs-p1" style="{st(left=cx(5) + BW / 2 + 10, top=yt + 18, d=t + 0.4, u=0.4)}">{t5("目標")}<b>{n7(str(TARGET26))}</b></div>')
             T["tgt"] = t
             t += 0.8
     T["v27"] = bars[10]
     T["end27"] = t
     t += 0.7
 
-    # ── 兩段的括線與合計（合計跟著每一根累加）──
+    # ── 兩段的括線與合計（合計跟著每一根累加）；2027 那一段換頁時跟著拉寬 ──
     for (a, b, name, total, key) in ((1, 4, "2026 實績", k["v26"] - k["v25"], "act"), (6, 9, "2027 規劃", k["v27"] - k["v26"], "plan")):
         xa, xb, tb = cx(a) - BW / 2, cx(b) + BW / 2, T["g_" + key] - 0.1
         assert run[key] == total
         by = yv(max(c["hi"] for c in cols[a:b + 1])) - 66      # 這一段最高的長條，再讓出數字與標記的高度
-        svg.append(f'<path class="cs-brk cs-draw" pathLength="1" style="{st(d=tb, u=0.7)}" d="M{xa:.1f},{by + 10:.1f} V{by:.1f} H{xb:.1f} V{by + 10:.1f}"/>')
-        H.append(f'<div class="cs-brl cs-fade" style="{st(left=xa, top=by - 62, width=xb - xa, d=tb + 0.2, u=0.5)}"><span>{t5(name)}</span>'
+        mc, ms = ("cs-p1", "") if key == "act" else mv(x2=GO[0], w2=END - GO[0], md=0.1)
+        H.append(f'<div class="cs-brk cs-wipe {mc}" style="{st(left=xa, top=by, width=xb - xa, d=tb, u=0.7)};{ms}"></div>')
+        H.append(f'<div class="cs-brl cs-fade {mc}" style="{st(left=xa, top=by - 62, width=xb - xa, d=tb + 0.2, u=0.5)};{ms}"><span>{t5(name)}</span>'
                  f'<b>{n8("+")}<span data-cs-seq="{"|".join(seq[key])}">{n8(str(total))}</span></b><span>{t5("個百分點")}</span></div>')
 
-    # ── 右欄：兩個大數字 ──
+    # ── 右欄：兩個大數字（兩頁共用，不動）──
     d26, u26 = T["v26"]
     d27, u27 = T["v27"]
     H.append(f'<div class="cs-big cs-fade" style="{st(left=RX, top=290, d=d26, u=0.4)}"><span class="cs-bl">{t5("2026 年底實績")}</span>'
@@ -289,7 +352,7 @@ def build():
              f'<span class="cs-bn"><span data-cs-n="{k["v27"]}" data-cs-d="{d27 * PACE:.2f}" data-cs-u="{u27 * PACE:.2f}">{n8(str(k["v27"]))}</span><small>{n8("%")}</small></span></div>')
     svg.append(f'<line class="cs-l1" x1="{RX}" y1="482" x2="{MR}" y2="482"/>')
 
-    # ── 右欄：三句話，對到圖上的 ①②③（每句一個重點，不加內文）──
+    # ── 右欄：三句話，對到圖上的 ①②③（每句一個重點，底下一行原因）──
     notes = [
         (5, (cx(5) + BW / 2 + 54, yv(TARGET26)), ("2026 超出年度目標", f"{k['v26'] - TARGET26} 個百分點"), f"三項上線合計帶來 {k['act_up']} 個百分點"),
         (4, (cx(4), yv(cols[4]["hi"]) - 30), ("唯一的減項：", f"年中新納入 {SCOPE} 項流程"), f"流程總數由 {k['total0']} 增為 {k['total1']} 項"),
@@ -298,12 +361,29 @@ def build():
     ny = 514
     for j, (col, (mx, my), head, why) in enumerate(notes):
         tn = t + j * 1.15
-        H.append(f'<div class="cs-mk cs-pop" data-k="{col}" style="{st(left=mx - 15, top=my - 15, d=tn, u=0.45)}">{n7(str(j + 1))}</div>')
-        H.append(f'<div class="cs-note cs-fade" data-k="{col}" data-note style="{st(left=RX, top=ny, width=RW, d=tn + 0.1, u=0.6)}">'
+        H.append(f'<div class="cs-mk cs-pop cs-p1" data-k="{col}" style="{st(left=mx - 15, top=my - 15, d=tn, u=0.45)}">{n7(str(j + 1))}</div>')
+        H.append(f'<div class="cs-note cs-fade cs-p1f" data-k="{col}" data-note style="{st(left=RX, top=ny, width=RW, d=tn + 0.1, u=0.6)}">'
                  f'<i class="cs-mk">{n7(str(j + 1))}</i><h4>{t7(head[0])}<br>{t7(head[1])}</h4><p>{t4(why)}</p></div>')
         H.insert(0, f'<div class="cs-band cs-pulse" style="{st(left=cx(col) - PITCH / 2, top=YTOP, width=PITCH, height=YBOT - YTOP - 8, d=tn, u=1.5)}"></div>')
+        # 下一頁的三句話：同一個位置，換成三項計畫各在哪一季上線
+        c = cols[6 + j]
+        why2 = f"{c['lo']}% → {c['hi']}%" + (f"，保留 {k['hold']} 後是 {k['v27']}%" if j == 2 else "")
+        if j == 0:
+            why2 = "自動化率 " + why2
+        H.append(f'<div class="cs-mk cs-p2o" style="{st(left=GO[j] - 15, top=yv(c["hi"]) - 15)}">{n7(str(j + 1))}</div>')
+        H.append(f'<div class="cs-note cs-p2o" style="{st(left=RX, top=ny, width=RW)}">'
+                 f'<i class="cs-mk">{n7(str(j + 1))}</i><h4>{t7(c["when"] + " " + c["label"] + "上線")}</h4><p>{t4(why2)}</p></div>')
         ny += 152
     t += 1.15 * 2 + 1.0
+
+    # ── 下一頁才有的：四季的欄名與分隔線、頭尾兩條連接線 ──
+    for q in range(5):
+        xq = QX0 + QW * q
+        svg.append(f'<line class="cs-l1 cs-p2o" x1="{xq}" y1="{yv(60):.1f}" x2="{xq}" y2="{Y0 + 44}"/>')
+        if q < 4:
+            H.append(f'<div class="cs-lab cs-b cs-p2o" style="{st(left=xq, top=Y0 + 14, width=QW)}">{n7("Q" + str(q + 1))}</div>')
+    svg.append(f'<path class="cs-conn cs-p2o" d="M{cx(0) + BW / 2:.1f},{yv(k["v26"]):.1f} H{GO[0]:.1f}"/>')
+    svg.append(f'<path class="cs-conn cs-p2o" d="M{END:.1f},{yv(k["v27"]):.1f} H{cx(10) - BW / 2:.1f}"/>')
 
     # ── 頁尾：定義、來源、頁碼（只留一行）──
     svg.append(f'<line class="cs-l1" x1="{ML}" y1="1000" x2="{MR}" y2="1000"/>')
@@ -372,11 +452,11 @@ CSS = """
 .cs *{box-sizing:border-box}
 .cs>div,.cs>h3,.cs>p{position:absolute;margin:0}
 .cs>svg{position:absolute;inset:0;width:1920px;height:1080px}
-.cs-grain{opacity:.5;mix-blend-mode:multiply;pointer-events:none}
+.cs-grain{opacity:.55;mix-blend-mode:multiply;pointer-events:none}
 .cs-l1{stroke:@LINE;stroke-width:1;fill:none}
 .cs-l2{stroke:@INK;stroke-width:2;fill:none}
 .cs-conn{stroke:@INK;stroke-width:1;stroke-opacity:.55;fill:none}
-.cs-brk{stroke:@INK;stroke-width:1.2;fill:none}
+.cs-brk{height:10px;border:1.2px solid @INK;border-bottom:0}
 .cs b,.cs em,.cs i{font-style:normal}
 .cs-trk{font-size:20px;font-weight:500;letter-spacing:.08em;color:@SUB;white-space:nowrap;display:flex;align-items:center}
 .cs-trk i{width:10px;height:10px;background:@ACC;margin-right:14px}
@@ -386,13 +466,14 @@ CSS = """
 .cs-sub{font-size:28px;line-height:40px;color:@SUB;white-space:nowrap}
 .cs-ax{font-size:20px;font-weight:500;line-height:28px;color:@SUB;white-space:nowrap}
 .cs-tick{width:56px;text-align:right;font:600 20px/28px "CsNum";color:@MUTE;font-variant-numeric:tabular-nums}
-.cs-plan{background:@CARD;border-radius:8px;box-shadow:0 0 0 1px rgba(22,25,30,.05),0 2px 12px rgba(20,22,25,.04)}
-.cs-bar{clip-path:inset(0 0 0 0)}
+/* 規劃那一張紙：上下出血的一條，橫線對齊縱軸的刻度（每 10 個百分點一條）*/
+.cs-plan{background:repeating-linear-gradient(to bottom,@RULE 0 1px,transparent 1px @RSTEPpx) 0 @RTOPpx/100% @RHpx no-repeat,@CARD;border-left:1px solid @LINE;border-right:1px solid @LINE}
+.cs-bar{clip-path:inset(0 0 0 0);mix-blend-mode:multiply}
 .cs-b-tot{background:@INK}
 .cs-b-pos{background:@ACC}
 .cs-b-neg{background:@RED}
 .cs-b-ppos{background:@H_ACC;box-shadow:inset 0 0 0 1.5px @ACC}
-.cs-b-pneg{background:@H_RED;box-shadow:inset 0 0 0 1.5px @RED}
+.cs-b-pneg{background:@H_RED;box-shadow:inset 0 0 0 1.5px @RED;mix-blend-mode:normal}
 .cs-b-ptot{background:@H_INK;box-shadow:inset 0 0 0 1.5px @INK}
 .cs-val{text-align:center;font-family:"CsNum";font-variant-numeric:tabular-nums;white-space:nowrap}
 .cs-tv{font-weight:800;font-size:52px;line-height:58px;letter-spacing:-.01em}
@@ -429,6 +510,18 @@ CSS = """
 .cs [data-k]{transition:opacity .25s}
 .cs.cs-focus [data-k]:not(.cs-hot):not(.cs-hit):not(.cs-band){opacity:.28}
 .cs.cs-focus .cs-band.cs-hot{opacity:.07}
+/* 換頁：同一批東西搬到新的位置（不是切換畫面），所以按到一半再按一次會從當下的位置折回去 */
+.cs .cs-mx,.cs .cs-my,.cs .cs-mw{transition:left 1.15s cubic-bezier(.7,0,.2,1) var(--md,0s),top 1.15s cubic-bezier(.7,0,.2,1) var(--md,0s),width 1.15s cubic-bezier(.7,0,.2,1) var(--md,0s),opacity .25s}
+.cs.cs-p2 .cs-mx{left:var(--x2)!important}
+.cs.cs-p2 .cs-my{top:var(--y2)!important}
+.cs.cs-p2 .cs-mw{width:var(--w2)!important}
+.cs .cs-p1{transition:opacity .45s,transform .7s cubic-bezier(.5,0,.2,1)}
+.cs.cs-p2 .cs-p1{opacity:0!important;transform:translateX(-56px);pointer-events:none}
+.cs .cs-p1f{transition:opacity .4s}
+.cs.cs-p2 .cs-p1f{opacity:0!important;pointer-events:none}
+.cs .cs-p2o{opacity:0;transition:opacity .3s;pointer-events:none}
+.cs.cs-p2 .cs-p2o{opacity:1;transition:opacity .6s .8s}
+.cs.cs-p2 .cs-hit{pointer-events:none}
 /* 動態：只在按下播放時跑；每個 keyframes 只寫起點，跑完就交還給平常的樣式 */
 @keyframes cs-fade{from{opacity:0;transform:translateY(7px)}}
 @keyframes cs-pop{from{opacity:0;transform:scale(.5)}}
@@ -458,6 +551,7 @@ JS = """
   var root = document.getElementById('cs-root'); if (!root) return;
   /* 游標連動 */
   function hot(k){
+    if (root.classList.contains('cs-p2')) k = null;
     root.querySelectorAll('.cs-hot').forEach(function(e){ e.classList.remove('cs-hot'); });
     if (k == null) { root.classList.remove('cs-focus'); return; }
     root.classList.add('cs-focus');
@@ -467,6 +561,13 @@ JS = """
     e.addEventListener('pointerenter', function(){ hot(e.dataset.k); });
     e.addEventListener('pointerleave', function(){ hot(null); });
   });
+  /* 換頁：只切一個 class，位置由 CSS 補間；按鈕在這個片段的外面，所以掛在 document 上 */
+  function page(p2){
+    hot(null);
+    root.classList.toggle('cs-p2', p2);
+    var b = document.getElementById('cs-next'); if (b) b.textContent = p2 ? '回到這一頁' : '換到下一頁';
+  }
+  document.addEventListener('click', function(e){ if (e.target && e.target.id === 'cs-next') page(!root.classList.contains('cs-p2')); });
   /* 數字跟著長條數上去：跟長條用同一條緩動 */
   var nums = [].slice.call(root.querySelectorAll('[data-cs-n],[data-cs-seq]')), raf = 0;
   function ease(x){ return 1 - Math.pow(1 - x, 4); }
@@ -493,7 +594,7 @@ JS = """
   }
   var sc = root.closest('.scale');
   if (sc && window.MutationObserver) {
-    new MutationObserver(function(){ if (sc.classList.contains('play')) run(); }).observe(sc, {attributes:true, attributeFilter:['class']});
+    new MutationObserver(function(){ if (sc.classList.contains('play')) { page(false); run(); } }).observe(sc, {attributes:true, attributeFilter:['class']});
   }
 })();
 </script>
@@ -505,13 +606,13 @@ def main():
     faces, nbytes = font_faces()
     css = CSS
     for key, val in (("@FACES", faces), ("@PAPER", PAPER), ("@CARD", CARD), ("@INK", INK), ("@SUB", SUB), ("@MUTE", MUTE),
-                     ("@LINE", LINE), ("@HAIR", HAIR), ("@H_ACC", hatch(ACC, ACC_T)), ("@H_RED", hatch(RED, RED_T)),
+                     ("@LINE", LINE), ("@HAIR", HAIR), ("@RULE", "#E7E2D7"), ("@RSTEP", f"{10 * S:.0f}"), ("@RTOP", f"{yv(60):.0f}"), ("@RH", f"{60 * S + 1:.0f}"), ("@H_ACC", hatch(ACC, ACC_T)), ("@H_RED", hatch(RED, RED_T)),
                      ("@H_INK", hatch(INK, INK_T, 1.3)), ("@H_BIG", hatch(INK, PAPER, 1.1)), ("@ACC", ACC), ("@RED", RED)):
         css = css.replace(key, val)
-    out = ["<style>" + css + "</style>", '<div class="cs" id="cs-root">', GRAIN,
+    out = ["<style>" + css + "</style>", '<div class="cs" id="cs-root">',
            *[h for h in H if 'class="cs-plan' in h or 'class="cs-band' in h],
            '<svg viewBox="0 0 1920 1080" aria-hidden="true">', *svg, "</svg>",
-           *[h for h in H if not ('class="cs-plan' in h or 'class="cs-band' in h)], *top, "</div>", JS]
+           *[h for h in H if not ('class="cs-plan' in h or 'class="cs-band' in h)], *top, GRAIN, "</div>", JS]
     (HERE / "cs.html").write_text("\n".join(out) + "\n", encoding="utf-8")
     print(f"cs.html：動態 {total * PACE:.1f} 秒，字型 {nbytes} bytes，檔案 {len(chr(10).join(out).encode()) // 1024} KB")
 
