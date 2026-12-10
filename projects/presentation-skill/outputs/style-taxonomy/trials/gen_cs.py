@@ -34,9 +34,12 @@
      各自站在「現在」那條線的左右；結論寫在標題下面那一行與各階的說明。
   9. 動態照時間走：地由左到右一階一階升起來，數字跟著數上去，標題下面的合計跟著累加；
      過了「現在」那條線，已經做到的地先往右鋪到底，斜線層再一層一層疊上去。慢而穩，不彈跳。
-     一次只有一半是亮的（使用者的要求）：2026 先亮著播，2027 那一半先蓋一片紙色的紗；
-     2026 播完就換它蓋上紗、退到後面，2027 亮起來接著播；2027 的目標線畫在紗的上面，所以它橫過退後的 2026 時還是亮的。
-     全部播完停一下，兩邊一起亮回來，回到完整的一頁。
+     一次只有一半是亮的（使用者的要求）：2026 先亮著播，2027 那一半先蓋一片紙色的紗。
+     交棒是同一道由左往右的掃過（每秒 800 像素，等速）：掃過 2026 時把它蓋到後面、順手畫出 2027 要到的那條線；
+     掃到「現在」不停，直接變成 47% 的地往 2027 鋪過去，右邊的紗用同一個速度掀開，2026 年底的 47% 在地鋪到時出現。
+     所以 2026 的結尾與 2027 的開頭是同一個動作，不是左邊暗、右邊亮兩件事。
+     （第一次做成兩片紗各自淡入淡出、中間停 1.2 秒，使用者說「2026-2027 的銜接感還是不夠」。）
+     全部播完停一下，2026 亮回來，回到完整的一頁。
  10. 換頁用鏡頭推進去（這一頁的內容是時間，所以沿著時間推）：按「換到下一頁」，
      整個畫面沿時間放大 1.9 倍、對準 2027 年，2026 年往左滑出去，2027 的三層拉開，
      每一層多出「→ 54%」這類細節，標題接上「：三項計畫的時程」。
@@ -134,6 +137,7 @@ S = 9.6                                      # 每個百分點幾個像素
 X = lambda m: 40 + 70 * m                    # m：從 2025 年 12 月起算第幾個月
 Y = lambda v: 1080 - v * S
 NOW = X(12)                                  # 「現在」：2026 年底
+SWEEP = 800                                  # 交棒時那一道掃過的速度（每秒幾個像素）
 ZOOM, ZX = 1.9, 96                           # 下一頁：沿時間放大幾倍、「現在」移到哪裡
 X2 = lambda x: (x - NOW) * ZOOM + ZX
 
@@ -248,24 +252,27 @@ def build():
         step(x0, level, min(a["lo"], a["hi"]), a["d"], f'{a["month"]} 月' + ("起" if a["d"] < 0 else "上線"), a["name"], t4(a["note"]) if a["note"] else "", t, X2(x0))
         t += 0.85
 
-    # ── 現在：2026 年底的大數字（寫在地裡面）、年度目標、「現在」那條線 ──
-    c, s = mv(x2=ZX + 18)
-    over.append(f'<div class="cs-ms cs-fade {c}" style="{st(left=NOW + 18, top=Y(k["v26"]) + 14, d=t - 0.5, u=0.5)};{s}"><span class="cs-msl">{t5("2026 年底")}</span>'
-                f'<span class="cs-msn">{num(k["v26"], t - 0.7, 0.9, serif)}<small>{serif("%")}</small></span></div>')
+    # ── 交棒：2026 收尾 → 一道由左往右的掃過 → 2027 接手 ──
+    # 先收尾：年度目標畫在地裡面，「現在」那條線落下來
     over.append(f'<div class="cs-tgt cs-wipe cs-p1" style="{st(left=X(10), top=Y(TARGET26) - 1, width=NOW - X(10), d=t, u=0.6)}"></div>')
-    over.append(f'<div class="cs-tgl cs-fade cs-p1" style="{st(right=1920 - NOW + 16, top=Y(min(a["hi"] for a in k["acts"])) + 14, d=t + 0.3, u=0.5)}">{t5("年度目標 " + str(TARGET26) + "，超出 " + str(k["v26"] - TARGET26) + " 個百分點")}</div>')
+    over.append(f'<div class="cs-tgl cs-fade cs-p1" style="{st(right=1920 - NOW + 16, top=Y(min(a["hi"] for a in k["acts"])) + 14, d=t + 0.2, u=0.5)}">{t5("年度目標 " + str(TARGET26) + "，超出 " + str(k["v26"] - TARGET26) + " 個百分點")}</div>')
     c, s = mv(x2=ZX)
-    sky.append(f'<div class="cs-now cs-down {c}" style="{st(left=NOW, top=88, height=Y(k["v26"]) - 88, d=t, u=0.8)};{s}"></div>')
-    over.append(f'<div class="cs-now cs-wht cs-fade {c}" style="{st(left=NOW, top=Y(k["v26"]), height=k["v26"] * S, d=t + 0.6, u=0.5)};{s}"></div>')
-    front.append(f'<div class="cs-goal cs-wipe cs-p1f" style="{st(left=0, top=Y(k["v27"]) - 1, width=NOW, d=t + 1.2, u=1.0)}"></div>')
-    front.append(f'<div class="cs-ax cs-fade cs-p1f" style="{st(right=1920 - NOW + 20, top=Y(k["v27"]) - 38, d=t + 1.7, u=0.5)}">{t5("2027 年底要到這裡：" + str(k["v27"]) + "%")}</div>')
-    t += 1.2
-
-    # ── 2027：已經做到的地先鋪到底，斜線層一層一層疊上去 ──
-    t27 = t
+    sky.append(f'<div class="cs-now cs-down {c}" style="{st(left=NOW, top=88, height=Y(k["v26"]) - 88, d=t + 0.4, u=0.6)};{s}"></div>')
+    # 掃過：同一個速度（每秒 800 像素）由左掃到右。掃過 2026 時把它蓋到後面、同時畫出 2027 要到的那條線；
+    # 掃到「現在」不停，直接變成 47% 的地往 2027 鋪過去，2027 跟著亮起來。
+    ts = t + 1.1
+    t3 = ts + NOW / SWEEP
+    front.append(f'<div class="cs-goal cs-wipe cs-lin cs-p1f" style="{st(left=0, top=Y(k["v27"]) - 1, width=NOW, d=ts, u=NOW / SWEEP)}"></div>')
+    front.append(f'<div class="cs-ax cs-fade cs-p1f" style="{st(right=1920 - NOW + 20, top=Y(k["v27"]) - 38, d=t3 - 0.35, u=0.5)}">{t5("2027 年底要到這裡：" + str(k["v27"]) + "%")}</div>')
+    over.append(f'<div class="cs-now cs-wht cs-fade {c}" style="{st(left=NOW, top=Y(k["v26"]), height=k["v26"] * S, d=t3, u=0.4)};{s}"></div>')
     c, s = mv(x2=ZX, w2=1920 - ZX)
-    ground.append(f'<div class="cs-gr cs-wipe {c}" style="{st(left=NOW, top=Y(k["v26"]), width=1920 - NOW, height=k["v26"] * S, d=t, u=1.0)};{s}"></div>')
-    t += 0.9
+    ground.append(f'<div class="cs-gr cs-wipe cs-lin {c}" style="{st(left=NOW, top=Y(k["v26"]), width=1920 - NOW, height=k["v26"] * S, d=t3, u=(1920 - NOW) / SWEEP)};{s}"></div>')
+    # 2026 年底的 47% 寫在「現在」右邊的地裡面：地一鋪過來它就出現，是 2026 交給 2027 的那一棒
+    c, s = mv(x2=ZX + 18)
+    over.append(f'<div class="cs-ms {c}" style="{st(left=NOW + 18, top=Y(k["v26"]) + 14)};{s}"><span class="cs-msl">{t5("2026 年底")}</span>'
+                f'<span class="cs-msn">{num(k["v26"], t3 - 0.2, 0.7, serif)}<small>{serif("%")}</small></span></div>')
+    t27 = t3
+    t = t3 + 1.0
     for j, pl in enumerate(k["plans"]):
         x0 = X(12 + 3 * pl["q"])
         c, s = mv(x2=X2(x0), w2=1920 - X2(x0), md=0.04 * j)
@@ -303,7 +310,7 @@ def build():
     # ── 兩片紗：播放時 2026 先亮，播完退到後面，換 2027 亮；全部播完兩邊一起亮回來 ──
     veil = [f'<div class="cs-veil cs-vl" style="left:0;top:89px;width:{NOW}px;height:991px"></div>',
             f'<div class="cs-veil cs-vr" style="left:{NOW}px;top:89px;width:{1920 - NOW}px;height:991px"></div>']
-    return ground + over + sky + veil + front, t, t27
+    return ground + over + sky + veil + front, t, ts, t3
 
 
 # ───────── 字型：只包用到的字 ─────────
@@ -440,6 +447,7 @@ CSS = """
 .play .cs-up{animation:cs-up var(--u) cubic-bezier(.22,1,.36,1) var(--d) backwards}
 .play .cs-wipe{animation:cs-wipe var(--u) cubic-bezier(.3,.6,.2,1) var(--d) backwards}
 .play .cs-down{animation:cs-down var(--u) cubic-bezier(.3,.6,.2,1) var(--d) backwards}
+.play .cs-wipe.cs-lin{animation-timing-function:linear}
 @VEIL
 """
 
@@ -492,13 +500,15 @@ JS = """
 
 
 def main():
-    els, total, t27 = build()
+    els, total, ts, t3 = build()
     faces, nbytes = font_faces()
-    # 兩片紗的時間：2026 那一半在 t27 開始退後（1 秒），全部播完停 0.8 秒，再用 1.2 秒亮回來
+    # 兩片紗的時間：左邊那片在 ts 由左往右蓋過 2026（到 t3 剛好蓋到「現在」）；
+    # 右邊那片從 t3 起用同一個速度由左往右掀開；全部播完停 0.8 秒，左邊用 1.2 秒亮回來
     T = total + 0.8 + 1.2
     pc = lambda x: f"{x / T * 100:.2f}%"
-    veil = (f"@keyframes cs-vl{{0%,{pc(t27)}{{opacity:0}}{pc(t27 + 1.0)},{pc(total + 0.8)}{{opacity:.62}}100%{{opacity:0}}}}\n"
-            f"@keyframes cs-vr{{0%{{opacity:0}}{pc(0.4)},{pc(t27)}{{opacity:.62}}{pc(t27 + 1.0)},100%{{opacity:0}}}}\n"
+    on, off, full = "opacity:.62", "opacity:0", "clip-path:inset(0 0 0 0)"
+    veil = (f"@keyframes cs-vl{{0%,{pc(ts)}{{{on};clip-path:inset(0 100% 0 0)}}{pc(t3)},{pc(total + 0.8)}{{{on};{full}}}100%{{{off};{full}}}}}\n"
+            f"@keyframes cs-vr{{0%{{{off};{full}}}{pc(0.4)},{pc(t3)}{{{on};{full}}}{pc(t3 + (1920 - NOW) / SWEEP)},100%{{{on};clip-path:inset(0 0 0 100%)}}}}\n"
             f".play .cs-vl{{animation:cs-vl {T * PACE:.2f}s linear}}\n.play .cs-vr{{animation:cs-vr {T * PACE:.2f}s linear}}")
     css = CSS.replace("@VEIL", veil)
     for key, val in (("@FACES", faces), ("@PAPER", PAPER), ("@INK", INK), ("@SUB", SUB), ("@MUTE", MUTE), ("@LINE", LINE),
