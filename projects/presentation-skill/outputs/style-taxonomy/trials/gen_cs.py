@@ -34,6 +34,9 @@
      各自站在「現在」那條線的左右；結論寫在標題下面那一行與各階的說明。
   9. 動態照時間走：地由左到右一階一階升起來，數字跟著數上去，標題下面的合計跟著累加；
      過了「現在」那條線，已經做到的地先往右鋪到底，斜線層再一層一層疊上去。慢而穩，不彈跳。
+     一次只有一半是亮的（使用者的要求）：2026 先亮著播，2027 那一半先蓋一片紙色的紗；
+     2026 播完就換它蓋上紗、退到後面，2027 亮起來接著播；2027 的目標線畫在紗的上面，所以它橫過退後的 2026 時還是亮的。
+     全部播完停一下，兩邊一起亮回來，回到完整的一頁。
  10. 換頁用鏡頭推進去（這一頁的內容是時間，所以沿著時間推）：按「換到下一頁」，
      整個畫面沿時間放大 1.9 倍、對準 2027 年，2026 年往左滑出去，2027 的三層拉開，
      每一層多出「→ 54%」這類細節，標題接上「：三項計畫的時程」。
@@ -200,7 +203,7 @@ ROW, AXIS = 880, 974                         # 地裡面那一列字的上緣、
 
 def build():
     k = story()
-    ground, over, sky = [], [], []           # 地、寫在地裡面的紙色字、留白裡的字
+    ground, over, sky, front = [], [], [], []   # 地、寫在地裡面的紙色字、留白裡的字、蓋在兩片紗上面的東西
     seq26, seq27 = [], []
 
     def step(x0, level, base, d, when, name, extra, t, p2x, md=0.0, p2more=""):
@@ -254,8 +257,8 @@ def build():
     c, s = mv(x2=ZX)
     sky.append(f'<div class="cs-now cs-down {c}" style="{st(left=NOW, top=88, height=Y(k["v26"]) - 88, d=t, u=0.8)};{s}"></div>')
     over.append(f'<div class="cs-now cs-wht cs-fade {c}" style="{st(left=NOW, top=Y(k["v26"]), height=k["v26"] * S, d=t + 0.6, u=0.5)};{s}"></div>')
-    sky.append(f'<div class="cs-goal cs-wipe cs-p1f" style="{st(left=0, top=Y(k["v27"]) - 1, width=NOW, d=t, u=1.0)}"></div>')
-    sky.append(f'<div class="cs-ax cs-fade cs-p1f" style="{st(right=1920 - NOW + 20, top=Y(k["v27"]) - 38, d=t + 0.5, u=0.5)}">{t5("2027 年底要到這裡：" + str(k["v27"]) + "%")}</div>')
+    front.append(f'<div class="cs-goal cs-wipe cs-p1f" style="{st(left=0, top=Y(k["v27"]) - 1, width=NOW, d=t + 1.2, u=1.0)}"></div>')
+    front.append(f'<div class="cs-ax cs-fade cs-p1f" style="{st(right=1920 - NOW + 20, top=Y(k["v27"]) - 38, d=t + 1.7, u=0.5)}">{t5("2027 年底要到這裡：" + str(k["v27"]) + "%")}</div>')
     t += 1.2
 
     # ── 2027：已經做到的地先鋪到底，斜線層一層一層疊上去 ──
@@ -297,7 +300,10 @@ def build():
         over.append(f'<div class="cs-yr cs-p2o" style="{st(left=X2(X(13.5 + 3 * q)) - 80, top=AXIS + 10, width=160)}">{n6("2027 Q" + str(q + 1))}</div>')
     over.append(f'<div class="cs-in" style="left:{ML}px;top:1030px">{t4("自動化率＝已自動化的流程數 ÷ 流程總數。資料來源：營運數位化辦公室流程盤點，2026 年 11 月。內容為虛構示範。")}</div>')
     over.append(f'<div class="cs-in" style="right:{1920 - MR}px;top:1030px">{n6("12")}</div>')
-    return ground + over + sky, t
+    # ── 兩片紗：播放時 2026 先亮，播完退到後面，換 2027 亮；全部播完兩邊一起亮回來 ──
+    veil = [f'<div class="cs-veil cs-vl" style="left:0;top:89px;width:{NOW}px;height:991px"></div>',
+            f'<div class="cs-veil cs-vr" style="left:{NOW}px;top:89px;width:{1920 - NOW}px;height:991px"></div>']
+    return ground + over + sky + veil + front, t, t27
 
 
 # ───────── 字型：只包用到的字 ─────────
@@ -407,6 +413,9 @@ CSS = """
 .cs-tgt{height:2px;background:repeating-linear-gradient(90deg,@PAPER 0 7px,transparent 7px 12px)}
 .cs-tgl{font-size:20px;font-weight:500;line-height:28px;color:@PAPER;white-space:nowrap}
 /* 寫在地裡面的字與時間軸 */
+/* 紗：紙色的半透明一片，蓋住的那一半就退到後面 */
+.cs-veil{background:@PAPER;opacity:0;pointer-events:none}
+.cs.cs-p2 .cs-veil{display:none}
 .cs-in{font-size:19px;line-height:28px;color:@PAPER;opacity:.72;white-space:nowrap}
 .cs-tl{height:1px;background:@PAPER;opacity:.45}
 .cs-tk{width:2px;height:10px;background:@PAPER;opacity:.75;margin-left:-1px}
@@ -431,6 +440,7 @@ CSS = """
 .play .cs-up{animation:cs-up var(--u) cubic-bezier(.22,1,.36,1) var(--d) backwards}
 .play .cs-wipe{animation:cs-wipe var(--u) cubic-bezier(.3,.6,.2,1) var(--d) backwards}
 .play .cs-down{animation:cs-down var(--u) cubic-bezier(.3,.6,.2,1) var(--d) backwards}
+@VEIL
 """
 
 GRAIN = ('<svg class="cs-grain" viewBox="0 0 1920 1080" aria-hidden="true"><filter id="cs-gr" x="0" y="0" width="100%" height="100%">'
@@ -482,9 +492,15 @@ JS = """
 
 
 def main():
-    els, total = build()
+    els, total, t27 = build()
     faces, nbytes = font_faces()
-    css = CSS
+    # 兩片紗的時間：2026 那一半在 t27 開始退後（1 秒），全部播完停 0.8 秒，再用 1.2 秒亮回來
+    T = total + 0.8 + 1.2
+    pc = lambda x: f"{x / T * 100:.2f}%"
+    veil = (f"@keyframes cs-vl{{0%,{pc(t27)}{{opacity:0}}{pc(t27 + 1.0)},{pc(total + 0.8)}{{opacity:.62}}100%{{opacity:0}}}}\n"
+            f"@keyframes cs-vr{{0%{{opacity:0}}{pc(0.4)},{pc(t27)}{{opacity:.62}}{pc(t27 + 1.0)},100%{{opacity:0}}}}\n"
+            f".play .cs-vl{{animation:cs-vl {T * PACE:.2f}s linear}}\n.play .cs-vr{{animation:cs-vr {T * PACE:.2f}s linear}}")
+    css = CSS.replace("@VEIL", veil)
     for key, val in (("@FACES", faces), ("@PAPER", PAPER), ("@INK", INK), ("@SUB", SUB), ("@MUTE", MUTE), ("@LINE", LINE),
                      ("@H_ACC", hatch(ACC, ACC_T)), ("@H_RED", hatch(RED, RED_T)), ("@ACC_D", ACC_D), ("@ACC", ACC), ("@RED", RED)):
         css = css.replace(key, val)
