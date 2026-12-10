@@ -4,40 +4,50 @@
 題目：年度成果與次年規劃（虛構的「山雀科技 營運數位化辦公室」，指標是流程自動化率）。
 原本的媒材是顧問公司的報告頁：一頁一張圖表，圖表本身就是論證。
 
+這是第二版。第一版多了資料列、圖例、座標刻度、三段說明的內文、兩行註腳；使用者看過說
+「小字好多，很不友善，就是內容不夠精簡」，所以把它們拿掉、剩下的字放大（見「走過的彎路」）。
+
 顧問報告頁的講究（做的時候逐條對照）：
   1. 一頁一張圖，圖就是主視覺。年度成果與次年規劃接成同一座橋（瀑布圖）：
      左半是 2026 實績、右半是 2027 規劃，由左讀到右就是時間。
   2. 數字要對得起來。每一根增減加起來等於下一根總數；百分點背後有流程數
-     （93／300、150／320、198／320），程式用 assert 檢查，圖、資料列、右欄、註腳用同一份資料。
+     （93／300、150／320、198／320），程式用 assert 檢查，圖與右欄用同一份資料。
   3. 長條從零開始，不截斷座標；小的增減就是薄薄一片，不放大。
   4. 顏色只有三種語意：墨色＝年底的總數、松石綠＝增加、紅＝減少。
      實績是實心、規劃是斜線（同一個顏色加斜線，不另外加顏色）。
-  5. 圖的下面接一條資料列（流程數、生效時間、準備度），每一格跟上面的長條在同一條垂直線上。
-     準備度用四分圓（顧問報告的慣用記號）。
-  6. 圖上的 ①②③ 對到右欄的三段說明；右欄只講圖上看不出來的「為什麼」，不重抄圖上的數字標籤。
-  7. 版面靠細線與對齊撐起來，不靠框與陰影：2px 的主線只有頁首一條與零軸一條，其餘都是 1px 細線；
-     所有數字用同一套等寬數字（Archivo），欄位置中對齊。
-  8. 字分三階：標題是襯線體（思源宋體 700）、數字是 Archivo 700–800、內文是黑體 400–500。
-  9. 報告頁該有的東西都在：頁首的單位與章名、圖號與單位、圖例、註 1 註 2、資料來源、頁碼。
- 10. 頁面標題寫「這一頁是什麼」（使用者的規則），結論放在右欄的三段說明。
+  5. 字直接標在東西旁邊，不另外放圖例與座標刻度：每一根上面就是它的數字，
+     括線上寫「2026 實績」「2027 規劃」，虛線旁寫「目標 45」。
+  6. 圖上的 ①②③ 對到右欄的三句話；一句一個重點，不加內文，不重抄圖上的數字標籤。
+  7. 小字要少。整頁最小的字是頁尾那一行（19px），其餘都在 20px 以上；
+     頁尾只留一行：指標的定義、資料來源。
+  8. 版面靠細線與對齊撐起來，不靠框與陰影：2px 的主線只有頁首一條與零軸一條，其餘都是 1px 細線；
+     所有數字用同一套等寬數字（Archivo）。
+  9. 字分三階：標題是襯線體（思源宋體 700）、數字是 Archivo 700–800、內文是黑體 400–500。
+ 10. 頁面標題寫「這一頁是什麼」（使用者的規則），結論放在右欄的三句話。
  11. 動態照讀圖的順序：零軸先到，長條一根一根長出來，連接線先到、長條才長，數字跟著長條數上去；
      括線上的合計跟著每一根累加（+9、+15、+19，減項到了退回 +16）；
      2026 年底那一根長到頂時，右欄的大數字同時數到 47。整段慢而穩，不彈跳。
-     全部到齊後，三段說明一段一段出現，圖上對應的那一欄同時亮一下。全長約 18 秒。
- 12. 游標移到某一欄（或右欄的某一段），那一欄從長條到資料列整條亮起，其餘退後。
+     全部到齊後，三句話一句一句出現，圖上對應的那一欄同時亮一下。全長約 17 秒（使用者說節奏剛好）。
+ 12. 游標移到某一欄（或右欄的某一句），那一欄整條亮起，其餘退後。
 
-這一頁是最精緻的做法（招牌頁＝最精緻）。簡單版可以省的：紙的細紋、資料列的準備度、
-數字跟著數上去、游標連動、說明出現時對應的那一欄亮一下、右欄大數字的斜線填色（改成灰色實心）。
-不能省的：橋的加總對得起來、實績與規劃的區分、從零開始的座標、圖上標記與說明的對應、註腳與來源。
+這一頁是最精緻的做法（招牌頁＝最精緻）。簡單版可以省的：紙的細紋、數字跟著數上去、
+括線合計的累加、游標連動、說明出現時對應的那一欄亮一下、右欄大數字的斜線填色（改成灰色實心）。
+不能省的：橋的加總對得起來、實績與規劃的區分、從零開始的座標、圖上標記與說明的對應、資料來源。
 
 走過的彎路：
+  - 第一版照顧問報告的慣例把「該有的」都放上去：圖號與單位、四項圖例、座標刻度與格線、
+    圖下三列對齊的資料列（流程數、生效時間、準備度的四分圓，共 33 格）、三段說明各兩行內文、
+    大數字底下的補充、兩行註腳。每一樣都對齊、都對得起來，但加起來是一整頁 17 到 20px 的小字。
+    使用者的回覆：「大致可以，但小字好多，很不友善，就是內容不夠精簡」。
+    第二版全部拿掉，只留橋、括線、三個標記、兩個大數字、三句話、一行來源；
+    圖拉寬（欄距 94 → 108）、拉高（每個百分點 6 → 7.5 像素），字跟著放大。
+    教訓：「顧問報告該有的東西」不等於每一樣都要放；先問這一頁少了它會不會看不懂。
   - 年度目標與「超出 2 個百分點」原本想在 2026 年底那一根旁邊放實心小牌，
     但那裡同時有總數、連接線、減項的標籤，擠不下；改成圖上只留一條虛線、「目標 45」與標記 ①
-    （標記放在虛線的尾端），「超出」放到右欄大數字底下。
-  - 右欄兩個大數字第一版用 112px 並排，兩個數字與底下的說明互相碰到；改成 104px、% 縮小，
-    說明各收成一行。2027 的數字用斜線填色，% 維持實心（小字填斜線會糊）。
-  - 三段說明第一版各三行，行尾會落單一個「62%。」；每段改寫到兩行以內。
-  - 右欄的小標若一開始就在，播放前半段會看到兩個小標底下是空的；改成跟著內容出現。
+    （標記放在虛線的尾端），「超出」寫在右欄第一句。
+  - 2027 的大數字用斜線填色，% 維持實心（小字填斜線會糊）。
+  - 括線原本兩段畫在同一個高度，2026 那一段離它的長條很遠；改成各自貼著那一段最高的長條。
+  - 右欄的三句話讓瀏覽器自己斷行會把「年度目標」拆開；改成自己指定在哪裡斷。
   - 長條若用 scaleY 長出來，斜線會被拉歪；改用 clip-path 由下往上揭開。
   - 進場動畫若用 forwards 留在最後一格，會蓋掉游標連動時的變淡；所以每個 keyframes 只寫 from、
     填充方式用 backwards。
@@ -112,11 +122,11 @@ def columns():
 
 # ───────── 版面 ─────────
 ML, MR = 96, 1824
-PX0, PITCH, GAP, BW = 240, 94, 78, 58       # 圖的左緣、欄距、實績與規劃之間的空隙、長條寬
-Y0, S = 812, 6.0                             # 零軸的位置、每個百分點幾個像素
-YTOP = 392
-ST0, ROWH = 866, 34                          # 資料列的上緣、列高
-RX, RW = 1416, 408                           # 右欄
+PX0, PITCH, GAP, BW = 96, 108, 80, 66       # 圖的左緣、欄距、實績與規劃之間的空隙、長條寬
+Y0, S = 900, 7.5                             # 零軸的位置、每個百分點幾個像素
+YTOP = 372
+YBOT = 962                                   # 圖區（含欄名）的下緣
+RX, RW = 1424, 400                           # 右欄
 
 cx = lambda i: PX0 + PITCH * (i + 0.5) + (GAP if i >= 6 else 0)
 yv = lambda v: Y0 - v * S
@@ -153,46 +163,23 @@ def st(**kw):
     return ";".join(out)
 
 
-def harvey(q):
-    """四分圓：q 是填滿幾格（0 到 4）。"""
-    if q == 4:
-        return f'<svg class="cs-hv" viewBox="0 0 22 22"><circle cx="11" cy="11" r="9.2" fill="{INK}"/></svg>'
-    import math
-    a = 2 * math.pi * q / 4
-    x, y = 11 + 9.2 * math.sin(a), 11 - 9.2 * math.cos(a)
-    return (f'<svg class="cs-hv" viewBox="0 0 22 22"><circle cx="11" cy="11" r="9.2" fill="{PAPER}" stroke="{INK}" stroke-width="1.6"/>'
-            f'<path d="M11,11 L11,1.8 A9.2,9.2 0 {1 if q > 2 else 0} 1 {x:.2f},{y:.2f} Z" fill="{INK}"/></svg>')
-
-
 def build():
     cols, k = columns()
     H, svg, top = [], [], []                 # 一般的元素、線、最上層的元素
     T = {}
 
     # ── 頁首 ──
-    H.append(f'<div class="cs-trk" style="left:{ML}px;top:46px"><i></i>{t5("山雀科技")}<b>{t5("營運數位化辦公室")}</b><em>{t4("2026 年度報告")}</em></div>')
-    H.append(f'<div class="cs-trk cs-r" style="right:{1920 - MR}px;top:46px"><em>{t4("第三章")}</em><b>{t5("成果與規劃")}</b></div>')
-    H.append(f'<h3 class="cs-ttl" style="left:{ML}px;top:104px">{serif("2026 年度成果與 2027 年規劃")}</h3>')
-    H.append(f'<p class="cs-sub" style="left:{ML}px;top:186px">{t4("以流程自動化率說明：2025 年底的起點、2026 年各項目的增減，與 2027 年的目標")}</p>')
-    svg.append(f'<line class="cs-l2" x1="{ML}" y1="86" x2="{MR}" y2="86"/>')
-    svg.append(f'<line class="cs-l1" x1="{ML}" y1="250" x2="{MR}" y2="250"/>')
-    svg.append(f'<line class="cs-l1" x1="1384" y1="274" x2="1384" y2="{ST0 + ROWH * 3}"/>')
+    H.append(f'<div class="cs-trk" style="left:{ML}px;top:44px"><i></i>{t5("山雀科技")}<b>{t5("營運數位化辦公室")}</b><em>{t4("2026 年度報告")}</em></div>')
+    H.append(f'<h3 class="cs-ttl" style="left:{ML}px;top:106px">{serif("2026 年度成果與 2027 年規劃")}</h3>')
+    H.append(f'<p class="cs-sub" style="left:{ML}px;top:190px">{t4("流程自動化率（%）與每一項帶來的增減")}</p>')
+    svg.append(f'<line class="cs-l2" x1="{ML}" y1="88" x2="{MR}" y2="88"/>')
+    svg.append(f'<line class="cs-l1" x1="{ML}" y1="258" x2="{MR}" y2="258"/>')
+    svg.append(f'<line class="cs-l1" x1="1394" y1="290" x2="1394" y2="{YBOT}"/>')
 
-    # ── 圖號、單位、圖例 ──
-    H.append(f'<div class="cs-cap" style="left:{ML}px;top:272px"><b>{t7("圖 1")}</b>{t5("流程自動化率")}<sup>{n6("1")}</sup>{t5("（%）與各項目的增減（百分點）")}</div>')
-    H.append(f'<div class="cs-lg" style="right:{1920 - 1352}px;top:274px">'
-             f'<span><i class="cs-sw cs-b-pos"></i>{t4("實績")}</span><span><i class="cs-sw cs-b-ppos"></i>{t4("規劃")}</span>'
-             f'<span><i class="cs-sw cs-b-neg"></i>{t4("減項")}</span><span><i class="cs-sw cs-dash"></i>{t4("年度目標")}</span></div>')
-
-    # ── 規劃那一半的底、格線、零軸 ──
+    # ── 零軸 ──
     px1 = PX0 + PITCH * 11 + GAP
     plan_x = PX0 + PITCH * 6 + GAP
-    t = 0.2
-    for v in (20, 40, 60):
-        svg.append(f'<line class="cs-l1 cs-grid cs-fade" style="{st(d=t)}" x1="{PX0}" y1="{yv(v):.1f}" x2="{px1}" y2="{yv(v):.1f}"/>')
-    for v in (0, 20, 40, 60):
-        H.append(f'<div class="cs-tick cs-fade" style="{st(left=PX0 - 60, top=yv(v) - 13, d=t + 0.15)}">{n6(str(v))}</div>')
-    svg.append(f'<path class="cs-l2 cs-draw" pathLength="1" style="{st(d=t, u=0.9)}" d="M{PX0},{Y0} H{px1}"/>')
+    svg.append(f'<path class="cs-l2 cs-draw" pathLength="1" style="{st(d=0.2, u=0.9)}" d="M{PX0},{Y0} H{px1}"/>')
 
     # ── 長條 ──
     t = 1.0
@@ -205,7 +192,7 @@ def build():
             typ = "p" + typ
         if i == 6:                           # 換到 2027：先停一下，底色先到
             t += 0.55
-            H.insert(0, f'<div class="cs-plan cs-fade" style="{st(left=plan_x - 6, top=YTOP - 88, width=px1 - plan_x + 12, height=ST0 + ROWH * 3 - YTOP + 88 + 8, d=t, u=0.9)}"></div>')
+            H.insert(0, f'<div class="cs-plan cs-fade" style="{st(left=plan_x - 8, top=282, width=px1 - plan_x + 16, height=YBOT - 282, d=t, u=0.9)}"></div>')
             t += 0.5
         if c["kind"] == "delta":
             # 連接線：從上一根的頂端接過來
@@ -227,93 +214,72 @@ def build():
         bars[i] = (tb, dur)
         # 數字標籤
         if c["kind"] == "total":
-            H.append(f'<div class="cs-val cs-tv cs-fade" data-k="{i}" style="{st(left=cx(i) - PITCH / 2 - 10, top=yv(c["hi"]) - 58, width=PITCH + 20, d=tb, u=0.4)}">'
+            H.append(f'<div class="cs-val cs-tv cs-fade" data-k="{i}" style="{st(left=cx(i) - PITCH / 2 - 10, top=yv(c["hi"]) - 64, width=PITCH + 20, d=tb, u=0.4)}">'
                      f'<span data-cs-n="{c["val"]}" data-cs-d="{tb * PACE:.2f}" data-cs-u="{dur * PACE:.2f}">{n8(str(c["val"]))}</span><small>{n7("%")}</small></div>')
         else:
             sign = "−" if neg else "+"
-            ytxt = yv(c["lo"]) + 6 if neg else yv(c["hi"]) - 38
+            ytxt = yv(c["lo"]) + 6 if neg else yv(c["hi"]) - 42
             H.append(f'<div class="cs-val cs-dv {"cs-neg" if neg else ""} cs-fade" data-k="{i}" style="{st(left=cx(i) - PITCH / 2, top=ytxt, width=PITCH, d=tb + 0.1, u=0.4)}">'
                      f'{n7(sign)}<span data-cs-n="{abs(c["val"])}" data-cs-d="{(tb + 0.1) * PACE:.2f}" data-cs-u="{0.6 * PACE:.2f}">{n7(str(abs(c["val"])))}</span></div>')
         # 欄名
         lab = t7(c["label"]) if c["kind"] == "total" else t5(c["label"])
-        H.append(f'<div class="cs-lab {"cs-b" if c["kind"] == "total" else ""} cs-fade" data-k="{i}" style="{st(left=cx(i) - PITCH / 2 - 4, top=Y0 + 13, width=PITCH + 8, d=t, u=0.4)}">{lab}</div>')
+        H.append(f'<div class="cs-lab {"cs-b" if c["kind"] == "total" else ""} cs-fade" data-k="{i}" style="{st(left=cx(i) - PITCH / 2 - 6, top=Y0 + 14, width=PITCH + 12, d=t, u=0.4)}">{lab}</div>')
         # 游標連動用的整欄底色與感應區
-        H.insert(0, f'<div class="cs-band" data-k="{i}" style="{st(left=cx(i) - PITCH / 2, top=YTOP - 8, width=PITCH, height=ST0 + ROWH * 3 - YTOP + 8)}"></div>')
-        top.append(f'<div class="cs-hit" data-k="{i}" style="{st(left=cx(i) - PITCH / 2, top=YTOP - 8, width=PITCH, height=ST0 + ROWH * 3 - YTOP + 8)}"></div>')
+        H.insert(0, f'<div class="cs-band" data-k="{i}" style="{st(left=cx(i) - PITCH / 2, top=YTOP, width=PITCH, height=YBOT - YTOP - 8)}"></div>')
+        top.append(f'<div class="cs-hit" data-k="{i}" style="{st(left=cx(i) - PITCH / 2, top=YTOP, width=PITCH, height=YBOT - YTOP - 8)}"></div>')
         t = tb + (dur if c["kind"] == "total" else 0.6)
 
         if i == 5:
             T["v26"] = bars[5]
             # 年度目標：一條虛線穿過 2026 年底那一根，伸到空隙裡
             yt = yv(TARGET26)
-            H.append(f'<div class="cs-tgt cs-wipe" style="{st(left=cx(5) - BW / 2 - 12, top=yt - 1, width=BW + 12 + GAP - 40, d=t, u=0.6)}"></div>')
+            H.append(f'<div class="cs-tgt cs-wipe" style="{st(left=cx(5) - BW / 2 - 12, top=yt - 1, width=BW + 12 + 36, d=t, u=0.6)}"></div>')
             H.append(f'<div class="cs-tgt cs-in cs-wipe" style="{st(left=cx(5) - BW / 2, top=yt - 1, width=BW, d=t + 0.08, u=0.35)}"></div>')
-            H.append(f'<div class="cs-tgl cs-fade" style="{st(left=cx(5) + BW / 2 + 9, top=yt + 15, d=t + 0.4, u=0.4)}">{t4("目標")}<b>{n6(str(TARGET26))}</b></div>')
+            H.append(f'<div class="cs-tgl cs-fade" style="{st(left=cx(5) + BW / 2 + 10, top=yt + 18, d=t + 0.4, u=0.4)}">{t5("目標")}<b>{n7(str(TARGET26))}</b></div>')
             T["tgt"] = t
             t += 0.8
     T["v27"] = bars[10]
     T["end27"] = t
-    t += 0.5
+    t += 0.7
 
-    # ── 兩段的括線與合計 ──
+    # ── 兩段的括線與合計（合計跟著每一根累加）──
     for (a, b, name, total, key) in ((1, 4, "2026 實績", k["v26"] - k["v25"], "act"), (6, 9, "2027 規劃", k["v27"] - k["v26"], "plan")):
         xa, xb, tb = cx(a) - BW / 2, cx(b) + BW / 2, T["g_" + key] - 0.1
         assert run[key] == total
-        svg.append(f'<path class="cs-brk cs-draw" pathLength="1" style="{st(d=tb, u=0.7)}" d="M{xa:.1f},374 V364 H{xb:.1f} V374"/>')
-        H.append(f'<div class="cs-brl cs-fade" style="{st(left=xa, top=306, width=xb - xa, d=tb + 0.2, u=0.5)}"><span>{t5(name)}</span>'
+        by = yv(max(c["hi"] for c in cols[a:b + 1])) - 66      # 這一段最高的長條，再讓出數字與標記的高度
+        svg.append(f'<path class="cs-brk cs-draw" pathLength="1" style="{st(d=tb, u=0.7)}" d="M{xa:.1f},{by + 10:.1f} V{by:.1f} H{xb:.1f} V{by + 10:.1f}"/>')
+        H.append(f'<div class="cs-brl cs-fade" style="{st(left=xa, top=by - 62, width=xb - xa, d=tb + 0.2, u=0.5)}"><span>{t5(name)}</span>'
                  f'<b>{n8("+")}<span data-cs-seq="{"|".join(seq[key])}">{n8(str(total))}</span></b><span>{t5("個百分點")}</span></div>')
-
-    # ── 資料列 ──
-    rows = [("流程數（項）", "", lambda c: (n7 if c["kind"] == "total" else n6)(c["cnt"]) if c["cnt"] else ""),
-            ("生效時間", "cs-tx", lambda c: (t5(c["when"]) if c["when"] else "")),
-            ("準備度", "", lambda c: harvey(c["ready"]) if c["ready"] is not None else "")]
-    for r, (name, cls, fn) in enumerate(rows):
-        cells = [f'<span class="cs-rl">{t4(name)}{"<sup>" + n6("2") + "</sup>" if r == 2 else ""}</span>']
-        for i, c in enumerate(cols):
-            v = fn(c)
-            cells.append(f'<span class="cs-cell {cls if v else "cs-nil"} {"cs-b" if c["kind"] == "total" else ""}" data-k="{i}" style="left:{cx(i) - PITCH / 2 - ML:.1f}px;width:{PITCH}px">{v or n6("–")}</span>')
-        H.append(f'<div class="cs-row cs-wipe {"cs-last" if r == 2 else "cs-first" if r == 0 else ""}" style="{st(left=ML, top=ST0 + ROWH * r, width=px1 - ML, height=ROWH, d=t + r * 0.28, u=0.9)}">{"".join(cells)}</div>')
-    t += 0.28 * 2 + 1.0
 
     # ── 右欄：兩個大數字 ──
     d26, u26 = T["v26"]
-    H.append(f'<div class="cs-cap cs-fade" style="{st(left=RX, top=272, d=d26 - 0.2, u=0.5)}"><b>{t7("年底的自動化率")}</b></div>')
     d27, u27 = T["v27"]
-    H.append(f'<div class="cs-big cs-fade" style="{st(left=RX, top=312, d=d26, u=0.4)}"><span class="cs-bl">{t4("2026 年底實績")}</span>'
+    H.append(f'<div class="cs-big cs-fade" style="{st(left=RX, top=290, d=d26, u=0.4)}"><span class="cs-bl">{t5("2026 年底實績")}</span>'
              f'<span class="cs-bn"><span data-cs-n="{k["v26"]}" data-cs-d="{d26 * PACE:.2f}" data-cs-u="{u26 * PACE:.2f}">{n8(str(k["v26"]))}</span><small>{n8("%")}</small></span></div>')
-    H.append(f'<div class="cs-bs cs-fade" style="{st(left=RX, top=452, d=T["tgt"] + 0.3, u=0.5)}">{t4("年度目標 " + str(TARGET26))}<b class="cs-chip">{t7("超出")}{n7(" +" + str(k["v26"] - TARGET26))}</b></div>')
-    H.append(f'<div class="cs-big cs-pl cs-fade" style="{st(left=RX + 212, top=312, d=d27, u=0.4)}"><span class="cs-bl">{t4("2027 年底目標")}</span>'
+    H.append(f'<div class="cs-big cs-pl cs-fade" style="{st(left=RX + 208, top=290, d=d27, u=0.4)}"><span class="cs-bl">{t5("2027 年底目標")}</span>'
              f'<span class="cs-bn"><span data-cs-n="{k["v27"]}" data-cs-d="{d27 * PACE:.2f}" data-cs-u="{u27 * PACE:.2f}">{n8(str(k["v27"]))}</span><small>{n8("%")}</small></span></div>')
-    H.append(f'<div class="cs-bs cs-fade" style="{st(left=RX + 212, top=452, d=T["end27"] + 0.1, u=0.5)}">{t4("比 2026 年底")}<b class="cs-num">{n7("+" + str(k["v27"] - k["v26"]))}</b></div>')
-    svg.append(f'<line class="cs-l1" x1="{RX}" y1="506" x2="{MR}" y2="506"/>')
+    svg.append(f'<line class="cs-l1" x1="{RX}" y1="482" x2="{MR}" y2="482"/>')
 
-    # ── 右欄：三段說明，對到圖上的 ①②③ ──
-    H.append(f'<div class="cs-cap cs-fade" style="{st(left=RX, top=526, d=t - 0.2, u=0.5)}"><b>{t7("圖上的三個標記")}</b></div>')
+    # ── 右欄：三句話，對到圖上的 ①②③（每句一個重點，不加內文）──
     notes = [
-        (5, (cx(5) + BW / 2 + GAP - 26, yv(TARGET26)), "實績超出年度目標",
-         f"三項上線合計帶來 {k['act_up']} 個百分點，年底 {k['v26']}%，高於年初訂的 {TARGET26}%。"),
-        (4, (cx(4), yv(cols[4]["hi"]) - 26), "唯一的減項來自範圍擴大",
-         f"{SCOPE_WHEN}新納入 {SCOPE} 項流程，總數由 {k['total0']} 增為 {k['total1']} 項，比率因此少 {k['scope']} 個百分點。"),
-        (9, (cx(9), yv(cols[9]["hi"]) - 26), "2027 年的目標已先扣掉風險",
-         f"三項計畫合計 {k['plan_up']} 個百分點，先保留 {k['hold']} 個百分點給可能延後的項目。"),
+        (5, (cx(5) + BW / 2 + 54, yv(TARGET26)), ("2026 超出年度目標", f"{k['v26'] - TARGET26} 個百分點")),
+        (4, (cx(4), yv(cols[4]["hi"]) - 30), ("唯一的減項：", f"年中新納入 {SCOPE} 項流程")),
+        (9, (cx(9), yv(cols[9]["hi"]) - 30), ("2027 目標已先保留", f"{k['hold']} 個百分點的風險")),
     ]
-    ny = 578
-    for j, (col, (mx, my), head, body) in enumerate(notes):
+    ny = 524
+    for j, (col, (mx, my), head) in enumerate(notes):
         tn = t + j * 1.15
-        H.append(f'<div class="cs-mk cs-pop" data-k="{col}" style="{st(left=mx - 13, top=my - 13, d=tn, u=0.45)}">{n7(str(j + 1))}</div>')
+        H.append(f'<div class="cs-mk cs-pop" data-k="{col}" style="{st(left=mx - 15, top=my - 15, d=tn, u=0.45)}">{n7(str(j + 1))}</div>')
         H.append(f'<div class="cs-note cs-fade" data-k="{col}" data-note style="{st(left=RX, top=ny, width=RW, d=tn + 0.1, u=0.6)}">'
-                 f'<i class="cs-mk">{n7(str(j + 1))}</i><h4>{t7(head)}</h4><p>{t4(body)}</p></div>')
-        H.insert(0, f'<div class="cs-band cs-pulse" style="{st(left=cx(col) - PITCH / 2, top=YTOP - 8, width=PITCH, height=ST0 + ROWH * 3 - YTOP + 8, d=tn, u=1.5)}"></div>')
-        ny += 132
+                 f'<i class="cs-mk">{n7(str(j + 1))}</i><h4>{t7(head[0])}<br>{t7(head[1])}</h4></div>')
+        H.insert(0, f'<div class="cs-band cs-pulse" style="{st(left=cx(col) - PITCH / 2, top=YTOP, width=PITCH, height=YBOT - YTOP - 8, d=tn, u=1.5)}"></div>')
+        ny += 142
     t += 1.15 * 2 + 1.0
 
-    # ── 頁尾：註、來源、頁碼 ──
-    svg.append(f'<line class="cs-l1" x1="{ML}" y1="990" x2="{MR}" y2="990"/>')
-    hv = lambda q, s: f'<span class="cs-fh">{harvey(q)}{t4(s)}</span>'
-    H.append(f'<div class="cs-ft" style="left:{ML}px;top:1001px"><p><b>{t5("註 1")}</b>{t4("自動化率＝已自動化的流程數 ÷ 流程總數。流程總數在 2025 年底是 " + str(k["total0"]) + " 項，2026 年 " + SCOPE_WHEN + "起是 " + str(k["total1"]) + " 項。")}'
-             f'<b class="cs-g">{t5("註 2")}</b>{t4("準備度：")}{hv(4, "已上線")}{hv(3, "預算已核定")}{hv(2, "規格確認中")}{hv(1, "評估中")}</p>'
-             f'<p>{t4("資料來源：營運數位化辦公室流程盤點，2026 年 11 月。本頁內容為虛構示範。")}</p></div>')
-    H.append(f'<div class="cs-pg" style="right:{1920 - MR}px;top:1027px">{n6("12")}</div>')
+    # ── 頁尾：定義、來源、頁碼（只留一行）──
+    svg.append(f'<line class="cs-l1" x1="{ML}" y1="994" x2="{MR}" y2="994"/>')
+    H.append(f'<div class="cs-ft" style="left:{ML}px;top:1008px">{t4("自動化率＝已自動化的流程數 ÷ 流程總數。資料來源：營運數位化辦公室流程盤點，2026 年 11 月。內容為虛構示範。")}</div>')
+    H.append(f'<div class="cs-pg" style="right:{1920 - MR}px;top:1008px">{n6("12")}</div>')
     return H, svg, top, t
 
 
@@ -380,26 +346,15 @@ CSS = """
 .cs-grain{opacity:.5;mix-blend-mode:multiply;pointer-events:none}
 .cs-l1{stroke:@LINE;stroke-width:1;fill:none}
 .cs-l2{stroke:@INK;stroke-width:2;fill:none}
-.cs-grid{stroke:@HAIR}
 .cs-conn{stroke:@INK;stroke-width:1;stroke-opacity:.55;fill:none}
 .cs-brk{stroke:@INK;stroke-width:1.2;fill:none}
 .cs b,.cs em,.cs i{font-style:normal}
-.cs-trk{font-size:18px;font-weight:500;letter-spacing:.08em;color:@SUB;white-space:nowrap;display:flex;align-items:center}
+.cs-trk{font-size:20px;font-weight:500;letter-spacing:.08em;color:@SUB;white-space:nowrap;display:flex;align-items:center}
 .cs-trk i{width:10px;height:10px;background:@ACC;margin-right:14px}
 .cs-trk b{font-weight:500;margin-left:18px;color:@INK}
 .cs-trk em{margin-left:18px;padding-left:18px;border-left:1px solid @LINE;font-weight:400}
-.cs-trk.cs-r em{margin:0 0 0 0;padding:0;border:0}
-.cs-ttl{font-family:"CsSerif","Noto Serif TC","Songti TC",serif;font-weight:700;font-size:60px;line-height:72px;letter-spacing:.02em;white-space:nowrap}
-.cs-sub{font-size:25px;line-height:36px;color:@SUB;white-space:nowrap}
-.cs-cap{font-size:20px;font-weight:500;line-height:28px;white-space:nowrap}
-.cs-cap b{font-weight:700;color:@ACC;letter-spacing:.06em;margin-right:16px}
-.cs-cap b:only-child{margin:0}
-.cs sup{font-family:"CsNum";font-weight:600;font-size:.62em;vertical-align:top;position:relative;top:-.25em;margin-left:2px;color:@SUB}
-.cs-lg{display:flex;gap:26px;font-size:18px;color:@SUB;line-height:24px;white-space:nowrap}
-.cs-lg span{display:flex;align-items:center;gap:9px}
-.cs-sw{width:15px;height:15px;display:block}
-.cs-sw.cs-dash{height:2px;width:31px;background:repeating-linear-gradient(90deg,@INK 0 7px,transparent 7px 12px)}
-.cs-tick{width:48px;text-align:right;font:600 17px/26px "CsNum";color:@MUTE;font-variant-numeric:tabular-nums}
+.cs-ttl{font-family:"CsSerif","Noto Serif TC","Songti TC",serif;font-weight:700;font-size:64px;line-height:76px;letter-spacing:.02em;white-space:nowrap}
+.cs-sub{font-size:28px;line-height:40px;color:@SUB;white-space:nowrap}
 .cs-plan{background:@CARD;border-radius:8px;box-shadow:0 0 0 1px rgba(22,25,30,.05),0 2px 12px rgba(20,22,25,.04)}
 .cs-bar{clip-path:inset(0 0 0 0)}
 .cs-b-tot{background:@INK}
@@ -409,48 +364,29 @@ CSS = """
 .cs-b-pneg{background:@H_RED;box-shadow:inset 0 0 0 1.5px @RED}
 .cs-b-ptot{background:@H_INK;box-shadow:inset 0 0 0 1.5px @INK}
 .cs-val{text-align:center;font-family:"CsNum";font-variant-numeric:tabular-nums;white-space:nowrap}
-.cs-tv{font-weight:800;font-size:46px;line-height:52px;letter-spacing:-.01em}
-.cs-tv small{font-weight:700;font-size:23px;margin-left:2px}
-.cs-dv{font-weight:700;font-size:27px;line-height:32px;color:@ACC}
+.cs-tv{font-weight:800;font-size:52px;line-height:58px;letter-spacing:-.01em}
+.cs-tv small{font-weight:700;font-size:26px;margin-left:2px}
+.cs-dv{font-weight:700;font-size:31px;line-height:36px;color:@ACC}
 .cs-dv.cs-neg{color:@RED}
-.cs-lab{text-align:center;font-size:19px;font-weight:500;line-height:26px;white-space:nowrap}
+.cs-lab{text-align:center;font-size:22px;font-weight:500;line-height:30px;white-space:nowrap}
 .cs-lab.cs-b{font-weight:700}
 .cs-tgt{height:2px;background:repeating-linear-gradient(90deg,@INK 0 7px,transparent 7px 12px)}
 .cs-tgt.cs-in{background:repeating-linear-gradient(90deg,@PAPER 0 7px,transparent 7px 12px)}
-.cs-tgl{font-size:17px;line-height:22px;color:@SUB;white-space:nowrap}
-.cs-tgl b{font:600 17px/22px "CsNum";margin-left:5px;color:@INK}
-.cs-brl{display:flex;justify-content:center;align-items:baseline;gap:12px;font-size:19px;font-weight:500;color:@SUB;white-space:nowrap;line-height:48px}
-.cs-brl b{font:800 40px/48px "CsNum";color:@ACC;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-.cs-row{border-top:1px solid @HAIR;font-size:19px;line-height:33px;white-space:nowrap}
-.cs-row.cs-first{border-top-color:@LINE}
-.cs-row.cs-last{border-bottom:1px solid @LINE;height:35px!important}
-.cs-row>span{position:absolute;top:0;height:33px}
-.cs-rl{left:0;font-size:18px;color:@SUB}
-.cs-cell{text-align:center;font-family:"CsNum","CsSans";font-weight:600;font-variant-numeric:tabular-nums}
-.cs-cell.cs-b{font-weight:700}
-.cs-cell.cs-tx{font-family:"CsSans";font-weight:500}
-.cs-cell.cs-nil{color:@LINE;font-weight:600}
-.cs-hv{width:20px;height:20px;vertical-align:-4px}
-.cs-big{display:flex;flex-direction:column;width:196px}
-.cs-bl{font-size:19px;line-height:26px;color:@SUB}
-.cs-bn{font:800 104px/104px "CsNum";letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-top:8px;white-space:nowrap}
-.cs-bn small{font-size:42px;letter-spacing:0;margin-left:5px}
+.cs-tgl{font-size:20px;font-weight:500;line-height:26px;color:@SUB;white-space:nowrap}
+.cs-tgl b{font:700 21px/26px "CsNum";margin-left:6px;color:@INK}
+.cs-brl{display:flex;justify-content:center;align-items:baseline;gap:14px;font-size:22px;font-weight:500;color:@SUB;white-space:nowrap;line-height:52px}
+.cs-brl b{font:800 46px/52px "CsNum";color:@ACC;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.cs-big{display:flex;flex-direction:column;width:192px}
+.cs-bl{font-size:22px;font-weight:500;line-height:30px;color:@SUB;white-space:nowrap}
+.cs-bn{font:800 112px/112px "CsNum";letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-top:12px;white-space:nowrap}
+.cs-bn small{font-size:44px;letter-spacing:0;margin-left:5px}
 .cs-pl .cs-bn>span{color:transparent;background:@H_BIG;-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:2px @INK;paint-order:stroke fill}
-.cs-bs{font-size:18px;line-height:28px;color:@SUB;white-space:nowrap;display:flex;align-items:center}
-.cs-chip{font-family:"CsNum","CsSans";font-weight:700;font-size:17px;line-height:26px;background:@ACC;color:#fff;border-radius:4px;padding:0 8px;margin-left:10px}
-.cs-num{font:700 21px/28px "CsNum";color:@ACC;margin-left:8px}
-.cs-mk{width:26px;height:26px;border-radius:50%;background:@INK;color:@PAPER;font:700 15px/26px "CsNum";text-align:center;box-shadow:0 0 0 3px @PAPER}
-.cs-note{padding-left:42px}
-.cs-note .cs-mk{position:absolute;left:0;top:3px;display:block;box-shadow:none}
-.cs-note h4{margin:0;font-size:24px;font-weight:700;line-height:32px}
-.cs-note p{margin:6px 0 0;font-size:20px;line-height:32px;color:@SUB}
-.cs-ft{font-size:17px;line-height:26px;color:@SUB;white-space:nowrap}
-.cs-ft p{margin:0}
-.cs-ft b{font-weight:500;color:@INK;margin-right:10px}
-.cs-ft b.cs-g{margin-left:36px}
-.cs-fh{margin-right:16px}
-.cs-fh .cs-hv{width:16px;height:16px;vertical-align:-2.5px;margin-right:6px}
-.cs-pg{font:600 17px/26px "CsNum";color:@SUB}
+.cs-mk{width:30px;height:30px;border-radius:50%;background:@INK;color:@PAPER;font:700 17px/30px "CsNum";text-align:center;box-shadow:0 0 0 3px @PAPER}
+.cs-note{padding-left:48px}
+.cs-note .cs-mk{position:absolute;left:0;top:5px;display:block;box-shadow:none}
+.cs-note h4{margin:0;font-size:28px;font-weight:700;line-height:40px;white-space:nowrap}
+.cs-ft{font-size:19px;line-height:28px;color:@SUB;white-space:nowrap}
+.cs-pg{font:600 19px/28px "CsNum";color:@SUB}
 .cs-band{background:@ACC;opacity:0;transition:opacity .25s}
 .cs-hit{cursor:default}
 /* 游標連動：這一欄亮，其餘退後 */
