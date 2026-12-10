@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""把各張招牌頁片段組成 index.html。px.html 由 gen_px.py 產生，as.html 由 gen_as.py（算圖在 as3d_tonal.js，字的形狀表由 glyph_table.py 量出）、tm.html 由 gen_tm.py 產生（兩者共用 chargrid.py），hd.html 由 gen_hd.py 產生，
+"""把各張招牌頁片段組成 index.html。cs.html 由 gen_cs.py 產生（字型取子集包在頁面裡），px.html 由 gen_px.py 產生，as.html 由 gen_as.py（算圖在 as3d_tonal.js，字的形狀表由 glyph_table.py 量出）、tm.html 由 gen_tm.py 產生（兩者共用 chargrid.py），hd.html 由 gen_hd.py 產生，
 ex.html 由 gen_ex.py 產生，px0.html 是重做前的截圖。執行：python3 build.py"""
 import pathlib
 
@@ -16,6 +16,8 @@ EXTRA = {
 }
 
 TRIALS = [
+    ("cs", "顧問報告（第一批）", "材料：數字、時間與時程｜中規中矩｜場面正式",
+     "原本的媒材是顧問公司的報告頁：一頁一張圖，圖就是論證。題目是年度成果與次年規劃。左半是 2026 年的實績（實心），右半是 2027 年的規劃（斜線），接成同一座橋；每一根增減加起來等於下一根總數。圖的下面是對齊每一欄的資料列，圖上的 ①②③ 對到右欄的三段說明。游標移到某一欄，那一欄整條亮起。按「播放動態」看長條一根一根長出來、數字跟著數上去。建議用電腦看。"),
     ("as", "ASCII 字元畫（第四版，濃淡畫法）", "材料：架構與組成、數字｜帶點創意｜場面一般",
      "深色底，字當墨點，用疏密與深淺做出光影。每個字是一顆粒子：捲到這一頁時，筆電從滿頁的塵點聚攏出來。冰藍的鍵底下是第二代改過的零件。風扇在轉、整台慢慢擺動，可以用手拖著轉；游標移到哪裡，光就偏向哪裡。按「播放動態」會重新聚攏、變形成內部（白色點線框是上一代主機板的範圍）、三個零件依序亮起、再變形回來。按「換到下一頁」看換頁：這一頁的字流過去，組成下一頁的三個大數字。建議用電腦看。"),
     ("px", "8bit 像素（標竿頁）", "材料：時間與時程、流程步驟、數字｜創意為主｜場面輕鬆",
@@ -42,7 +44,7 @@ HEAD = """<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>招牌頁試作</title>
-<meta name="claude:search" content="簡報風格庫的招牌頁試作。每個風格成員各一張 16:9 簡報頁，例如 3D 拆解模型、ASCII 字元圖、終端機畫面、8bit 像素的遊戲畫面、皮影戲的廟口戲台、書卷刻本的古籍版面，骨架都從原本的媒材長出來。每張可以按鈕播放進場動態。像一份風格樣張。">
+<meta name="claude:search" content="簡報風格庫的招牌頁試作。每個風格成員各一張 16:9 簡報頁，例如顧問報告的瀑布圖、3D 拆解模型、ASCII 字元圖、終端機畫面、8bit 像素的遊戲畫面、皮影戲的廟口戲台、書卷刻本的古籍版面，骨架都從原本的媒材長出來。每張可以按鈕播放進場動態。像一份風格樣張。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Noto+Serif+TC:wght@700;900&family=Press+Start+2P&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
