@@ -7,6 +7,13 @@
   換頁「選單點進去：手機上的選單選中一項，畫面放大成下一頁」。
 內容虛構：「山雀科技 組織發展部」的人力活化 APP，3 個部門 412 人試點 8 週。
 
+第二版（2026-12-11，她看第一版說「第一頁版面有bug」「整體顏色不太好看，尤其第二頁亮藍底」，追問後回「字體重疊、有字體不在藍框內」「B」）：
+  ・字全部改成點陣圖：第一版用網頁字型排字，瀏覽器裡的位置、寬度跟 PIL 預覽不一樣（這個字型上 10 下 4 共 14 格，
+    行高只給 12 格；&nbsp; 比一般空白寬），字會疊到別的字、跑出框。改成圖以後瀏覽器看到的就是預覽圖，也不必嵌 530 KB 的字型。
+  ・配色改「藏青石牆配羊皮紙」：成績視窗、對話框、任務看板改羊皮紙、深墨字、深紅分數、木頭色框；手機選單按鈕改深藏青。
+    整頁不再有亮藍。
+  ・分數標籤靠右貼著數字（第一版「完課」和「1,240」中間空一大塊）。
+
 跟 12-08 的 8bit 標竿頁（gen_px.py，新系統上線的闖關地圖、草地與河）拉開：這張是地下關卡的牆、一台手機、RPG 選單。
 
 講究（做的時候逐條對照；第 1–7 條沿用標竿頁的像素畫規矩）：
@@ -14,11 +21,12 @@
      階梯仍是 1 格一階。圖一律存成邏輯尺寸、用 image-rendering:pixelated 放大，換頁推近時像素還是方的。
   2. 限定色盤（PAL），不用漸層、不用透明度淡入。
   3. 立著的東西整圈深色描邊；手機亮面在左上、暗面在右下，腳下有影子。
-  4. 文字是像素字（俐方體 11 號，12 格高）；字都站在視窗或牌子上，不直接壓在磚牆上。
+  4. 文字是像素字（俐方體 11 號，12 格高），而且畫成圖，不交給瀏覽器排；字都站在視窗或牌子上，不直接壓在磚牆上。
   5. 介面照遊戲的規矩：手機裡是開機畫面 → PRESS START → 選單；右邊是 RPG 的狀態視窗（帶標題頁籤）；底下是對話框。
   6. 動態逐格（steps）：開機、按下開始、選單一項一項出、游標一格一格往下，每到一項，右邊那一列才寫出來、分數像街機一樣跳上去。
      畫完就靜止（火把也只閃到播完為止）。
-  7. 顏色的意思固定：白＝主要的字、淡紫灰＝補充、金黃＝游標與分數、青＝人、亮藍＝選中的按鈕。
+  7. 顏色的意思固定：石牆與手機是深藏青；羊皮紙上深墨＝主要的字、褐＝補充、深紅＝分數；金黃＝游標、虛線與頁籤；
+     選中的按鈕＝較亮的藏青＋金框。
   8. 每件事只寫一次（共用規則「密先靠版面」）：功能名稱只在手機的按鈕上；右邊那一列只寫「它做什麼」與「分數」，
      用同一條高度和一條虛線接到按鈕；試點的範圍（3 個部門、412 人、8 週）只寫在頁籤上，分數不再重複人數。
   9. 每一項同一個寫法、分三層：按鈕上的名稱 → 它做什麼（白，12 格）→ 分數（標籤淡、數字金黃 24 格、單位 12 格）。
@@ -30,7 +38,7 @@
 簡單版可以省的：第 3 條的影子、磚牆的深淺、火把、分數跳動（直接顯示）。
 不能省的：單一像素格、限定色盤、像素字、手機＋選單＋狀態視窗的遊戲介面、逐格動態、每件事只寫一次。
 
-執行：python3 gen_p8.py（需要 pillow；字型來源 vendor/cubic-11.woff2 整包嵌入，沒有 fontTools 不能取子集）
+執行：python3 gen_p8.py（需要 pillow；字型 vendor/cubic-11.woff2 只在產生時用來畫字，網頁裡不嵌字型）
       python3 gen_p8.py --preview → 另外輸出 PIL 合成的畫面到 /tmp/p8（這個環境沒有瀏覽器）
 """
 import base64
@@ -50,6 +58,8 @@ PAL = {
     "W": "#F4F1E6", "w": "#B8B6CC", "Y": "#F6CF4A", "O": "#E8892A", "R": "#D8433F", "F": "#FF9C92",
     "L": "#8BCB5E", "c": "#8FD0F2", "P": "#C8C6D6", "p": "#8C8AA6", "q": "#5B5A78", "D": "#6B4A2B",
     "d": "#A8763E", "S": "#F0C8A0", "h": "#3A2A22",
+    # 第二版（她選「藏青石牆配羊皮紙」）：視窗、對話框、任務看板改羊皮紙；字用深墨，分數用深紅
+    "G": "#E8DCB5", "g": "#BFA878", "I": "#2B2130", "i": "#5E4C3A", "M": "#9C2A22",
 }
 RGB = {k: tuple(int(v[i:i + 2], 16) for i in (1, 3, 5)) for k, v in PAL.items()}
 
@@ -101,12 +111,12 @@ KDDDDDDK
 """,
     "book": """
 .KKKKKKKKKK.
-.KccbbbbbbK.
-.KccbWWWbbK.
-.KccbbbbbbK.
-.KccbWWWbbK.
-.KccbbbbbbK.
-.KccbbbbbbK.
+.KOORRRRRRK.
+.KOORWWWRRK.
+.KOORRRRRRK.
+.KOORWWWRRK.
+.KOORRRRRRK.
+.KOORRRRRRK.
 .KWWWWWWWWK.
 .KKKKKKKKKK.
 """,
@@ -151,7 +161,7 @@ KdWWWWWWdK
 KcccccK
 KcKcKcK
 .KcKcK.
-.KbKbK.
+.KqKqK.
 .KK.KK.
 """,
     "star": """
@@ -166,10 +176,10 @@ KYYYYYYYK
 .KK...KK.
 """,
     "down": """
-WWWWWWW
-.WWWWW.
-..WWW..
-...W...
+IIIIIII
+.IIIII.
+..III..
+...I...
 """,
     "npc": """
 ....KKKKKKKK....
@@ -183,10 +193,10 @@ WWWWWWW
 ..KSSSSFFSSSSK..
 ...KSSSSSSSSK...
 ....KKSSSSKK....
-...KbbKKKKbbK...
-..KbbbbWWbbbbK..
-.KbbbbbWWbbbbbK.
-.KbbbbbbbbbbbbK.
+...KmmKKKKmmK...
+..KmmmmWWmmmmK..
+.KmmmmmWWmmmmmK.
+.KmmmmmmmmmmmmK.
 .KKKKKKKKKKKKKK.
 """,
     "batt": """
@@ -268,6 +278,14 @@ def text_mask(s):
     im = im.crop((0, bb[1], bb[2], bb[3]))
     w, h = im.size; p = im.load()
     return [[p[x, y] for x in range(w)] for y in range(h)]
+
+
+def text_img(s, color):
+    """一行字畫成點陣圖（跟 PIL 預覽同一支筆）。第二版起所有字都是圖，不靠瀏覽器排字。"""
+    cv = Canvas(text_w(s) + 2, 15)
+    d = ImageDraw.Draw(cv.im); d.fontmode = "1"
+    d.text((0, 0), s, font=FONT, fill=RGB[color] + (255,))
+    return cv
 
 
 def epx(s):
@@ -381,7 +399,7 @@ TORCH_X = (330, 452)
 
 def button(name, icon, on=False):
     cv = Canvas(BTN_W, BTN_H)
-    cv.frame(0, 0, BTN_W, BTN_H, fill="b" if on else "B", edge="Y" if on else "W")
+    cv.frame(0, 0, BTN_W, BTN_H, fill="m" if on else "n", edge="Y" if on else "G")
     ic = sprite(icon)
     cv.put(icon, 6 + (12 - len(ic[0])) // 2, (BTN_H - len(ic)) // 2)
     return cv
@@ -397,16 +415,16 @@ def screen_top():
 
 def big_window():
     cv = Canvas(WIN[2], WIN[3])
-    cv.frame(0, 0, WIN[2], WIN[3], fill="B")
+    cv.frame(0, 0, WIN[2], WIN[3], fill="G", edge="d")
     for c in CENTERS[1:]:
         y = c - 24 - WIN[1]
         for i in range(8, WIN[2] - 8, 3):
-            cv.dot(i, y, "b")
+            cv.dot(i, y, "g")
     for c in CENTERS:                                          # 每一列左邊框上的小箭頭，接手機那條虛線
         y = c - WIN[1]
         for j in range(-3, 4):
             for i in range(0, 4 - abs(j)):
-                cv.dot(1 + i, y + j, "Y")
+                cv.dot(1 + i, y + j, "D")
     return cv
 
 
@@ -432,25 +450,27 @@ def roll(values):
     hh = max(len(m) for m in ms) + 2
     cv = Canvas(w, hh * len(ms))
     for k, m in enumerate(ms):
-        cv.mask(m, 0, k * hh + (hh - len(m)), "Y")
+        cv.mask(m, 0, k * hh + (hh - len(m)), "M")
     return cv, w, hh
 
 
 def dialog(rect, face=True):
     cv = Canvas(rect[2], rect[3])
-    cv.frame(0, 0, rect[2], rect[3], fill="B")
+    cv.frame(0, 0, rect[2], rect[3], fill="G", edge="d")
     return cv
 
 
 def page2_bg():
     cv = Canvas(W, H, "K")
-    cv.frame(2, 2, W - 4, H - 4, fill="B", inner="b")
+    cv.frame(2, 2, W - 4, H - 4, fill="G", edge="d", inner="g")
+    for x, y in ((8, 8), (W - 11, 8), (8, H - 11), (W - 11, H - 11)):   # 布告欄四角的釘子
+        cv.rect(x, y, 3, 3, "q"); cv.dot(x, y, "P")
     tm = epx(TITLE2)
-    cv.mask(tm, 20, 14, "W")
+    cv.mask(tm, 20, 14, "I")
     for k in range(1, len(QUESTS)):
         y = Q_Y0 + k * Q_PITCH - 3
         for i in range(14, W - 14, 3):
-            cv.dot(i, y, "b")
+            cv.dot(i, y, "g")
     return cv
 
 
@@ -515,16 +535,16 @@ def main(preview=False):
     for k, (name, icon, what, lab, vals, unit) in enumerate(ITEMS):
         c, t = CENTERS[k], T_ROW[k]
         img("p1", lk, lx0, c, f"lk{k} wrap-x")
-        txt("p1", what, ROW_X, c - 19, "W", f"r{k}", d0=t + 0.35, cps=0.04)
-        txt("p1", lab, ROW_X, c + 4, "w", f"l{k}")
+        txt("p1", what, ROW_X, c - 19, "I", f"r{k}", d0=t + 0.35, cps=0.04)
+        txt("p1", lab, dx - 6 - text_w(lab), c + 4, "i", f"l{k}")   # 標籤靠右貼著數字，短標籤不會留一大塊空白
         rc, rw, rh = roll(vals)
         rolls.append((k, rc, rw, rh, len(vals), dx, c - 2))
-        txt("p1", unit, dx + rw + 3, c + 4, "W", f"u{k}")
+        txt("p1", unit, dx + rw + 3, c + 4, "I", f"u{k}")
     # 對話框
     img("p1", dialog(DLG), DLG[0], DLG[1], "dl wrap-y")
     npc = Canvas(16, 16); npc.put("npc", 0, 0)
     img("p1", npc, DLG[0] + 4, DLG[1] + 4, "face")
-    txt("p1", SAY, DLG[0] + 24, DLG[1] + 6, "W", "say", d0=T_SAY, cps=0.06)
+    txt("p1", SAY, DLG[0] + 24, DLG[1] + 6, "I", "say", d0=T_SAY, cps=0.06)
     dn = Canvas(7, 4); dn.put("down", 0, 0)
     img("p1", dn, DLG[0] + DLG[2] - 14, DLG[1] + 16, "dn")
     # 火焰
@@ -541,19 +561,19 @@ def main(preview=False):
         d = T2 + 0.3 * k
         st = f"--d:{d:.2f}s"
         img("p2", scr, 24, y + 4, "q", st)
-        x = txt("p2", name, 42, y + 2, "W", "q", style=st)
+        x = txt("p2", name, 42, y + 2, "I", "q", style=st)
         if mine:
             img("p2", star, x + 4, y + 3, "q", st)
-        txt("p2", meta, 42, y + 19, "w", "q", style=st)
+        txt("p2", meta, 42, y + 19, "i", "q", style=st)
         nx = 344
-        txt("p2", f"缺 {need} 人", nx, y + 2, "W", "q", style=st)
+        txt("p2", f"缺 {need} 人", nx, y + 2, "I", "q", style=st)
         for i in range(need):
             img("p2", per, nx + i * 10, y + 18, "q", f"--d:{d + 0.08 * (i + 1):.2f}s")
     cur2 = Canvas(5, 7); cur2.put("cursor", 0, 0)
     img("p2", cur2, 14, Q_Y0 + 4, "q2c", f"--d:{T2 + 1.3:.2f}s")
     img("p2", dialog(DLG2), DLG2[0], DLG2[1], "q2d", f"--d:{T2 + 1.4:.2f}s")
     img("p2", npc, DLG2[0] + 5, DLG2[1] + 6, "q2d", f"--d:{T2 + 1.4:.2f}s")
-    txt("p2", SAY2, DLG2[0] + 26, DLG2[1] + 8, "W", "say2", d0=T2 + 1.6, cps=0.045)
+    txt("p2", SAY2, DLG2[0] + 26, DLG2[1] + 8, "I", "say2", d0=T2 + 1.6, cps=0.045)
 
     if preview:
         return dict(bg=bg, E=E, rolls=rolls, p2bg=p2bg, fl=fl, T=dict(T_ROW=T_ROW, T_END=T_END))
@@ -574,7 +594,6 @@ def px(v):
 
 
 def write_html(bg, E, rolls, p2bg, fl, T):
-    font_b64 = base64.b64encode(FONT_SRC.read_bytes()).decode()
     out, css = {"p1": [], "p2": []}, []
     n = 0
     for layer, kind, x, y, data, cls, style in E:
@@ -590,13 +609,21 @@ def write_html(bg, E, rolls, p2bg, fl, T):
                       f'width:{px(cv.w)};height:{px(cv.h)};{style}">')
         else:
             s, color, d0, cps = data
-            if d0 is not None:
-                body = "".join(f'<span style="--d:{d0 + i * cps:.2f}s">{"&nbsp;" if ch == " " else ch}</span>'
-                               for i, ch in enumerate(s))
-                cls += " ty"
-            else:
-                body = s
-            el = f'<div class="tx {color} {cls}" style="left:{px(x)};top:{px(y)};{style}">{body}</div>'
+            if d0 is None:
+                cv = text_img(s, color)
+                el = (f'<img class="{cls}" src="{cv.png()}" alt="" style="left:{px(x)};top:{px(y)};'
+                      f'width:{px(cv.w)};height:{px(cv.h)};{style}">')
+            else:                    # 打字：整行先畫好，再按每個字的寬度切成一片一片，各自的出場時間（跟整行畫的一模一樣）
+                whole, body = text_img(s, color), ""
+                for i, ch in enumerate(s):
+                    x0 = round(FONT.getlength(s[:i]))
+                    x1 = whole.w if i == len(s) - 1 else round(FONT.getlength(s[:i + 1]))
+                    if ch == " " or x1 <= x0:
+                        continue
+                    cv = Canvas(x1 - x0, whole.h); cv.im = whole.im.crop((x0, 0, x1, whole.h))
+                    body += (f'<img src="{cv.png()}" alt="" style="left:{px(x0)};top:0;'
+                             f'width:{px(cv.w)};height:{px(cv.h)};--d:{d0 + i * cps:.2f}s">')
+                el = f'<div class="tx ty {cls}" style="left:{px(x)};top:{px(y)};{style}">{body}</div>'
         out[layer].append(el)
     for k, rc, rw, rh, nv, x, y in rolls:
         out["p1"].append(
@@ -616,14 +643,13 @@ def write_html(bg, E, rolls, p2bg, fl, T):
             f".play .p8 .u{k}{{animation:p8show .01s {tk + 1.65:.2f}s both}}\n")
     html = f"""<style>
 /* 8bit 像素：員工訓練 APP（人力活化系統）上架推廣。整頁畫在 480×270 的像素格上放大 4 倍。內容為虛構。由 gen_p8.py 產生。 */
-@font-face{{font-family:"P8Pixel";src:url(data:font/woff2;base64,{font_b64}) format("woff2");font-display:block}}
-.p8{{position:absolute;inset:0;overflow:hidden;background:{PAL['K']};font-family:"P8Pixel","Noto Sans TC",monospace;color:{PAL['W']}}}
+.p8{{position:absolute;inset:0;overflow:hidden;background:{PAL['K']}}}
 .p8 img{{position:absolute;display:block;max-width:none;image-rendering:pixelated}}
 .p8 .wr img,.p8 .roll img{{position:static}}
 .p8 .cam,.p8 .pg2{{position:absolute;left:0;top:0;width:1920px;height:1080px}}
 .p8 .bg{{left:0;top:0;width:1920px;height:1080px}}
-.p8 .tx{{position:absolute;font-size:48px;line-height:48px;white-space:nowrap}}
-.p8 .tx.W{{color:{PAL['W']}}}.p8 .tx.w{{color:{PAL['w']}}}.p8 .tx.Y{{color:{PAL['Y']}}}
+/* 字全部是點陣圖（第二版）：第一版用網頁字型排字，瀏覽器裡字會跑位、疊到別的字或跑出框；改成圖以後，瀏覽器看到的就是預覽圖。 */
+.p8 .tx{{position:absolute;left:0;top:0}}
 .p8 .wr,.p8 .roll{{position:absolute;overflow:hidden}}
 .p8 .wi{{position:absolute;left:0;top:0}}
 .p8 .sr{{position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
@@ -657,7 +683,7 @@ def write_html(bg, E, rolls, p2bg, fl, T):
 .play .p8 .win,.play .p8 .dl{{visibility:hidden}}
 .play .p8 .win{{animation:p8revy .3s steps(4) {t['T_WIN']:.2f}s both}}.play .p8 .win>.wi{{animation:p8revyi .3s steps(4) {t['T_WIN']:.2f}s both}}
 .play .p8 .tab{{animation:p8show .01s {t['T_WIN'] + .35:.2f}s both}}
-{rows_css}.play .p8 .ty span{{animation:p8show .01s var(--d) both}}
+{rows_css}.play .p8 .ty>img{{animation:p8show .01s var(--d) both}}
 .play .p8 .dl{{animation:p8revy .25s steps(3) {t['T_DLG']:.2f}s both}}.play .p8 .dl>.wi{{animation:p8revyi .25s steps(3) {t['T_DLG']:.2f}s both}}
 .play .p8 .face{{animation:p8show .01s {t['T_DLG'] + .3:.2f}s both}}
 .play .p8 .dn{{animation:p8show .01s {t['T_END']:.2f}s both,p8blink .5s steps(1) {t['T_END']:.2f}s 3}}
@@ -671,8 +697,8 @@ def write_html(bg, E, rolls, p2bg, fl, T):
 .p8.p8-next .cuN,.p8.p8-next .b2on{{visibility:visible;transition-delay:.15s}}
 .p8 .pg2{{visibility:hidden;transform:scale({P2_SX:.4f},{P2_SY:.4f});transition:transform .4s steps(4) 0s,visibility 0s linear .4s}}
 .p8.p8-next .pg2{{visibility:visible;transform:none;transition:transform .4s steps(4) .9s,visibility 0s linear .9s}}
-.p8 .pg2 .q,.p8 .pg2 .q2c,.p8 .pg2 .q2d,.p8 .pg2 .say2 span{{visibility:hidden;transition:visibility 0s}}
-.p8.p8-next .pg2 .q,.p8.p8-next .pg2 .q2c,.p8.p8-next .pg2 .q2d,.p8.p8-next .pg2 .say2 span{{visibility:visible;transition:visibility 0s linear var(--d)}}
+.p8 .pg2 .q,.p8 .pg2 .q2c,.p8 .pg2 .q2d,.p8 .pg2 .say2>img{{visibility:hidden;transition:visibility 0s}}
+.p8.p8-next .pg2 .q,.p8.p8-next .pg2 .q2c,.p8.p8-next .pg2 .q2d,.p8.p8-next .pg2 .say2>img{{visibility:visible;transition:visibility 0s linear var(--d)}}
 .p8.p8-snap *,.p8.p8-snap{{transition:none!important}}
 </style>
 <div class="p8" id="p8">
@@ -684,6 +710,7 @@ def write_html(bg, E, rolls, p2bg, fl, T):
   {"".join(out["p1"])}
   </div>
   <div class="pg2">
+  <div class="sr">{TITLE2}。""" + "。".join(f"{a}{'（跟你的技能對得上）' if b else ''}：{c}，缺 {d} 人" for a, b, c, d in QUESTS) + f"""。{SAY2}</div>
   <img class="bg" src="{p2bg.png()}" alt="任務看板">
   {"".join(out["p2"])}
   </div>
