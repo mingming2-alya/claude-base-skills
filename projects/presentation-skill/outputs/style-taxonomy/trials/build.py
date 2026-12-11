@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""把各張招牌頁片段組成 index.html。wk.html 由 gen_wk.py 產生，cs.html 由 gen_cs.py 產生（字型取子集包在頁面裡），px.html 由 gen_px.py 產生，as.html 由 gen_as.py（算圖在 as3d_tonal.js，字的形狀表由 glyph_table.py 量出）、tm.html 由 gen_tm.py 產生（兩者共用 chargrid.py），hd.html 由 gen_hd.py 產生，hb.html 由 gen_hb.py 產生（字型分塊在 hbfont.py），
+"""把各張招牌頁片段組成 index.html。wk.html 由 gen_wk.py 產生，cs.html 由 gen_cs.py 產生（字型取子集包在頁面裡），px.html 由 gen_px.py 產生，as.html 由 gen_as.py（算圖在 as3d_tonal.js，字的形狀表由 glyph_table.py 量出）、tm.html 由 gen_tm.py 產生（兩者共用 chargrid.py），hd.html 由 gen_hd.py 產生，hb.html 由 gen_hb.py 產生（字型分塊在 hbfont.py），p8.html 由 gen_p8.py 產生，
 ex.html 由 gen_ex.py 產生，px0.html 是重做前的截圖。執行：python3 build.py"""
 import pathlib
 
@@ -11,6 +11,7 @@ HERE = pathlib.Path(__file__).parent
 PLUGIN_CDN = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
 PLUGIN_FILE = "vendor/three-r128.min.js"
 EXTRA = {
+    "p8": '<button type="button" id="p8-next">換到下一頁</button>',
     "hb": '<button type="button" id="hb-next">換到下一頁</button>',
     "ap": '<button type="button" id="ap-next">換到下一頁</button>',
     "wk": '<button type="button" id="wk-next">換到下一頁</button>',
@@ -20,6 +21,8 @@ EXTRA = {
 }
 
 TRIALS = [
+    ("p8", "8bit 像素・產品推廣（第一批）", "材料：產品與工具、數字、流程步驟｜創意為主｜場面輕鬆",
+     "原本的媒材是一款 RPG 手機遊戲：開機畫面、PRESS START、選單、狀態視窗、對話框。題目是員工訓練 APP 上架的推廣（虛構的「山雀科技」組織發展部的人力活化 APP）。地下關卡的磚牆前立著一台像素手機，開機後跳出 PRESS START，三個功能是遊戲選單的三顆按鈕；游標一格一格往下，每到一項，右邊的狀態視窗才寫出它做什麼，試點成績像街機分數一樣跳上去。換頁是選單點進去：游標跳到「接任務」，整頁往那顆按鈕推近，按鈕的框撐開成下一頁「任務看板」。"),
     ("hb", "手繪・黑板粉筆（第一批）", "材料：時間與時程、人物與團隊、流程步驟｜帶點創意｜場面輕鬆",
      "原本的媒材是報到那天，有人在黑板上邊畫邊講的樓層圖。題目是新人上手地圖（虛構的「山雀科技」軟體研發部 3 樓，給新進的軟體工程師）。整面黑板就是 3 樓：走廊上的虛線是走的順序，六站各寫在自己的房間裡（號碼與時間、要做的事、找誰、要用的系統）；底下的尺一格是一週，號碼照真正的天數落在尺上；轉正面談用磚紅圈起來。按「播放動態」看邊畫邊講：先寫標題、畫牆，再從入口一站一站走。按「換到下一頁」看換頁：板擦把黑板擦掉，只留下你的座位區，座位區推開變成第一週五天的安排；按到一半再按一次會從當下折回去。"),
     ("ap", "Apple 發表（第一批）", "材料：產品與工具、數字｜帶點創意｜場面正式",
