@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""把各張招牌頁片段組成 index.html。wk.html 由 gen_wk.py 產生，cs.html 由 gen_cs.py 產生（字型取子集包在頁面裡），px.html 由 gen_px.py 產生，as.html 由 gen_as.py（算圖在 as3d_tonal.js，字的形狀表由 glyph_table.py 量出）、tm.html 由 gen_tm.py 產生（兩者共用 chargrid.py），hd.html 由 gen_hd.py 產生，hb.html 由 gen_hb.py 產生（字型分塊在 hbfont.py），p8.html 由 gen_p8.py 產生，av.html 由 gen_av.py 產生（字型分塊在 fsfont.py），
+"""把各張招牌頁片段組成 index.html。wk.html 由 gen_wk.py 產生，cs.html 由 gen_cs.py 產生（字型取子集包在頁面裡），px.html 由 gen_px.py 產生，as.html 由 gen_as.py（算圖在 as3d_tonal.js，字的形狀表由 glyph_table.py 量出）、tm.html 由 gen_tm.py 產生（兩者共用 chargrid.py），hd.html 由 gen_hd.py 產生，hb.html 由 gen_hb.py 產生（字型分塊在 hbfont.py），p8.html 由 gen_p8.py 產生，av.html 由 gen_av.py 產生（字型分塊在 fsfont.py），wb.html 由 gen_wb.py 產生（字型分塊在 hbfont.py），
 ex.html 由 gen_ex.py 產生，px0.html 是重做前的截圖。執行：python3 build.py"""
 import pathlib
 
@@ -11,6 +11,7 @@ HERE = pathlib.Path(__file__).parent
 PLUGIN_CDN = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
 PLUGIN_FILE = "vendor/three-r128.min.js"
 EXTRA = {
+    "wb": '<button type="button" id="wb-next">換到下一頁</button>',
     "av": '<button type="button" id="av-next">換到下一頁</button>',
     "p8": '<button type="button" id="p8-next">換到下一頁</button>',
     "hb": '<button type="button" id="hb-next">換到下一頁</button>',
@@ -22,6 +23,8 @@ EXTRA = {
 }
 
 TRIALS = [
+    ("wb", "手繪・驗證頁：白板＋白板筆（分工比較）", "材料：流程步驟、人物與團隊、時間與時程｜帶點創意｜場面一般",
+     "第二張驗證頁：換一種媒材、換一種內容，看手繪的心得站不站得住。原本的媒材是會議室的白板：有人拿黑色白板筆畫泳道，邊畫邊講「這一步誰做」，重要的地方換紅筆圈起來。題目接著前幾張的故事：一套電源驗證裡，工程師和測試 Agent 各做哪幾步（虛構的「山雀科技」驗證實驗室）。上面兩條泳道，六步照順序排過去，寫在做的人那一道；紅圈的兩步只有人能決定。底下的尺一格是 1 小時，號碼照真正的時間落在尺上：人做的四步擠在白天，Agent 那一段橫跨整個晚上。按「播放動態」看邊畫邊講。按「換到下一頁」看換頁：板擦把白板擦掉，留下淡淡的殘影，只有 ③ 留下來，移到左上角變成下一頁「量測那 19 小時」的開頭；按到一半再按一次會從當下折回去。"),
     ("av", "Apple 發表・驗證頁：成果揭曉（單一大數字）", "材料：數字、時間與時程、架構與組成｜帶點創意｜場面正式",
      "第一張驗證頁：拿 Apple 發表款的做法做另一種頁面，看規則站不站得住。題目接著招牌頁的故事：測試 Agent 上線第一季（虛構的「山雀科技」驗證實驗室）。主角是一個數字：這一季省下的工程師工時。每一套跑完的驗證是一格光，13 週排成 13 欄；一格平均省 19.5 小時，64 格加起來就是 1,248。按「播放動態」看一道光由左往右掃過 13 週，掃到哪一週，那一週的格子才亮，大數字跟著累加，到位時綻開光暈。按「換到下一頁」看換頁：同樣那 64 格飛到四個組的列裡，格子的寬是那一套省下的小時，所以每一列的長度就是那一組省下的時數；按到一半再按一次會從當下折回去。"),
     ("p8", "8bit 像素・產品推廣（第一批）", "材料：產品與工具、數字、流程步驟｜創意為主｜場面輕鬆",
