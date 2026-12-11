@@ -2834,3 +2834,10 @@
 - 建議升共用規則三條（I5，等她決定）：四邊留白一致；動畫結尾寫在元素本來的樣式、只用 `backwards`；預覽圖與瀏覽器有落差（字畫成圖，或真瀏覽器含 WebKit 截圖）。查了舊試作：`gen_cs.py`、`gen_hb.py`、ASCII 還用 `both`／`forwards`。
 - 改了 `gen_p8.py` 檔頭第 9 條的顏色說明（第二版改羊皮紙後沒跟著改）。
 - 第一批做完的待決事項用選項一輪問她：何時一起改風格檔、驗證頁、I5 要不要升、要不要裝 Playwright。
+
+## 2026-12-11｜第一批之後的決定；Playwright 瀏覽器裝不起來
+
+- 她用表單回「1B 2B 3B 4A」：先做驗證頁再一起改風格檔；驗證頁先做 Apple 發表的成果揭曉（單一大數字）；「四邊留白一致」「動畫結尾寫在元素本來的樣式」升成共用規則，第三條等實測；同意在雲端工作環境裝 Playwright（含 WebKit）。
+- 裝 Playwright：`pip install playwright` 成功，`playwright install chromium webkit` 失敗。環境設了 `PLAYWRIGHT_DOWNLOAD_HOST=http://127.0.0.1:1` 與 `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1`，刻意不讓下載瀏覽器；不繞過。
+- 改看程式碼：顧問報告、手繪還用 `both`／`forwards`，但不是逐格；定案 ASCII（`gen_as.py`）沒有。更正上一則「ASCII 也用 both」（看到的是舊的 `gen_as_v2_flow.py`）。
+- 問她 Apple 驗證頁的開工題，以及顧問報告、手繪要不要照新規則改寫法。

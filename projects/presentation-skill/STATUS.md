@@ -1,12 +1,12 @@
 # 狀態：presentation-skill（deck-architect）
 
-> **最新接手點（2026-12-11｜Phase D：8bit 像素第四版定案，第一批五張招牌頁全部完成。心得在 `CANDIDATES.md` I 節。等她決定第一批之後的事）**：
+> **最新接手點（2026-12-11｜Phase D：第一批五張完成；她選「1B 2B 3B 4A」。Playwright 的瀏覽器裝不起來；下一張做 Apple 驗證頁，開工題已問）**：
 >
-> - **她看第四版（版本號 `1796991680-0a40`）說「可以定案」**。第一批五張（ASCII、顧問報告、日常工作款、Apple 發表、手繪、8bit 像素；手繪與 8bit 同屬 `illustration.md`）都定案了。
-> - **8bit 心得**：寫成 `CANDIDATES.md` I 節（I1 十條核心元素＋檢查、I2 條件式做法、I3 只屬於這一張的、I4 改 `illustration.md` 要動的地方、I5 建議升成共用規則、I6 還沒驗證的）。
-> - **I5 建議升共用規則（還沒經她決定）**：四邊留白一致；動畫結尾寫在元素本來的樣式、只用 `backwards`（iPhone Safari 逐格加 `both` 停在倒數第二格；顧問報告、手繪、ASCII 也還用 `both`，iPhone 沒看過）；預覽圖與瀏覽器有落差（字畫成圖，或發布前用真瀏覽器含 WebKit 截圖，後者要裝 Playwright、要她同意）。
-> - **第一批做完後的待決事項（已用選項一輪問她）**：何時一起改風格檔（新寫 `ascii.md`；改 `counsel.md`、`workday.md`、`apple.md`、`illustration.md`；`index.json` 加 ASCII；風格圖鑑牆資料）；驗證頁要不要做、先做哪些（E6、G6、H6、I6 各列了驗證方式）；I5 三條要不要升共用規則；要不要裝 Playwright（含 WebKit）做真瀏覽器實測。
-> - **下一步**：照她的選擇做。
+> - **她的決定（表單「1B 2B 3B 4A」）**：① 風格檔**先做驗證頁再一起改**；② 驗證頁**先做 Apple 發表的「成果揭曉（單一大數字）」**；③ **升兩條共用規則**：四邊留白一致、動畫結尾寫在元素本來的樣式（只用 `backwards`）；第三條（預覽與瀏覽器有落差）等實測再說；④ 同意在雲端工作環境裝 Playwright（含 WebKit）。
+> - **④ 的結果**：Python 套件裝了，但瀏覽器下載被環境擋掉（`PLAYWRIGHT_DOWNLOAD_HOST=http://127.0.0.1:1`、`PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1`，`/opt/pw-browsers` 不存在）。這是環境的設定，不繞過，所以 8bit 與其他三款都沒能用真瀏覽器看。
+> - **改看程式碼的結果**：8bit 定案版已全部是 `backwards`。顧問報告（`gen_cs.py`）、手繪（`gen_hb.py`）還用 `both`／`forwards`，但不是逐格動畫（8bit 出事的是逐格加 `both`）；定案的 ASCII（`gen_as.py`）是畫布算圖，沒有這種寫法。上一則說「ASCII 也用 both」是看錯檔（那是舊的 `gen_as_v2_flow.py`），已在 CANDIDATES I5 更正。
+> - **已問她（選項一輪）**：Apple 驗證頁的題目、大數字的型態、配色、第二頁怎麼接；以及顧問報告、手繪要不要照新共用規則改成 `backwards` 寫法（畫面不變）。
+> - **下一步**：照她的回答做 Apple 驗證頁（讀 `CANDIDATES.md` G 節與 `gen_ap.py`；G6 寫了驗證方式）。
 
 **前一段（8bit 第四版，版本號 `1796991680-0a40`）**：
 >
