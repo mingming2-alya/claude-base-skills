@@ -14,6 +14,10 @@
     整頁不再有亮藍。
   ・分數標籤靠右貼著數字（第一版「完課」和「1,240」中間空一大塊）。
 
+第四版（2026-12-11，她看第三版說「第一頁元素太靠近底部邊邊，整個畫面上下留白比例不一致」）：
+  ・第一頁四邊都留 10 格（MARGIN）：標題牌從第 10 格起；手機（含影子）與對話框收在第 259 格；視窗與對話框右緣到第 469 格。
+    原本上面留 6 格、下面只剩 1–2 格。手機改矮 8 格、按鈕間距 48→44、成績視窗改矮 6 格，字和分數的位置跟著按鈕中線走。
+
 跟 12-08 的 8bit 標竿頁（gen_px.py，新系統上線的闖關地圖、草地與河）拉開：這張是地下關卡的牆、一台手機、RPG 選單。
 
 講究（做的時候逐條對照；第 1–7 條沿用標竿頁的像素畫規矩）：
@@ -325,13 +329,16 @@ QUESTS = [  # 名稱、對得上你的技能、哪裡｜多久｜要什麼、缺
 SAY2 = "★＝跟你的技能對得上。選一個按 A 報名，主管同意就開始。"
 
 # ---------- 座標（邏輯格） ----------
-PH = (36, 52, 132, 212)          # 手機外框
-SC = (46, 68, 112, 168)          # 螢幕
+# 第四版（她說「第一頁元素太靠近底部邊邊，整個畫面上下留白比例不一致」）：四邊都留 MARGIN 格。
+# 上：標題牌從第 10 格起；下：手機的影子和對話框最後一格在第 259 格（270－10－1）；左：標題牌從第 10 格；右：視窗與對話框到第 469 格。
+MARGIN = 10
+PH = (36, 54, 132, 204)          # 手機外框（54–257，影子到 259）
+SC = (46, 70, 112, 164)          # 螢幕
 BTN_X, BTN_W, BTN_H = 52, 100, 30
-CENTERS = (116, 164, 212)        # 按鈕與右邊每一列的中線
-WIN = (188, 90, 280, 150)        # 試點成績視窗
-TABR = (198, 70, text_w(TAB) + 16, 21)
-DLG = (188, 244, 280, 24)
+CENTERS = (114, 158, 202)        # 按鈕與右邊每一列的中線
+WIN = (190, 88, 280, 144)        # 試點成績視窗（88–231）
+TABR = (200, 68, text_w(TAB) + 16, 21)
+DLG = (190, 236, 280, 24)        # 對話框（236–259）
 ROW_X = WIN[0] + 12
 
 
@@ -364,11 +371,12 @@ def build_bg():
     # 標題牌：深色石牌，標題用 EPX 放大成 24 格
     tm = epx(TITLE)
     tw = len(tm[0])
-    cv.rect(8, 6, tw + 24, 38, "K"); cv.rect(9, 7, tw + 22, 36, "m"); cv.rect(10, 8, tw + 20, 34, "K")
-    cv.mask(tm, 20, 13, "W")
+    cv.rect(MARGIN, MARGIN, tw + 24, 38, "K"); cv.rect(MARGIN + 1, MARGIN + 1, tw + 22, 36, "m")
+    cv.rect(MARGIN + 2, MARGIN + 2, tw + 20, 34, "K")
+    cv.mask(tm, MARGIN + 12, MARGIN + 7, "W")
     # 火把兩支（火焰另外一層，播放時閃）
     for x in TORCH_X:
-        cv.put("torch", x, 26)
+        cv.put("torch", x, TORCH_Y + 8)
     # 手機：圓角外框、亮面左上、暗面右下，腳下影子
     x, y, w, h = PH
     for i in range(x + 6, x + w - 2):                       # 影子
@@ -395,6 +403,7 @@ def build_bg():
 
 
 TORCH_X = (330, 452)
+TORCH_Y = 22                     # 火焰的頂；火把在它下面 8 格
 
 
 def button(name, icon, on=False):
@@ -512,7 +521,7 @@ def main(preview=False):
     ps = text_mask("PRESS START")
     for cls, col in (("ps", "W"), ("ps2", "Y")):
         c = Canvas(len(ps[0]), len(ps)); c.mask(ps, 0, 0, col)
-        img("p1", c, SC[0] + (SC[2] - len(ps[0])) // 2, 160, cls)
+        img("p1", c, SC[0] + (SC[2] - len(ps[0])) // 2, SC[1] + 88, cls)
     for k, (name, icon, *_rest) in enumerate(ITEMS):
         by = CENTERS[k] - BTN_H // 2
         img("p1", button(name, icon), BTN_X, by, f"bt b{k}")
@@ -629,7 +638,7 @@ def write_html(bg, E, rolls, p2bg, fl, T):
         out["p1"].append(
             f'<div class="roll rl{k}" style="left:{px(x)};top:{px(y)};width:{px(rw)};height:{px(rh)};--end:-{px(rh * (nv - 1))}">'
             f'<img src="{rc.png()}" alt="" style="width:{px(rc.w)};height:{px(rc.h)}"></div>')
-    flames = "".join(f'<div class="fl" style="left:{px(x)};top:{px(18)}"></div>' for x in TORCH_X)
+    flames = "".join(f'<div class="fl" style="left:{px(x)};top:{px(TORCH_Y)}"></div>' for x in TORCH_X)
     t = T
     rows_css = ""
     for k, tk in enumerate(t["T_ROW"]):
@@ -747,7 +756,7 @@ def compose(data, layer, extra=(), skip=HIDDEN, logical=False):
     d = ImageDraw.Draw(base); d.fontmode = "1"
     if layer == "p1":
         for x in TORCH_X:
-            base.alpha_composite(data["fl"].im.crop((0, 0, 8, 8)), (x, 18))
+            base.alpha_composite(data["fl"].im.crop((0, 0, 8, 8)), (x, TORCH_Y))
     for lay, kind, x, y, obj, cls, style in data["E"]:
         names = cls.split()
         if lay != layer or (any(c in skip for c in names) and not any(c in extra for c in names)):
