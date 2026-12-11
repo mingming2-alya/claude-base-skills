@@ -2710,3 +2710,9 @@
 - **教訓（之後每一張都適用）**：面積或寬度要有意思時，最好寬與高各自有意思，而且畫得出單位（人形、週線），讀的人自己數得出來；靠一行說明文字撐的，她會問。
 - **又跟另一個對話撞到一次**：發布第二版時線上已是另一個對話的 `1796956339-6e36`（顧問報告第九版，她已定案）。拉下來、重建（兩張都在）、比對線上與分支一致後才發布成 `1796957230-e99b`。
 - **同步的檔案**：`STATUS.md`、`LOG.md`、`outputs/style-taxonomy/trials/`（`gen_wk.py` 重寫、`wk.html`、`index.html`；新增 `workday-v2-float.jpg`、`workday-v2-sheet.jpg`、`workday-v2-solid.jpg`、`workday-v2-next-page.jpg`、`workday-v2-motion-and-page-turn.jpg`；刪掉第一版的深綠、下一頁、分鏡截圖，`workday-v1-static.jpg` 留著對照）。
+
+## 2026-12-11｜Phase D：日常工作款招牌頁定案
+
+- **使用者的回覆（表單）**：質感選「float 浮起的白面（推薦）」；格子的邏輯（寬＝週數、高＝人數，沒有說明文字）「看得出來」；其他部分「都可以」。
+- **決策**：日常工作款招牌頁第二版定案，質感 float（已發布的就是這一版，不用重新發布）。sheet、solid 留在 `gen_wk.py` 當參考。
+- **同步的檔案**：`STATUS.md`、`LOG.md`。
