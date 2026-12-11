@@ -11,6 +11,7 @@ HERE = pathlib.Path(__file__).parent
 PLUGIN_CDN = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
 PLUGIN_FILE = "vendor/three-r128.min.js"
 EXTRA = {
+    "ap": '<button type="button" id="ap-next">換到下一頁</button>',
     "wk": '<button type="button" id="wk-next">換到下一頁</button>',
     "cs": '<button type="button" id="cs-next">換到下一頁</button>',
     "as": '<button type="button" id="as-next">換到下一頁</button>',
@@ -18,6 +19,8 @@ EXTRA = {
 }
 
 TRIALS = [
+    ("ap", "Apple 發表（第一批）", "材料：產品與工具、數字｜帶點創意｜場面正式",
+     "原本的媒材是產品發表會的主題演講：暗場、一個發光的主角、一句話、左右對稱的細線標註。題目是內部 AI 工具上線發表（虛構的「測試 Agent」：一句話交代，它自己指揮 6 台儀器跑完一套電源驗證）。螢幕邊緣那道光從正上方出發繞一圈，就是這次驗證從開始跑到結束；光走到哪，螢幕裡的時間軸就走到哪，舞台也只被這道光照亮。按「播放動態」看指令打出來、光繞一圈、6 台儀器依序跑完。按「換到下一頁」看換頁：鏡頭推進螢幕，螢幕裡長出那份報告；按到一半再按一次會從當下折回去。"),
     ("wk", "日常工作款（第一批）", "材料：數字、時間與時程｜中規中矩｜場面一般",
      "原本的媒材是部門週會的進度儀表板（便當格）。題目是每週專案進度總覽。這一版便當格本身就是圖：每一格是一個專案，格子的面積是人天，整格是一條進度條，深綠由左往右填到完成度，進度走過哪個字，那個字就反白。亮綠是本週做的；點線是今天該到的進度，落在點線左邊的補上紅斜線。頁首那條細線是整體的進度條。按「播放動態」看格子落下、填到上週、補上本週，最後只亮要拍板的那一格。按「換到下一頁」看換頁：六個格子變形成甘特圖，每格的點線移到「今天」連成一直線；按到一半再按一次會從當下折回去。"),
     ("cs", "顧問報告（第一批）", "材料：數字、時間與時程｜中規中矩｜場面正式",
@@ -48,7 +51,7 @@ HEAD = """<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>招牌頁試作</title>
-<meta name="claude:search" content="簡報風格庫的招牌頁試作。每個風格成員各一張 16:9 簡報頁，例如日常工作款的週進度便當格、顧問報告的瀑布圖、3D 拆解模型、ASCII 字元圖、終端機畫面、8bit 像素的遊戲畫面、皮影戲的廟口戲台、書卷刻本的古籍版面，骨架都從原本的媒材長出來。每張可以按鈕播放進場動態。像一份風格樣張。">
+<meta name="claude:search" content="簡報風格庫的招牌頁試作。每個風格成員各一張 16:9 簡報頁，例如 Apple 發表會的暗場發光螢幕、日常工作款的週進度便當格、顧問報告的瀑布圖、3D 拆解模型、ASCII 字元圖、終端機畫面、8bit 像素的遊戲畫面、皮影戲的廟口戲台、書卷刻本的古籍版面，骨架都從原本的媒材長出來。每張可以按鈕播放進場動態。像一份風格樣張。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Noto+Serif+TC:wght@700;900&family=Press+Start+2P&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
