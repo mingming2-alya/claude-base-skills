@@ -125,8 +125,9 @@
 .play .cs-wipe.cs-flow{animation-timing-function:cubic-bezier(.6,0,.2,1)}
 @keyframes cs-vin{from{opacity:0}to{opacity:.62}}
 @keyframes cs-vout{from{opacity:.62}to{opacity:0}}
-.play .cs-vl{animation:cs-vin 1.30s cubic-bezier(.5,0,.2,1) 6.20s both,cs-vout 1.20s ease 11.70s forwards}
-.play .cs-vr{animation:cs-vout 1.10s ease 6.50s both}
+@keyframes cs-vlr{0%{opacity:0;animation-timing-function:cubic-bezier(.5,0,.2,1)}19.403%{opacity:.62;animation-timing-function:linear}82.090%{opacity:.62;animation-timing-function:ease}100%{opacity:0}}
+.play .cs-vl{animation:cs-vlr 6.70s linear 6.20s backwards}
+.play .cs-vr{animation:cs-vout 1.10s ease 6.50s backwards}
 </style>
 <div class="cs" id="cs-root" data-hand="6200">
 <div class="cs-gr cs-up  cs-mx cs-mw" style="left:0.0px;top:731.2px;width:193.0px;height:348.8px;--d:0.60s;--u:1.00s;--x0:0.0px;--w0:279.4px;--x2:-1920.0px;--w2:385.0px"></div>

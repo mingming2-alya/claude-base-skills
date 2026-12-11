@@ -2841,3 +2841,11 @@
 - 裝 Playwright：`pip install playwright` 成功，`playwright install chromium webkit` 失敗。環境設了 `PLAYWRIGHT_DOWNLOAD_HOST=http://127.0.0.1:1` 與 `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1`，刻意不讓下載瀏覽器；不繞過。
 - 改看程式碼：顧問報告、手繪還用 `both`／`forwards`，但不是逐格；定案 ASCII（`gen_as.py`）沒有。更正上一則「ASCII 也用 both」（看到的是舊的 `gen_as_v2_flow.py`）。
 - 問她 Apple 驗證頁的開工題，以及顧問報告、手繪要不要照新規則改寫法。
+
+## 2026-12-11 Apple 驗證頁「成果揭曉」＋顧問報告、手繪改寫法
+
+- 她回「1A 2D 3A 4A 5A」。
+- `gen_cs.py`、`gen_hb.py` 的 `both`／`forwards` 改成 `backwards`（結尾＝元素本來的樣式）；`hb.html` 重產，`cs.html` 直接改那三行（`gen_cs.py` 要 fonttools）。比對過只有那幾行 CSS 變。
+- 新增 `trials/fsfont.py`（fontsource 分塊字型，不用 fonttools）與 `trials/gen_av.py` → `av.html`：一季 13 週、一格一套驗證，光掃過、數字累加到 1,248 小時；第二頁 64 格飛到四個組的列裡，格寬＝每套省的小時。
+- 自己看三輪（PIL 預覽）改掉的：數字變短時應該靠右長（固定寬度、靠右）；格子比光晚兩欄才亮（改成光的前緣碰到就亮）；播放時光暈的補間被換頁的延遲蓋掉（播放時另外指定）；格子升起改成只往上移、不壓扁；字重收成兩種，字型從 1 MB 降到 0.8 MB。
+- 發布 `1796996905-162d`。心得記 CANDIDATES J 節。

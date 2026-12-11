@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""把各張招牌頁片段組成 index.html。wk.html 由 gen_wk.py 產生，cs.html 由 gen_cs.py 產生（字型取子集包在頁面裡），px.html 由 gen_px.py 產生，as.html 由 gen_as.py（算圖在 as3d_tonal.js，字的形狀表由 glyph_table.py 量出）、tm.html 由 gen_tm.py 產生（兩者共用 chargrid.py），hd.html 由 gen_hd.py 產生，hb.html 由 gen_hb.py 產生（字型分塊在 hbfont.py），p8.html 由 gen_p8.py 產生，
+"""把各張招牌頁片段組成 index.html。wk.html 由 gen_wk.py 產生，cs.html 由 gen_cs.py 產生（字型取子集包在頁面裡），px.html 由 gen_px.py 產生，as.html 由 gen_as.py（算圖在 as3d_tonal.js，字的形狀表由 glyph_table.py 量出）、tm.html 由 gen_tm.py 產生（兩者共用 chargrid.py），hd.html 由 gen_hd.py 產生，hb.html 由 gen_hb.py 產生（字型分塊在 hbfont.py），p8.html 由 gen_p8.py 產生，av.html 由 gen_av.py 產生（字型分塊在 fsfont.py），
 ex.html 由 gen_ex.py 產生，px0.html 是重做前的截圖。執行：python3 build.py"""
 import pathlib
 
@@ -11,6 +11,7 @@ HERE = pathlib.Path(__file__).parent
 PLUGIN_CDN = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
 PLUGIN_FILE = "vendor/three-r128.min.js"
 EXTRA = {
+    "av": '<button type="button" id="av-next">換到下一頁</button>',
     "p8": '<button type="button" id="p8-next">換到下一頁</button>',
     "hb": '<button type="button" id="hb-next">換到下一頁</button>',
     "ap": '<button type="button" id="ap-next">換到下一頁</button>',
@@ -21,6 +22,8 @@ EXTRA = {
 }
 
 TRIALS = [
+    ("av", "Apple 發表・驗證頁：成果揭曉（單一大數字）", "材料：數字、時間與時程、架構與組成｜帶點創意｜場面正式",
+     "第一張驗證頁：拿 Apple 發表款的做法做另一種頁面，看規則站不站得住。題目接著招牌頁的故事：測試 Agent 上線第一季（虛構的「山雀科技」驗證實驗室）。主角是一個數字：這一季省下的工程師工時。每一套跑完的驗證是一格光，13 週排成 13 欄；一格平均省 19.5 小時，64 格加起來就是 1,248。按「播放動態」看一道光由左往右掃過 13 週，掃到哪一週，那一週的格子才亮，大數字跟著累加，到位時綻開光暈。按「換到下一頁」看換頁：同樣那 64 格飛到四個組的列裡，格子的寬是那一套省下的小時，所以每一列的長度就是那一組省下的時數；按到一半再按一次會從當下折回去。"),
     ("p8", "8bit 像素・產品推廣（第一批）", "材料：產品與工具、數字、流程步驟｜創意為主｜場面輕鬆",
      "原本的媒材是一款 RPG 手機遊戲：開機畫面、PRESS START、選單、狀態視窗、對話框。題目是員工訓練 APP 上架的推廣（虛構的「山雀科技」組織發展部的人力活化 APP）。地下關卡的磚牆前立著一台像素手機，開機後跳出 PRESS START，三個功能是遊戲選單的三顆按鈕；游標一格一格往下，每到一項，右邊的狀態視窗才寫出它做什麼，試點成績像街機分數一樣跳上去。換頁是選單點進去：游標跳到「接任務」，整頁往那顆按鈕推近，按鈕的框撐開成下一頁「任務看板」。"),
     ("hb", "手繪・黑板粉筆（第一批）", "材料：時間與時程、人物與團隊、流程步驟｜帶點創意｜場面輕鬆",

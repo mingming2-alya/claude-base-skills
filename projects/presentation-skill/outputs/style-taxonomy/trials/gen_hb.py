@@ -838,7 +838,9 @@ def css_and_html(end_t):
 /* 鏡頭：第一頁整塊（黑板、樓層圖、座位區）放在 .cam 裡，播放時只改它的 transform（位移＋縮放）。
    不加 will-change：讓瀏覽器在推近後用推近的倍數重畫字，字才不會糊。 */
 .hb .cam{{transform-origin:0 0}}
-.play .hb .cam{{animation:hbcam {cam_d:.2f}s linear 0s both}}
+/* 共用規則（2026-12-11）：動畫只填前段（backwards），播完那一格＝元素本來的樣子。鏡頭最後一格是 scale(1)、不位移，
+   各元素最後是 transform:none，都跟本來的樣式一樣，所以不需要 both（iPhone Safari 的逐格動畫加 both 會停在倒數第二格）。 */
+.play .hb .cam{{animation:hbcam {cam_d:.2f}s linear 0s backwards}}
 {cam_kf}
 .hb .wi span{{position:absolute;white-space:nowrap;line-height:1.3;-webkit-mask-image:url({grain});mask-image:url({grain});-webkit-mask-size:256px 256px;mask-size:256px 256px}}
 /* 播放：每個元素外框往一個方向滑開、裡面反向滑回（只動 transform） */
@@ -850,8 +852,8 @@ def css_and_html(end_t):
 @keyframes hbit{{from{{transform:translateY(100%)}}to{{transform:none}}}}
 @keyframes hbwb{{from{{transform:translateY(100%)}}to{{transform:none}}}}
 @keyframes hbib{{from{{transform:translateY(-100%)}}to{{transform:none}}}}
-.play .hb .p1 .w,.play .hb .r3 .w{{animation:var(--a) var(--d) linear var(--t) both}}
-.play .hb .p1 .wi,.play .hb .r3 .wi{{animation:var(--b) var(--d) linear var(--t) both}}
+.play .hb .p1 .w,.play .hb .r3 .w{{animation:var(--a) var(--d) linear var(--t) backwards}}
+.play .hb .p1 .wi,.play .hb .r3 .wi{{animation:var(--b) var(--d) linear var(--t) backwards}}
 .hb .dl{{--a:hbwl;--b:hbil}}.hb .dr{{--a:hbwr;--b:hbir}}.hb .dt{{--a:hbwt;--b:hbit}}.hb .db{{--a:hbwb;--b:hbib}}
 /* 換頁：板擦由左往右擦掉第一頁（外框往右滑走、裡面反向留在原地＝左邊越來越空） */
 .hb .er,.hb .sm{{overflow:hidden}}

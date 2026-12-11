@@ -608,9 +608,17 @@ JS = """
 def main():
     els, total, ts = build()
     faces, nbytes = font_faces()
-    # 兩片紗：左邊那片在交棒時淡進來、全部播完停 0.8 秒再淡掉；右邊那片在交棒時淡掉
-    veil = (f".play .cs-vl{{animation:cs-vin {1.3 * PACE:.2f}s cubic-bezier(.5,0,.2,1) {ts * PACE:.2f}s both,cs-vout {1.2 * PACE:.2f}s ease {(total + 0.8) * PACE:.2f}s forwards}}\n"
-            f".play .cs-vr{{animation:cs-vout {1.1 * PACE:.2f}s ease {(ts + 0.3) * PACE:.2f}s both}}")
+    # 兩片紗：左邊那片在交棒時淡進來、全部播完停 0.8 秒再淡掉；右邊那片在交棒時淡掉。
+    # 共用規則（2026-12-11）：只用 backwards，播完那一格＝本來的樣子（.cs-veil 本來就是 opacity:0）。
+    # 左邊那片原本是兩段動畫（淡進 both、淡出 forwards）靠 both 停在 .62；改成一段動畫，停留寫在關鍵影格裡。
+    t_in, d_in = ts * PACE, 1.3 * PACE
+    t_out, d_out = (total + 0.8) * PACE, 1.2 * PACE
+    span = t_out + d_out - t_in
+    p1, p2 = 100 * d_in / span, 100 * (t_out - t_in) / span
+    veil = (f"@keyframes cs-vlr{{0%{{opacity:0;animation-timing-function:cubic-bezier(.5,0,.2,1)}}{p1:.3f}%{{opacity:.62;animation-timing-function:linear}}"
+            f"{p2:.3f}%{{opacity:.62;animation-timing-function:ease}}100%{{opacity:0}}}}\n"
+            f".play .cs-vl{{animation:cs-vlr {span:.2f}s linear {t_in:.2f}s backwards}}\n"
+            f".play .cs-vr{{animation:cs-vout {1.1 * PACE:.2f}s ease {(ts + 0.3) * PACE:.2f}s backwards}}")
     css = CSS.replace("@VEIL", veil)
     for key, val in (("@FACES", faces), ("@PAPER", PAPER), ("@INK", INK), ("@SUB", SUB), ("@MUTE", MUTE), ("@LINE", LINE),
                      ("@H_ACC", hatch(HATCH, ACC_T)), ("@H_RED", hatch(RED, RED_T)), ("@ACC_D", ACC_D), ("@ACC", ACC), ("@RED", RED),
