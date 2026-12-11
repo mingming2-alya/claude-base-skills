@@ -57,7 +57,10 @@ h1{font-size:28px;font-weight:900;line-height:1.3}
 .p8 .roll>img{transform:translateY(var(--end))}
 .p8 .ps,.p8 .ps2,.p8 .b2on,.p8 .cu1,.p8 .cu2,.p8 .cuE,.p8 .cuN{visibility:hidden}
 .play .p8 .cu0{visibility:hidden;transition:none}
-/* 播放：全部逐格出現，不用透明度。 */
+/* 播放：全部逐格出現，不用透明度。
+   第三版：動畫一律只填前段（backwards），結束時回到元素本來的樣子＝最後一格。
+   第二版用 both，iPhone 的 Safari 停在倒數第二格：成績視窗只開到 3/4、分數停在 80／1,120／32。
+   打字的規則只套在第一頁（.cam），不然第二頁藏起來的對話框字會被播放叫出來，縮小疊在第一頁中間。 */
 @keyframes p8show{from{visibility:hidden}to{visibility:visible}}
 @keyframes p8on{0%,100%{visibility:visible}}
 @keyframes p8blink{0%,49%{visibility:visible}50%,100%{visibility:hidden}}
@@ -70,39 +73,38 @@ h1{font-size:28px;font-weight:900;line-height:1.3}
 @keyframes p8roll{from{transform:translateY(0)}to{transform:translateY(var(--end))}}
 @keyframes p8flick{to{transform:translateX(-32px)}}
 .play .p8 .scr{animation:p8on 0.30s linear 0s}
-.play .p8 .on{animation:p8show .01s 0.30s both}
-.play .p8 .logo{animation:p8fall .3s steps(4) 0.40s both}
+.play .p8 .on{animation:p8show .01s 0.30s backwards}
+.play .p8 .logo{animation:p8fall .3s steps(4) 0.40s backwards}
 .play .p8 .ps{animation:p8on 1.50s linear 0.80s,p8blink .5s steps(1) 0.80s 3}
 .play .p8 .ps2{animation:p8on .2s linear 2.30s}
-.play .p8 .bt.b0{animation:p8rise .15s steps(3) 2.50s both}
-.play .p8 .bt.b1{animation:p8rise .15s steps(3) 2.65s both}
-.play .p8 .bt.b2{animation:p8rise .15s steps(3) 2.80s both}
+.play .p8 .bt.b0{animation:p8rise .15s steps(3) 2.50s backwards}
+.play .p8 .bt.b1{animation:p8rise .15s steps(3) 2.65s backwards}
+.play .p8 .bt.b2{animation:p8rise .15s steps(3) 2.80s backwards}
 .play .p8 .cu0{animation:p8on 2.60s linear 3.10s}
-.play .p8 .cuE{animation:p8show .01s 9.60s both}
-.play .p8 .win,.play .p8 .dl{visibility:hidden}
-.play .p8 .win{animation:p8revy .3s steps(4) 3.10s both}.play .p8 .win>.wi{animation:p8revyi .3s steps(4) 3.10s both}
-.play .p8 .tab{animation:p8show .01s 3.45s both}
-.play .p8 .lk0{animation:p8revx .25s steps(4) 3.80s both}.play .p8 .lk0>.wi{animation:p8revxi .25s steps(4) 3.80s both}
-.play .p8 .l0{animation:p8show .01s 4.65s both}
-.play .p8 .rl0{animation:p8show .01s 4.75s both}
-.play .p8 .rl0>img{animation:p8roll .6s steps(9) 4.75s both}
-.play .p8 .u0{animation:p8show .01s 5.35s both}
+.play .p8 .cuE{visibility:visible;animation:p8show .01s 9.60s backwards}
+.play .p8 .win{animation:p8revy .3s steps(4) 3.10s backwards}.play .p8 .win>.wi{animation:p8revyi .3s steps(4) 3.10s backwards}
+.play .p8 .tab{animation:p8show .01s 3.45s backwards}
+.play .p8 .lk0{animation:p8revx .25s steps(4) 3.80s backwards}.play .p8 .lk0>.wi{animation:p8revxi .25s steps(4) 3.80s backwards}
+.play .p8 .l0{animation:p8show .01s 4.65s backwards}
+.play .p8 .rl0{animation:p8show .01s 4.75s backwards}
+.play .p8 .rl0>img{animation:p8roll .6s steps(9) 4.75s backwards}
+.play .p8 .u0{animation:p8show .01s 5.35s backwards}
 .play .p8 .cu1{animation:p8on 2.00s linear 5.70s}
-.play .p8 .lk1{animation:p8revx .25s steps(4) 5.80s both}.play .p8 .lk1>.wi{animation:p8revxi .25s steps(4) 5.80s both}
-.play .p8 .l1{animation:p8show .01s 6.65s both}
-.play .p8 .rl1{animation:p8show .01s 6.75s both}
-.play .p8 .rl1>img{animation:p8roll .6s steps(9) 6.75s both}
-.play .p8 .u1{animation:p8show .01s 7.35s both}
+.play .p8 .lk1{animation:p8revx .25s steps(4) 5.80s backwards}.play .p8 .lk1>.wi{animation:p8revxi .25s steps(4) 5.80s backwards}
+.play .p8 .l1{animation:p8show .01s 6.65s backwards}
+.play .p8 .rl1{animation:p8show .01s 6.75s backwards}
+.play .p8 .rl1>img{animation:p8roll .6s steps(9) 6.75s backwards}
+.play .p8 .u1{animation:p8show .01s 7.35s backwards}
 .play .p8 .cu2{animation:p8on 1.90s linear 7.70s}
-.play .p8 .lk2{animation:p8revx .25s steps(4) 7.80s both}.play .p8 .lk2>.wi{animation:p8revxi .25s steps(4) 7.80s both}
-.play .p8 .l2{animation:p8show .01s 8.65s both}
-.play .p8 .rl2{animation:p8show .01s 8.75s both}
-.play .p8 .rl2>img{animation:p8roll .6s steps(9) 8.75s both}
-.play .p8 .u2{animation:p8show .01s 9.35s both}
-.play .p8 .ty>img{animation:p8show .01s var(--d) both}
-.play .p8 .dl{animation:p8revy .25s steps(3) 9.80s both}.play .p8 .dl>.wi{animation:p8revyi .25s steps(3) 9.80s both}
-.play .p8 .face{animation:p8show .01s 10.10s both}
-.play .p8 .dn{animation:p8show .01s 11.71s both,p8blink .5s steps(1) 11.71s 3}
+.play .p8 .lk2{animation:p8revx .25s steps(4) 7.80s backwards}.play .p8 .lk2>.wi{animation:p8revxi .25s steps(4) 7.80s backwards}
+.play .p8 .l2{animation:p8show .01s 8.65s backwards}
+.play .p8 .rl2{animation:p8show .01s 8.75s backwards}
+.play .p8 .rl2>img{animation:p8roll .6s steps(9) 8.75s backwards}
+.play .p8 .u2{animation:p8show .01s 9.35s backwards}
+.play .p8 .cam .ty>img{animation:p8show .01s var(--d) backwards}
+.play .p8 .dl{animation:p8revy .25s steps(3) 9.80s backwards}.play .p8 .dl>.wi{animation:p8revyi .25s steps(3) 9.80s backwards}
+.play .p8 .face{animation:p8show .01s 10.10s backwards}
+.play .p8 .dn{animation:p8show .01s 11.71s backwards,p8blink .5s steps(1) 11.71s 3}
 .play .p8 .fl::before{animation:p8flick .4s steps(2) 0s 33}
 /* 換頁：選單點進去。游標跳到「接任務」→ 按鈕變亮 → 整頁往按鈕推近 3 倍 → 按鈕的框撐開成下一頁。再按一次照原路退回。 */
 .p8 .cam{transform-origin:0 0;transition:transform .6s steps(6) .45s}

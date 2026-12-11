@@ -635,12 +635,12 @@ def write_html(bg, E, rolls, p2bg, fl, T):
     for k, tk in enumerate(t["T_ROW"]):
         rows_css += ("" 
             + (f".play .p8 .cu{k}{{animation:p8on {(t['T_ROW'][k + 1] if k < 2 else t['T_BACK']) - tk:.2f}s linear {tk:.2f}s}}\n" if k else "")
-            + f".play .p8 .lk{k}{{animation:p8revx .25s steps(4) {tk + .1:.2f}s both}}"
-            f".play .p8 .lk{k}>.wi{{animation:p8revxi .25s steps(4) {tk + .1:.2f}s both}}\n"
-            f".play .p8 .l{k}{{animation:p8show .01s {tk + .95:.2f}s both}}\n"
-            f".play .p8 .rl{k}{{animation:p8show .01s {tk + 1.05:.2f}s both}}\n"
-            f".play .p8 .rl{k}>img{{animation:p8roll .6s steps(9) {tk + 1.05:.2f}s both}}\n"
-            f".play .p8 .u{k}{{animation:p8show .01s {tk + 1.65:.2f}s both}}\n")
+            + f".play .p8 .lk{k}{{animation:p8revx .25s steps(4) {tk + .1:.2f}s backwards}}"
+            f".play .p8 .lk{k}>.wi{{animation:p8revxi .25s steps(4) {tk + .1:.2f}s backwards}}\n"
+            f".play .p8 .l{k}{{animation:p8show .01s {tk + .95:.2f}s backwards}}\n"
+            f".play .p8 .rl{k}{{animation:p8show .01s {tk + 1.05:.2f}s backwards}}\n"
+            f".play .p8 .rl{k}>img{{animation:p8roll .6s steps(9) {tk + 1.05:.2f}s backwards}}\n"
+            f".play .p8 .u{k}{{animation:p8show .01s {tk + 1.65:.2f}s backwards}}\n")
     html = f"""<style>
 /* 8bit 像素：員工訓練 APP（人力活化系統）上架推廣。整頁畫在 480×270 的像素格上放大 4 倍。內容為虛構。由 gen_p8.py 產生。 */
 .p8{{position:absolute;inset:0;overflow:hidden;background:{PAL['K']}}}
@@ -658,7 +658,10 @@ def write_html(bg, E, rolls, p2bg, fl, T):
 .p8 .roll>img{{transform:translateY(var(--end))}}
 .p8 .ps,.p8 .ps2,.p8 .b2on,.p8 .cu1,.p8 .cu2,.p8 .cuE,.p8 .cuN{{visibility:hidden}}
 .play .p8 .cu0{{visibility:hidden;transition:none}}
-/* 播放：全部逐格出現，不用透明度。 */
+/* 播放：全部逐格出現，不用透明度。
+   第三版：動畫一律只填前段（backwards），結束時回到元素本來的樣子＝最後一格。
+   第二版用 both，iPhone 的 Safari 停在倒數第二格：成績視窗只開到 3/4、分數停在 80／1,120／32。
+   打字的規則只套在第一頁（.cam），不然第二頁藏起來的對話框字會被播放叫出來，縮小疊在第一頁中間。 */
 @keyframes p8show{{from{{visibility:hidden}}to{{visibility:visible}}}}
 @keyframes p8on{{0%,100%{{visibility:visible}}}}
 @keyframes p8blink{{0%,49%{{visibility:visible}}50%,100%{{visibility:hidden}}}}
@@ -671,22 +674,21 @@ def write_html(bg, E, rolls, p2bg, fl, T):
 @keyframes p8roll{{from{{transform:translateY(0)}}to{{transform:translateY(var(--end))}}}}
 @keyframes p8flick{{to{{transform:translateX(-{px(8)})}}}}
 .play .p8 .scr{{animation:p8on {t['T_ON']:.2f}s linear 0s}}
-.play .p8 .on{{animation:p8show .01s {t['T_ON']:.2f}s both}}
-.play .p8 .logo{{animation:p8fall .3s steps(4) {t['T_ON'] + .1:.2f}s both}}
+.play .p8 .on{{animation:p8show .01s {t['T_ON']:.2f}s backwards}}
+.play .p8 .logo{{animation:p8fall .3s steps(4) {t['T_ON'] + .1:.2f}s backwards}}
 .play .p8 .ps{{animation:p8on {t['T_BTN'] - .2 - t['T_PRESS']:.2f}s linear {t['T_PRESS']:.2f}s,p8blink .5s steps(1) {t['T_PRESS']:.2f}s 3}}
 .play .p8 .ps2{{animation:p8on .2s linear {t['T_BTN'] - .2:.2f}s}}
-.play .p8 .bt.b0{{animation:p8rise .15s steps(3) {t['T_BTN']:.2f}s both}}
-.play .p8 .bt.b1{{animation:p8rise .15s steps(3) {t['T_BTN'] + .15:.2f}s both}}
-.play .p8 .bt.b2{{animation:p8rise .15s steps(3) {t['T_BTN'] + .3:.2f}s both}}
+.play .p8 .bt.b0{{animation:p8rise .15s steps(3) {t['T_BTN']:.2f}s backwards}}
+.play .p8 .bt.b1{{animation:p8rise .15s steps(3) {t['T_BTN'] + .15:.2f}s backwards}}
+.play .p8 .bt.b2{{animation:p8rise .15s steps(3) {t['T_BTN'] + .3:.2f}s backwards}}
 .play .p8 .cu0{{animation:p8on {t['T_ROW'][1] - t['T_WIN']:.2f}s linear {t['T_WIN']:.2f}s}}
-.play .p8 .cuE{{animation:p8show .01s {t['T_BACK']:.2f}s both}}
-.play .p8 .win,.play .p8 .dl{{visibility:hidden}}
-.play .p8 .win{{animation:p8revy .3s steps(4) {t['T_WIN']:.2f}s both}}.play .p8 .win>.wi{{animation:p8revyi .3s steps(4) {t['T_WIN']:.2f}s both}}
-.play .p8 .tab{{animation:p8show .01s {t['T_WIN'] + .35:.2f}s both}}
-{rows_css}.play .p8 .ty>img{{animation:p8show .01s var(--d) both}}
-.play .p8 .dl{{animation:p8revy .25s steps(3) {t['T_DLG']:.2f}s both}}.play .p8 .dl>.wi{{animation:p8revyi .25s steps(3) {t['T_DLG']:.2f}s both}}
-.play .p8 .face{{animation:p8show .01s {t['T_DLG'] + .3:.2f}s both}}
-.play .p8 .dn{{animation:p8show .01s {t['T_END']:.2f}s both,p8blink .5s steps(1) {t['T_END']:.2f}s 3}}
+.play .p8 .cuE{{visibility:visible;animation:p8show .01s {t['T_BACK']:.2f}s backwards}}
+.play .p8 .win{{animation:p8revy .3s steps(4) {t['T_WIN']:.2f}s backwards}}.play .p8 .win>.wi{{animation:p8revyi .3s steps(4) {t['T_WIN']:.2f}s backwards}}
+.play .p8 .tab{{animation:p8show .01s {t['T_WIN'] + .35:.2f}s backwards}}
+{rows_css}.play .p8 .cam .ty>img{{animation:p8show .01s var(--d) backwards}}
+.play .p8 .dl{{animation:p8revy .25s steps(3) {t['T_DLG']:.2f}s backwards}}.play .p8 .dl>.wi{{animation:p8revyi .25s steps(3) {t['T_DLG']:.2f}s backwards}}
+.play .p8 .face{{animation:p8show .01s {t['T_DLG'] + .3:.2f}s backwards}}
+.play .p8 .dn{{animation:p8show .01s {t['T_END']:.2f}s backwards,p8blink .5s steps(1) {t['T_END']:.2f}s 3}}
 .play .p8 .fl::before{{animation:p8flick .4s steps(2) 0s {round((t['T_END'] + 1.5) / .4)}}}
 /* 換頁：選單點進去。游標跳到「接任務」→ 按鈕變亮 → 整頁往按鈕推近 {ZOOM} 倍 → 按鈕的框撐開成下一頁。再按一次照原路退回。 */
 .p8 .cam{{transform-origin:0 0;transition:transform .6s steps(6) .45s}}
