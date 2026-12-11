@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""把各張招牌頁片段組成 index.html。cs.html 由 gen_cs.py 產生（字型取子集包在頁面裡），px.html 由 gen_px.py 產生，as.html 由 gen_as.py（算圖在 as3d_tonal.js，字的形狀表由 glyph_table.py 量出）、tm.html 由 gen_tm.py 產生（兩者共用 chargrid.py），hd.html 由 gen_hd.py 產生，
+"""把各張招牌頁片段組成 index.html。wk.html 由 gen_wk.py 產生，cs.html 由 gen_cs.py 產生（字型取子集包在頁面裡），px.html 由 gen_px.py 產生，as.html 由 gen_as.py（算圖在 as3d_tonal.js，字的形狀表由 glyph_table.py 量出）、tm.html 由 gen_tm.py 產生（兩者共用 chargrid.py），hd.html 由 gen_hd.py 產生，
 ex.html 由 gen_ex.py 產生，px0.html 是重做前的截圖。執行：python3 build.py"""
 import pathlib
 
@@ -11,12 +11,15 @@ HERE = pathlib.Path(__file__).parent
 PLUGIN_CDN = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
 PLUGIN_FILE = "vendor/three-r128.min.js"
 EXTRA = {
+    "wk": '<button type="button" id="wk-next">換到下一頁</button>',
     "cs": '<button type="button" id="cs-next">換到下一頁</button>',
     "as": '<button type="button" id="as-next">換到下一頁</button>',
     "ex3": '<button type="button" id="ex3-toggle" hidden>合起來／拆開</button><span class="st" id="ex3-status">外掛載入中；載入前顯示的是基本做法。</span>',
 }
 
 TRIALS = [
+    ("wk", "日常工作款（第一批）", "材料：數字、時間與時程｜中規中矩｜場面一般",
+     "原本的媒材是部門週會的進度儀表板（便當格）。題目是每週專案進度總覽。這一版便當格本身就是圖：每一格是一個專案，格子的面積是人天，整格是一條進度條，深綠由左往右填到完成度，進度走過哪個字，那個字就反白。亮綠是本週做的；點線是今天該到的進度，落在點線左邊的補上紅斜線。頁首那條細線是整體的進度條。按「播放動態」看格子落下、填到上週、補上本週，最後只亮要拍板的那一格。按「換到下一頁」看換頁：六個格子變形成甘特圖，每格的點線移到「今天」連成一直線；按到一半再按一次會從當下折回去。"),
     ("cs", "顧問報告（第一批）", "材料：數字、時間與時程｜中規中矩｜場面正式",
      "原本的媒材是顧問公司的報告頁：一頁一張圖，圖就是論證。題目是年度成果與次年規劃。這一版整頁就是那張圖：頁面的寬度是時間（2025 年底到 2027 年底），底邊是 0%，往上是流程自動化率。實心的地是已經做到的，疊在上面的斜線層是明年要墊上去的；每一次墊高的數字與名稱站在那一階的起點，定義與來源寫在地裡面。按「播放動態」看地由左到右一階一階升起來。按「換到下一頁」看換頁：鏡頭沿著時間推進 2027 年，三層拉開；按到一半再按一次會從當下折回去。"),
     ("as", "ASCII 字元畫（第四版，濃淡畫法）", "材料：架構與組成、數字｜帶點創意｜場面一般",
@@ -45,7 +48,7 @@ HEAD = """<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>招牌頁試作</title>
-<meta name="claude:search" content="簡報風格庫的招牌頁試作。每個風格成員各一張 16:9 簡報頁，例如顧問報告的瀑布圖、3D 拆解模型、ASCII 字元圖、終端機畫面、8bit 像素的遊戲畫面、皮影戲的廟口戲台、書卷刻本的古籍版面，骨架都從原本的媒材長出來。每張可以按鈕播放進場動態。像一份風格樣張。">
+<meta name="claude:search" content="簡報風格庫的招牌頁試作。每個風格成員各一張 16:9 簡報頁，例如日常工作款的週進度便當格、顧問報告的瀑布圖、3D 拆解模型、ASCII 字元圖、終端機畫面、8bit 像素的遊戲畫面、皮影戲的廟口戲台、書卷刻本的古籍版面，骨架都從原本的媒材長出來。每張可以按鈕播放進場動態。像一份風格樣張。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Noto+Serif+TC:wght@700;900&family=Press+Start+2P&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
