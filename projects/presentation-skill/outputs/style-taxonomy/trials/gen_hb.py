@@ -9,22 +9,25 @@
 黑板粉筆的講究（做的時候逐條對照）：
   1. 樓層圖就是整頁（背景跟內容拆不開）：整面黑板就是 3 樓，房間的牆是粉筆線，每一站的字寫在那個房間裡；
      走廊上一條虛線＝走的順序，從入口出發，每一站在門口轉進去。拿掉樓層圖，頁面只剩一堆字。
-  2. 每一站同一個寫法（字站在東西上）：圈起來的號碼＋什麼時候（赭黃）→ 房間名 → 要做的事 →
-     人形＋找誰（苔綠）→ 方框＋要用的系統（赭黃方框）。人形＝找誰、方框＝系統，右上角畫一次圖例。
+  2. 每一站同一個寫法，四行三層（字站在東西上）：圈起來的號碼＋什麼時候（赭黃）→ 房間名（最大）→ 要做的事 →
+     人形＋找誰（苔綠）與方框＋系統（赭黃方框）合成一行、字小一號、顏色淡一點。人形＝找誰、方框＝系統，右上角畫一次圖例。
+     每個房間只留一樣認得出的家具（櫃台、螢幕、你的四張桌、圓桌、機架、組長的桌椅）。
   3. 單位畫得出來：底下那把尺是前 90 天，一格＝一週（13 格），號碼照真正的天數落在尺上，
-     看得出前兩週擠在左邊（四站），後面兩站隔很遠。下一頁五欄等寬＝五天，每一欄一個小時鐘＝每天一次對進度。
+     看得出前兩週擠在左邊（四站），後面兩站隔很遠。「什麼時候」只寫在房間裡，尺上只落號碼（不重複寫）。下一頁五欄等寬＝五天，每一欄一個小時鐘＝每天一次對進度。
   4. 粉筆是粉筆：線有顆粒、斷斷續續、微微抖，沒有一條是電腦的直線；同一支筆的線粗細一致。
      字用手寫體（芫荽），也蓋上同一種顆粒。顏色是粉筆的顏色（偏粉、不飽和），只有四支：白、赭黃、苔綠、磚紅。
   5. 磚紅只用在「有期限、一定要做」：第 3 個月的轉正面談（地圖上圈起來、尺上那一點）、下一頁週五的第一個 PR（劃線）。
   6. 黑板是一個地方：黑板有木框與放粉筆的溝槽（三支粉筆），板面有擦過的舊粉筆灰、深淺不均；字不墊色塊。
-  7. 動態照「一邊畫一邊講」的順序（約 12 秒，粉筆的速度，不回彈）：先寫標題 → 畫外牆與隔間 → 畫時間尺 →
-     從入口沿走廊走：每到一站，虛線走到門口 → 號碼圈起來 → 字一行一行寫 → 尺上那一點同時亮起 → 下一站。
-     最後用磚紅圈轉正面談。畫完就靜止。
+  7. 動態照「一邊畫一邊講」的順序（約 22 秒，粉筆的速度，不回彈）：先寫標題 → 畫外牆與隔間 → 畫時間尺（全景）→
+     鏡頭沿走廊推近 1.8 倍：滑到一站的同時虛線走到門口 → 到了就圈號碼、字一行一行寫 → 停一下 → 滑到下一站；
+     第 6 站寫完用磚紅圈轉正面談 → 鏡頭拉回全景，尺上的號碼一個一個落下。畫完就靜止。
+     鏡頭是她選的（2026-12-11：第一頁太密，選「刪重複＋分層＋鏡頭推近」）；靜止畫面＝拉回後的全景，資訊一樣多。
   8. 換頁＝板擦把黑板擦掉，只留下你的座位區，座位區放大成下一頁：
      板擦由左往右擦過去，擦過的地方留下粉筆灰；座位區的牆往外推開、變成下一頁的框；
      框裡寫第一週五天的安排。按到一半再按一次會從當下折回去（用 transition 做）。
      前三張用過沿時間推、圖變形、推進裝置，這張是媒材自己的動作（擦黑板）。
-  9. 順（共用規則）：動態只改 transform 與 opacity。粉筆線、粉筆灰、木框、板擦都在產生頁面時用 PIL 算成 WebP；
+  9. 順（共用規則）：動態只改 transform 與 opacity；鏡頭是 .cam 一層的 transform（位移＋縮放），不加 will-change，
+     讓瀏覽器推近後用推近的倍數重畫字。粉筆線用 2 倍解析度算（推近才不糊），檔案只多約 0.2 MB。粉筆線、粉筆灰、木框、板擦都在產生頁面時用 PIL 算成 WebP；
      「寫字、畫線」是外框往一個方向滑開、裡面反向滑回（兩層都是合成層），不改 dashoffset、不即時套濾鏡。
      不每格改根元素的自訂屬性（--t、--d 是每個元素固定的延遲與長度，寫死在 style 上）。
  10. 標題寫這一頁是什麼：這一頁「研發部 3 樓：新人上手地圖」、下一頁「第一週：五天的安排」。
@@ -43,6 +46,11 @@
 字型：芫荽 Iansui（SIL Open Font License 1.1，npm @fontsource/iansui），只包用到的分塊（見 hbfont.py）。
 這個環境沒有瀏覽器：自己看用 preview()——用同一份版面資料、同一個字型、同一批圖在 PIL 裡合成原尺寸的畫面
 （靜止、播放途中、換頁途中），不是瀏覽器截圖。
+第二版（她說第一頁密密麻麻，選了刪重複＋分層＋鏡頭推近）自己看三輪：
+  第一輪：①的櫃台貼到「員工入口網」的方框 → 移到右下角、字的下面；播放 26.8 秒太長 → 字寫快一點、停留短一點、
+          尺上的號碼在拉回快結束時就開始落，約 22 秒。
+  第二輪：推近第 ②、③ 站時畫面上緣切到半行標題 → 上排兩站框低一點，標題整個在畫面外。
+  第三輪：換頁（板擦、座位區推開）與下一頁不受鏡頭影響（鏡頭播完已回到全景；播放到一半按換頁會先停掉播放）。
 執行：python3 gen_hb.py（需要 numpy、Pillow）；python3 gen_hb.py --preview 另外輸出 /tmp/hb/*.png。
 """
 import base64
@@ -70,6 +78,9 @@ CH_D = (178, 182, 168)          # 白粉筆寫得輕（次要的字）
 CH_Y = (226, 186, 104)          # 赭黃
 CH_G = (172, 200, 140)          # 苔綠
 CH_R = (226, 124, 98)           # 磚紅（提醒）
+mixc = lambda c, k: tuple(round(a * (1 - k) + b * k) for a, b in zip(c, BOARD))
+CH_Gd = mixc(CH_G, 0.2)         # 找誰、系統那一行：同色但淡一點（次要）
+CH_Yd = mixc(CH_Y, 0.2)
 hexc = lambda c: "#%02X%02X%02X" % c
 
 # ───────── 黑板的範圍 ─────────
@@ -122,13 +133,19 @@ TOOTH = np.asarray(Image.fromarray((_n * 255).astype(np.uint8)).filter(ImageFilt
 TOOTH = (TOOTH - TOOTH.mean()) / TOOTH.std()
 _lf = NR.random((H // 40 + 2, W // 40 + 2)).astype(np.float32)
 LOWF = np.asarray(Image.fromarray((_lf * 255).astype(np.uint8)).resize((W, H), Image.BICUBIC), np.float32) / 255
+# 粉筆線用 2 倍解析度畫（鏡頭推近 1.8 倍時線才不會糊）；顆粒也做一張 2 倍的，顯示回 1 倍時大小跟原本一樣
+RES = 2
+_n2 = NR.random((H * RES, W * RES)).astype(np.float32)
+TOOTH2 = np.asarray(Image.fromarray((_n2 * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.75 * RES)), np.float32) / 255
+TOOTH2 = (TOOTH2 - TOOTH2.mean()) / TOOTH2.std()
+LOWF2 = np.asarray(Image.fromarray((_lf * 255).astype(np.uint8)).resize((W * RES, H * RES), Image.BICUBIC), np.float32) / 255
 
 
-def chalk_alpha(mask, x0, y0, press=1.0):
-    """把筆畫的遮罩（0–1）變成粉筆：板面的凹處沾不到粉，邊緣散開。"""
+def chalk_alpha(mask, x0, y0, press=1.0, res=1):
+    """把筆畫的遮罩（0–1）變成粉筆：板面的凹處沾不到粉，邊緣散開。x0, y0 是這個解析度下的像素座標。"""
     h, w = mask.shape
-    t = TOOTH[y0:y0 + h, x0:x0 + w]
-    lf = LOWF[y0:y0 + h, x0:x0 + w]
+    t = (TOOTH2 if res == 2 else TOOTH)[y0:y0 + h, x0:x0 + w]
+    lf = (LOWF2 if res == 2 else LOWF)[y0:y0 + h, x0:x0 + w]
     k = np.clip((t + 1.05 * press - 0.15) / 1.1, 0, 1)
     k = k ** 0.9
     a = mask * k * (0.80 + 0.2 * lf)
@@ -153,7 +170,8 @@ def wobble(pts, amp=1.1, step=10.0, seed=None):
 
 
 def stroke_img(polys, width, color, press=1.0, pad=10, dashes=None, amp=1.1, seed=None):
-    """畫一組粉筆線，回傳 (RGBA 圖, 左上 x, 左上 y)。polys：多條折線。"""
+    """畫一組粉筆線，回傳 (RGBA 圖, 左上 x, 左上 y)。polys：多條折線。
+    座標都是 1920×1080 的；回傳的圖是 RES 倍大（顯示時寬高除以 RES）。"""
     allp = [p for poly in polys for p in poly]
     x0 = int(min(p[0] for p in allp) - pad)
     y0 = int(min(p[1] for p in allp) - pad)
@@ -185,9 +203,9 @@ def stroke_img(polys, width, color, press=1.0, pad=10, dashes=None, amp=1.1, see
             r = width * S / 2
             for (x, y) in (pts[0], pts[-1]):
                 d.ellipse((x - r, y - r, x + r, y + r), fill=255)
-    m = m.filter(ImageFilter.GaussianBlur(S * 0.6)).resize((x1 - x0, y1 - y0), Image.LANCZOS)
-    a = chalk_alpha(np.asarray(m, np.float32) / 255, x0, y0, press)
-    rgba = np.zeros((y1 - y0, x1 - x0, 4), np.uint8)
+    m = m.filter(ImageFilter.GaussianBlur(S * 0.6)).resize(((x1 - x0) * RES, (y1 - y0) * RES), Image.LANCZOS)
+    a = chalk_alpha(np.asarray(m, np.float32) / 255, x0 * RES, y0 * RES, press, RES)
+    rgba = np.zeros(((y1 - y0) * RES, (x1 - x0) * RES, 4), np.uint8)
     rgba[..., :3] = color
     rgba[..., 3] = (a * 255).astype(np.uint8)
     return Image.fromarray(rgba, "RGBA"), x0, y0
@@ -250,7 +268,7 @@ class El:
         for k in self.kids:
             if k[0] == "img":
                 im = IMGS[k[1]]
-                boxes.append((k[2], k[3], k[2] + im.width, k[3] + im.height))
+                boxes.append((k[2], k[3], k[2] + im.width / RES, k[3] + im.height / RES))
             else:
                 boxes.append((k[2], k[3], k[2] + F.width(k[1], k[4]) + 4, k[3] + line_h(k[4])))
         x0 = math.floor(min(b[0] for b in boxes)) - m
@@ -292,11 +310,12 @@ def icon(name, polys, width, color, amp=0.5, press=1.0):
     return _ICON[name]
 
 
-def person(color, tag=""):
-    """人形，局部座標 0–18 寬、0–37 高。"""
+def person(color, tag="", k=1.0):
+    """人形，局部座標 0–18 寬、0–37 高（乘上 k）。"""
     polys = [ellipse_pts(9, 6.5, 6, 6, n=24, over=0.5), [(9, 13), (9, 26)], [(1, 19), (9, 16), (17, 19)],
              [(9, 26), (3, 37)], [(9, 26), (15, 37)]]
-    return icon("person" + tag + hexc(color), polys, 2.8, color, amp=0.35)
+    polys = [[(x * k, y * k) for x, y in p] for p in polys]
+    return icon(f"person{tag}{k}{hexc(color)}", polys, 2.8 * max(k, 0.85), color, amp=0.35)
 
 
 def box(w, h, color, seed):
@@ -419,6 +438,7 @@ def ruler(t):
               press=0.8, amp=0.3)
     text_el("p1", (bx0 + bx1) / 2 - F.width("1 週", 22) / 2, RUY - 62, "1 週", 22, CH_D, t + 0.95)
     text_el("p1", 92, RUY - line_h(24) / 2, "時間", 24, CH_D, t)
+    text_el("p1", RU1 - F.width("90 天", 22) / 2, RUY + 18, "90 天", 22, CH_D, t + 0.9)
     return t + 0.9
 
 
@@ -429,38 +449,52 @@ def ruler_mark(n, when, day, t, red=False):
     cx, cy, r = x + off, RUY - 36, 15
     number_el("p1", n, cx, cy, r, 21, col, t, 0.25, 2.6, seed=n)
     stroke_el("p1", [[(cx, cy + r + 2), (x, RUY - 3)]], 2.0, col, t + 0.2, 0.12, "t", press=0.8, amp=0.2)
-    if n != 2:
-        text_el("p1", x - F.width(when, 23) / 2, RUY + 16, when, 23, CH_R if red else CH_D, t + 0.25, cps=16)
+    # 什麼時候只寫在房間裡；尺上只落號碼（不重複寫一次）
+
+
+def whosys_el(group, x, y, who, system, size, t, h=34, seed=0, cps=14.0):
+    """找誰＋系統合成一行（次要：字小一號、顏色淡一點）。(x, y) 是這一行的左上。"""
+    e = El(group, t, 0.2 + (len(who) + len(system)) / cps, "l")
+    k = 0.72
+    put_icon(e, person(CH_Gd, "s", k), x, y + h / 2 - 37 * k / 2)
+    e.txt(who, x + 22, y + h / 2 - line_h(size) / 2, size, CH_Gd)
+    bx = x + 22 + F.width(who, size) + 20
+    sw = F.width(system, size) + 22
+    put_icon(e, box(sw, h, CH_Yd, seed), bx, y)
+    e.txt(system, bx + 11, y + h / 2 - line_h(size) / 2, size, CH_Yd)
+    return e
 
 
 def station(n, when, room, todo, who, system, t, group):
-    """一站：號碼圈＋什麼時候 → 房間名 → 要做的事 → 找誰 → 系統。每一行比前一行晚一點開始寫（像邊講邊寫）。"""
+    """一站四行，三層：號碼圈＋什麼時候 → 房間名（最大）→ 要做的事 → 找誰＋系統（一行，小、淡）。
+    每一行比前一行晚一點開始寫（像邊講邊寫）。回傳寫完的時間。"""
     x0, x1, row, dx = ROOMS[n]
     ry = TY0 if row == "top" else BY_0
     lx = 712 if n == 3 else x0 + 26
-    y = ry + 22
-    r = 21
+    y = ry + 20
+    r = 20
     col = CH_R if n == 6 else CH_W
-    number_el(group, n, lx + r, y + r, r, 28, col, t, 0.3, 3.2, seed=n + 40)
-    text_el(group, lx + 2 * r + 14, y + r - line_h(28) / 2, when, 28, CH_R if n == 6 else CH_Y, t + 0.15, cps=14)
-    y += 2 * r + 12
-    text_el(group, lx, y, room, 32, CH_W, t + 0.3, cps=14)
-    y += line_h(32) + 4
-    text_el(group, lx, y, todo, 26, CH_W, t + 0.5, cps=18)
-    y += line_h(26) + 6
-    who_el(group, lx, y, who, 26, t + 0.75, cps=14)
-    y += 46
-    sys_el(group, lx - 6, y, system, 24, t + 0.95, seed=n, cps=14)
-    return y + 40   # 最下緣
+    number_el(group, n, lx + r, y + r, r, 27, col, t, 0.3, 3.0, seed=n + 40)
+    e = text_el(group, lx + 2 * r + 12, y + r - line_h(27) / 2, when, 27, CH_R if n == 6 else CH_Y, t + 0.12, cps=16)
+    end = e.t + e.d
+    y += 2 * r + 10
+    e = text_el(group, lx, y, room, 40, CH_W, t + 0.3, cps=16)
+    end = max(end, e.t + e.d)
+    y += line_h(40)
+    e = text_el(group, lx, y, todo, 26, CH_W, t + 0.55, cps=22)
+    end = max(end, e.t + e.d)
+    y += line_h(26) + 12
+    e = whosys_el(group, lx, y, who, system, 22, t + 0.8, seed=n, cps=24)
+    return max(end, e.t + e.d)
 
 
 def furniture(t):
-    """小家具：每個房間一兩樣，讓人認得出是什麼地方（不寫字）。"""
+    """每個房間只留一樣認得出的家具（不寫字），放在字旁邊的空處。"""
     fx = []
-    # ① 櫃台：L 形檯面
-    fx.append(("p1", [[(318, 712), (400, 712), (400, 800)], [(318, 712), (318, 738), (374, 738), (374, 800)]], CH_D))
+    # ① 櫃台：L 形檯面（右下角、字的下面）
+    fx.append(("p1", [[(300, 808), (300, 776), (440, 776)], [(318, 808), (318, 794), (440, 794)]], CH_D))
     # ② IT：螢幕
-    fx.append(("p1", [rect_pts(360, 250, 430, 300), [(395, 300), (395, 316)], [(378, 318), (412, 318)]], CH_D))
+    fx.append(("p1", [rect_pts(372, 252, 432, 294), [(402, 294), (402, 308)], [(388, 310), (416, 310)]], CH_D))
     # ③ 座位區：你的那一組四張桌（星號＝你的座位，旁邊那張＝導師）
     desks = []
     for i in range(2):
@@ -474,57 +508,81 @@ def furniture(t):
         a = -math.pi / 2 + k * 4 * math.pi / 5
         star.append((cx + 15 * math.cos(a), cy + 15 * math.sin(a)))
     fx.append(("r3c", [star], CH_Y))
-    others = []
-    for i in range(3):
-        for j in range(4):
-            x, y = 1180 + j * 150, 250 + i * 72
-            others.append(rect_pts(x, y, x + 64, y + 48))
-            others.append(rect_pts(x + 68, y, x + 132, y + 48))
-    fx.append(("r3c", others, CH_D))
-    # ④ 會議室：右下角的長桌與椅子
-    tab = [ellipse_pts(770, 778, 34, 20, n=28)]
+    # ④ 會議室：右下角的圓桌與椅子
+    tab = [ellipse_pts(780, 770, 34, 20, n=28)]
     for k in range(6):
         a = k * math.pi / 3
-        tab.append(ellipse_pts(770 + 50 * math.cos(a), 778 + 34 * math.sin(a), 7, 7, n=10))
+        tab.append(ellipse_pts(780 + 50 * math.cos(a), 770 + 34 * math.sin(a), 7, 7, n=10))
     fx.append(("p1", tab, CH_D))
-    # ⑤ 測試實驗室：機架與一台儀器
-    lab = [rect_pts(1240, 630, 1340, 800)]
+    # ⑤ 測試實驗室：機架
+    lab = [rect_pts(1250, 640, 1340, 800)]
     for k in range(4):
-        lab.append([(1248, 668 + k * 34), (1332, 668 + k * 34)])
-    lab.append(rect_pts(1150, 720, 1226, 780))
-    lab.append(ellipse_pts(1172, 750, 12, 12, n=14))
+        lab.append([(1258, 676 + k * 32), (1332, 676 + k * 32)])
     fx.append(("p1", lab, CH_D))
-    # ⑥ 組長室：桌子、椅子
-    fx.append(("p1", [rect_pts(1690, 640, 1790, 700), ellipse_pts(1740, 724, 14, 10, n=14)], CH_D))
+    # ⑥ 組長室：桌子與椅子
+    fx.append(("p1", [rect_pts(1700, 650, 1790, 704), ellipse_pts(1745, 728, 14, 10, n=14)], CH_D))
     for i, (g, polys, c) in enumerate(fx):
         stroke_el(g, polys, 2.4, c, t + i * 0.05, 0.45, "l", press=0.85, amp=0.6)
 
 
+# ───────── 鏡頭：播放時先看全景，沿走廊推近到每一站，最後拉回全景 ─────────
+CAM_S = 1.8                      # 推近的倍數
+CAM_MOVE = 0.9                   # 鏡頭從一站滑到下一站的秒數
+CAM_BACK = 1.1                   # 最後拉回全景的秒數
+CAM_EASE = (0.45, 0.0, 0.25, 1.0)
+CAM = [(0.0, 1.0, 0.0, 0.0)]     # (秒, 倍數, tx, ty)：螢幕座標＝原座標×倍數＋(tx, ty)；兩點之間是一段移動或停留
+VIEW = {   # 每一站鏡頭要框住的範圍（房間＋門口那一段走廊）
+    # 上排兩站往下框一點，標題和副標整個留在畫面外（不切半行字）
+    1: (96, CY0 - 10, 456, BY_1), 2: (96, 204, 456, 784), 3: (470, 204, 1090, 784),
+    4: (456, CY0 - 10, 856, BY_1), 5: (856, CY0 - 10, 1400, BY_1), 6: (1400, CY0 - 10, 1824, BY_1),
+}
+
+
+def cam_at(n):
+    x0, y0, x1, y1 = VIEW[n]
+    s = CAM_S
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    tx = min(0.0, max(W - W * s, W / 2 - cx * s))   # 不推到黑板外面
+    ty = min(0.0, max(H - H * s, H / 2 - cy * s))
+    return s, tx, ty
+
+
 def route_and_stops(t):
-    """入口 → 沿走廊 → 每一站：虛線走到門口、轉進去、寫那一站，尺上那一點同時亮起。"""
-    text_el("p1", PX0 + 12, CORR - line_h(22) / 2, "入口", 22, CH_D, t)
-    t += 0.25
+    """入口 → 沿走廊 → 每一站：鏡頭滑過去的同時虛線走到門口、轉進去；到了就寫那一站，停一下再走。
+    最後一站寫完用磚紅圈「轉正面談」，鏡頭拉回全景，尺上的號碼一個一個落下。"""
+    text_el("p1", PX0 + 12, CORR - line_h(22) / 2, "入口", 22, CH_D, t - 0.6)
     x = PX0 + 66
     head = lambda xx, yy, dy: [(xx - 7, yy - 8 * dy), (xx, yy), (xx + 7, yy - 8 * dy)]
     for (n, when, day, room, todo, who, system) in STOPS:
         x0, x1, row, dx = ROOMS[n]
+        # 鏡頭移動：從 t 到 t + CAM_MOVE
+        CAM.append((t, *CAM[-1][1:]))
+        CAM.append((t + CAM_MOVE, *cam_at(n)))
         door_c = dx + DOOR / 2 + (-8 if n == 1 else 8 if n == 2 else 0)
+        tt = t + 0.15
         if door_c - x > 20:
             L = door_c - x
-            d = L / 1700 + 0.08
-            stroke_el("p1", [[(x, CORR), (door_c, CORR)]], 3.0, CH_Y, t, d, "l", press=0.95, dashes=(14, 11), amp=0.4)
-            t += d
+            d = min(CAM_MOVE - 0.35, L / 1700 + 0.08)
+            stroke_el("p1", [[(x, CORR), (door_c, CORR)]], 3.0, CH_Y, tt, d, "l", press=0.95, dashes=(14, 11), amp=0.4)
+            tt += d
             x = door_c
         dy = -1 if row == "top" else 1
         yb = TY1 + 10 if row == "top" else BY_0 - 10
-        stroke_el("p1", [[(door_c, CORR), (door_c, yb)], head(door_c, yb, dy)], 3.0, CH_Y, t, 0.18,
+        stroke_el("p1", [[(door_c, CORR), (door_c, yb)], head(door_c, yb, dy)], 3.0, CH_Y, tt, 0.18,
                   "b" if row == "top" else "t", press=0.95, amp=0.3)
-        t += 0.15
+        t += CAM_MOVE - 0.1
         grp = "r3c" if n == 3 else "p1"
-        station(n, when, room, todo, who, system, t, grp)
-        ruler_mark(n, when, day, t + 0.2, red=(n == 6))
-        t += 1.15
-    return t
+        end = station(n, when, room, todo, who, system, t, grp)
+        if n == 6:
+            end = red_ring(end + 0.1)
+        t = end + 0.4                 # 寫完停一下，讓人讀
+    # 拉回全景
+    CAM.append((t, *CAM[-1][1:]))
+    CAM.append((t + CAM_BACK, 1.0, 0.0, 0.0))
+    t += CAM_BACK * 0.7             # 拉回快到全景時，尺上的號碼開始一個一個落下
+    for k, (n, when, day, *_rest) in enumerate(STOPS):
+        ruler_mark(n, when, day, t + k * 0.16, red=(n == 6))
+    return max(CAM[-1][0], t + 5 * 0.16 + 0.4)
 
 
 def title(t):
@@ -549,7 +607,7 @@ def title(t):
 def red_ring(t):
     """最後：用磚紅圈起「轉正面談」。"""
     lx = ROOMS[6][0] + 26
-    ty = BY_0 + 22 + 54 + line_h(32) + 4
+    ty = BY_0 + 20 + 40 + 10 + line_h(40)
     w = F.width("轉正面談", 26)
     cx, cy = lx + w / 2, ty + line_h(26) / 2
     pts = ellipse_pts(cx, cy, w / 2 + 26, 27, 2.6, 2.6 + 2 * math.pi, 56, over=0.45)
@@ -724,11 +782,10 @@ def grain_img():
 # ════════════════════ 組版 ════════════════════
 def build_layout():
     title(0.15)
-    t = walls(1.4)
+    t = walls(1.1)
     furniture(t - 0.5)
     ruler(t - 0.4)
     t = route_and_stops(t + 0.1)
-    t = red_ring(t)
     page2()
     for e in EL:
         e.fit()
@@ -762,15 +819,27 @@ def css_and_html(end_t):
     faces, nchunks = F.face_css("".join(TEXT_ALL) + "0123456789")
     dirs = {"l": ("translateX(-100%)", "translateX(100%)"), "r": ("translateX(100%)", "translateX(-100%)"),
             "t": ("translateY(-100%)", "translateY(100%)"), "b": ("translateY(100%)", "translateY(-100%)")}
+    cam_d = CAM[-1][0]
+    kf = []
+    for i, (tc, sc, tx, ty) in enumerate(CAM):
+        moving = i + 1 < len(CAM) and CAM[i + 1][1:] != (sc, tx, ty)
+        fn = "cubic-bezier(%g,%g,%g,%g)" % CAM_EASE if moving else "linear"
+        kf.append(f"{100 * tc / cam_d:.3f}%{{transform:translate({tx:.1f}px,{ty:.1f}px) scale({sc:.3f});animation-timing-function:{fn}}}")
+    cam_kf = "@keyframes hbcam{" + "".join(kf) + "}"
     css = [f"""<style>
 /* 手繪（黑板粉筆）：整面黑板就是研發部 3 樓的樓層圖；換頁時板擦擦掉、只留座位區放大成第一週。內容為虛構。由 gen_hb.py 產生。 */
 {faces}
 .hb{{position:absolute;inset:0;overflow:hidden;background:#242F29;font-family:"HbChalk","Noto Sans TC",sans-serif;font-weight:400;contain:strict}}
 .hb img{{position:absolute;display:block;max-width:none;user-select:none;pointer-events:none}}
 .hb .bg{{left:0;top:0;width:1920px;height:1080px}}
-.hb .ly{{position:absolute;left:0;top:0;width:1920px;height:1080px;will-change:transform}}
-.hb .w{{position:absolute;overflow:hidden;will-change:transform}}
-.hb .wi{{position:absolute;left:0;top:0;width:100%;height:100%;will-change:transform}}
+.hb .ly{{position:absolute;left:0;top:0;width:1920px;height:1080px}}
+.hb .w{{position:absolute;overflow:hidden}}
+.hb .wi{{position:absolute;left:0;top:0;width:100%;height:100%}}
+/* 鏡頭：第一頁整塊（黑板、樓層圖、座位區）放在 .cam 裡，播放時只改它的 transform（位移＋縮放）。
+   不加 will-change：讓瀏覽器在推近後用推近的倍數重畫字，字才不會糊。 */
+.hb .cam{{transform-origin:0 0}}
+.play .hb .cam{{animation:hbcam {cam_d:.2f}s linear 0s both}}
+{cam_kf}
 .hb .wi span{{position:absolute;white-space:nowrap;line-height:1.3;-webkit-mask-image:url({grain});mask-image:url({grain});-webkit-mask-size:256px 256px;mask-size:256px 256px}}
 /* 播放：每個元素外框往一個方向滑開、裡面反向滑回（只動 transform） */
 @keyframes hbwl{{from{{transform:translateX(-100%)}}to{{transform:none}}}}
@@ -822,7 +891,7 @@ def css_and_html(end_t):
         for k in e.rel:
             if k[0] == "img":
                 im = IMGS[k[1]]
-                kids.append(f'<img alt="" src="{URI[k[1]]}" style="left:{k[2]:.1f}px;top:{k[3]:.1f}px;width:{im.width}px;height:{im.height}px">')
+                kids.append(f'<img alt="" src="{URI[k[1]]}" style="left:{k[2]:.1f}px;top:{k[3]:.1f}px;width:{im.width / RES:g}px;height:{im.height / RES:g}px">')
             else:
                 _, text, rx, ry, size, col = k
                 kids.append(f'<span style="left:{rx:.1f}px;top:{ry:.1f}px;font-size:{size}px;color:{hexc(col)}">{html.escape(text)}</span>')
@@ -841,7 +910,7 @@ def css_and_html(end_t):
     bgu = webp_uri(board_bg(), q=82)
     smu = webp_uri(smear_img(), q=70)
     eru = webp_uri(eraser_img(), q=85)
-    out = [css[0], '<div class="hb" id="hb">', f'<img class="bg" alt="" src="{bgu}">']
+    out = [css[0], '<div class="hb" id="hb">', '<div class="ly cam">', f'<img class="bg" alt="" src="{bgu}">']
     out.append(f'<div class="ly sm"><div class="ly"><img alt="" src="{smu}" style="left:0;top:0;width:1920px;height:1080px"></div></div>')
     out.append('<div class="ly er"><div class="ly p1">')
     out += [el_html(e) for e in EL if e.group == "p1"]
@@ -851,6 +920,7 @@ def css_and_html(end_t):
     out.append('</div>')
     out += [el_html(e) for e in EL if e.group == "r3w"]
     out.append('</div>')
+    out.append('</div>')   # .cam
     out.append('<div class="ly p2f">' + "".join(el_html(e) for e in EL if e.group == "p2f") + '</div>')
     out.append('<div class="ly p2">' + "".join(el_html(e) for e in EL if e.group == "p2") + '</div>')
     out.append(f'<div class="ly eraser" style="width:240px;height:400px"><img alt="" src="{eru}" style="width:190px;height:370px"></div>')
@@ -861,6 +931,8 @@ def css_and_html(end_t):
   /* 座位區的牆：換頁時套上各自的 transform（data-z），回來時拿掉 */
   var zs = Array.prototype.slice.call(root.querySelectorAll('.zw'));
   function page(p2){
+    /* 播放到一半就換頁：先停掉播放（整頁直接畫好、鏡頭回到全景），再擦黑板 */
+    if (p2) { var sc = root.closest('.scale'); if (sc) sc.classList.remove('play'); }
     root.classList.toggle('hb-next', p2);
     zs.forEach(function(z){ z.style.transform = p2 ? z.dataset.z : ''; });
     var b = document.getElementById('hb-next'); if (b) b.textContent = p2 ? '回到這一頁' : '換到下一頁';
@@ -893,13 +965,70 @@ def draw_text(layer, x, y, text, size, col):
         cx += f.getlength(ch)
 
 
-def render(time_play=None, turn=None):
-    """time_play：播放第幾秒（None＝完成的畫面）；turn：換頁進度 0–1（以 2.6 秒為全長；None＝第一頁）。"""
+_IMG_RS = {}
+
+
+def img_rs(key, rs):
+    """素材是 RES 倍大；合成 rs 倍的畫面時縮成 rs 倍。"""
+    if rs == RES:
+        return IMGS[key]
+    if (key, rs) not in _IMG_RS:
+        im = IMGS[key]
+        _IMG_RS[key, rs] = im.resize((max(1, round(im.width * rs / RES)), max(1, round(im.height * rs / RES))), Image.LANCZOS)
+    return _IMG_RS[key, rs]
+
+
+_BG = {}
+
+
+def bezier(p, x):
+    """CSS cubic-bezier(p) 在 x 的值。"""
+    x1, y1, x2, y2 = p
+    bx = lambda u: 3 * x1 * u * (1 - u) ** 2 + 3 * x2 * u * u * (1 - u) + u ** 3
+    by = lambda u: 3 * y1 * u * (1 - u) ** 2 + 3 * y2 * u * u * (1 - u) + u ** 3
+    lo, hi = 0.0, 1.0
+    for _ in range(40):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if bx(mid) < x else (lo, mid)
+    return by((lo + hi) / 2)
+
+
+def cam_state(tp):
+    """播放第 tp 秒時鏡頭的 (倍數, tx, ty)，跟 CSS 的 hbcam 一樣插值。"""
+    if tp is None or tp >= CAM[-1][0]:
+        return CAM[-1][1:]
+    for a, b in zip(CAM, CAM[1:]):
+        if a[0] <= tp < b[0]:
+            if a[1:] == b[1:]:
+                return a[1:]
+            f = bezier(CAM_EASE, (tp - a[0]) / (b[0] - a[0]))
+            return tuple(u + (v - u) * f for u, v in zip(a[1:], b[1:]))
+    return CAM[0][1:]
+
+
+def render_cam(time_play):
+    """播放途中、鏡頭推近時的畫面：先用 2 倍解析度合成整頁，再照鏡頭裁切、縮回 1920×1080。"""
+    sc, tx, ty = cam_state(time_play)
+    full = render(time_play, rs=2)
+    x0, y0 = -tx / sc, -ty / sc
+    box = tuple(round(v * 2) for v in (x0, y0, x0 + W / sc, y0 + H / sc))
+    return full.crop(box).resize((W, H), Image.LANCZOS)
+
+
+def render(time_play=None, turn=None, rs=1):
+    """time_play：播放第幾秒（None＝完成的畫面）；turn：換頁進度 0–1（以 2.6 秒為全長；None＝第一頁）。
+    rs：合成的倍數（2＝看鏡頭推近時線和字夠不夠清楚；只用在第一頁，不含鏡頭）。"""
     global GRAIN
     if GRAIN is None:
-        g = np.asarray(grain_img())[..., 3]
-        GRAIN = np.tile(g, (H // 256 + 1, W // 256 + 1))[:H, :W].astype(np.float32) / 255
-    base = board_bg().convert("RGBA")
+        GRAIN = {}
+    if rs not in GRAIN:
+        g = grain_img().resize((256 * rs, 256 * rs), Image.BILINEAR)
+        g = np.asarray(g)[..., 3]
+        GRAIN[rs] = np.tile(g, (H // 256 + 1, W // 256 + 1))[:H * rs, :W * rs].astype(np.float32) / 255
+    if rs not in _BG:
+        b = board_bg()
+        _BG[rs] = b if rs == 1 else b.resize((W * rs, H * rs), Image.BICUBIC)
+    base = _BG[rs].convert("RGBA")
     tsec = None if turn is None else (99 if turn == "end" else turn * 4.2)
 
     def frac(e, page2=False):
@@ -914,15 +1043,15 @@ def render(time_play=None, turn=None):
     def paint(e, f, layer):
         if f <= 0:
             return
-        sub = Image.new("RGBA", (int(math.ceil(e.w)) + 2, int(math.ceil(e.h)) + 2), (0, 0, 0, 0))
+        sub = Image.new("RGBA", (int(math.ceil(e.w * rs)) + 2, int(math.ceil(e.h * rs)) + 2), (0, 0, 0, 0))
         for k in e.rel:
             if k[0] == "img":
-                sub.alpha_composite(IMGS[k[1]], (int(round(k[2])), int(round(k[3]))))
+                sub.alpha_composite(img_rs(k[1], rs), (int(round(k[2] * rs)), int(round(k[3] * rs))))
             else:
                 tl = Image.new("RGBA", sub.size, (0, 0, 0, 0))
-                draw_text(tl, k[2], k[3], k[1], k[4], k[5])
-                gx, gy = int(e.x), int(e.y)
-                gm = GRAIN[gy:gy + sub.size[1], gx:gx + sub.size[0]]
+                draw_text(tl, k[2] * rs, k[3] * rs, k[1], k[4] * rs, k[5])
+                gx, gy = int(e.x * rs), int(e.y * rs)
+                gm = GRAIN[rs][gy:gy + sub.size[1], gx:gx + sub.size[0]]
                 arr = np.asarray(tl).copy()
                 hh, ww = gm.shape
                 arr[:hh, :ww, 3] = (arr[:hh, :ww, 3] * gm).astype(np.uint8)
@@ -940,13 +1069,13 @@ def render(time_play=None, turn=None):
             else:
                 dd.rectangle((0, h * (1 - f), w, h), fill=255)
             sub.putalpha(Image.fromarray((np.asarray(sub)[..., 3] * (np.asarray(m) / 255)).astype(np.uint8)))
-        layer.alpha_composite(sub, (int(round(e.x)), int(round(e.y))))
+        layer.alpha_composite(sub, (int(round(e.x * rs)), int(round(e.y * rs))))
 
     # 換頁的各段進度
     ease = lambda x: x * x * (3 - 2 * x)
     erase = 0 if tsec is None else ease(min(1, max(0, tsec / 1.35)))
     zoom = 0 if tsec is None else ease(min(1, max(0, (tsec - 1.25) / 1.0)))
-    l1 = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    l1 = Image.new("RGBA", (W * rs, H * rs), (0, 0, 0, 0))
     for e in EL:
         if e.group == "p1":
             paint(e, frac(e), l1)
@@ -961,7 +1090,7 @@ def render(time_play=None, turn=None):
         base.alpha_composite(Image.fromarray(sa, "RGBA"))
     base.alpha_composite(l1)
     # 座位區
-    lc = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    lc = Image.new("RGBA", (W * rs, H * rs), (0, 0, 0, 0))
     for e in EL:
         if e.group == "r3c":
             paint(e, frac(e), lc)
@@ -979,7 +1108,7 @@ def render(time_play=None, turn=None):
     fadew = 1 if tsec is None else max(0, 1 - max(0, tsec - 2.3) / 0.3)
     for e in EL:
         if e.group == "r3w":
-            lw = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+            lw = Image.new("RGBA", (W * rs, H * rs), (0, 0, 0, 0))
             paint(e, frac(e), lw)
             if zoom > 0:
                 ox, oy, tx, ty, sx, sy = zoom_tf(e)
@@ -1027,8 +1156,15 @@ def main():
         out = pathlib.Path("/tmp/hb")
         out.mkdir(exist_ok=True)
         render().save(out / "static.png")
-        for t in (1.2, 3.2, 5.5, 8.0, 10.5):
-            render(time_play=t).resize((960, 540), Image.LANCZOS).save(out / f"play-{t}.png")
+        for f in out.glob("play-*.png"):
+            f.unlink()
+        # 播放：每一站推近寫完的那一刻、鏡頭移動途中、拉回途中
+        marks = [1.2, CAM[1][0] - 0.2]
+        for a, b in zip(CAM[1::2], CAM[2::2]):
+            marks += [(a[0] + b[0]) / 2, b[0] + 1.5]
+        marks += [CAM[-1][0] + 0.6]
+        for t in marks:
+            render_cam(t).save(out / f"play-{t:05.2f}.png")
         for k in (0.15, 0.3, 0.45, 0.6, 0.75, 1.0):
             render(turn=k).resize((960, 540), Image.LANCZOS).save(out / f"turn-{k}.png")
         render(turn="end").save(out / "page2.png")
