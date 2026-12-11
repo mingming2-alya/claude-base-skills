@@ -13,7 +13,7 @@
 
 顧問報告頁的講究（做的時候逐條對照）：
   1. 整頁是一個畫面，沒有「底」與「貼在上面的圖」之分：
-     頁面的寬度是時間（2025 年底到 2027 年底，一個月 70 像素），頁面的底邊是 0%，
+     頁面的寬度是先後順序（2025 年底到 2027 年底，十欄等寬，「現在」在正中間），頁面的底邊是 0%，
      往上是流程自動化率。已經做到的是一整片實心的地，從左邊、下邊出血；
      明年要墊上去的是疊在地上面的斜線層；地上面的留白是還沒做到的部分，
      一條虛線橫過 2026 那一半，標出 2027 年底要到的高度（地要長到這裡）。
@@ -59,6 +59,13 @@
 不能省的：整頁就是圖（寬是時間、底邊是零）、實心與斜線的區分、字站在它講的東西上、加總對得起來。
 
 走過的彎路：
+  - 第七版她說兩件事：「比例不太協調，空白跟有內容的區塊」「有內容的區塊看起來不夠高級精緻，且為什麼長條圖的寬度不一樣」。
+    寬度不一樣是因為橫軸照月份的比例（3、3、2、2、2 個月），讀的人看到的是寬窄不一的長條，沒有人會去對月份。
+    第八版改成十欄等寬（橫向只表示先後，每一步一樣寬），「現在」落在頁面正中間；頁首與欄內的字用同一個內縮 40px。
+    比例：把 2027 年底的 62% 搬到右上角跟標題同一列，讓出高度，地從每個百分點 9.6 像素拉高到 11.25，地與留白大約各半。
+    有內容的區塊：地裡面的字分三層（時間用淺金、名稱用白、補充用淡白），欄線與刻度用淺金細線；大數字縮到放得進一欄。
+    落在地裡面的縱軸刻度只留短線不寫數字（那個位置是最左邊一欄的字）。
+    教訓：圖的橫軸要不要照真實比例，先看讀的人會不會去讀那個比例；不會的話，等寬比較乾淨。
   - 第六版定案後她回頭說「用色與元素還不夠精緻，整個畫面沒有那種高級的質感」。當時的問題：
     綠色太亮太飽和、增減的數字用粗黑體、斜線又粗又疏像工程圖、地是一整片平的色塊。
     先做了三套用色給她挑（THEMES 的 a、b、c），她沒有選，直接給了自己的方向（現在的 d）。
@@ -114,13 +121,13 @@ PACE = 1.0            # 整段動態的快慢：所有時間乘上這個數
 #   c 墨黑配黃銅：象牙紙、墨黑的地、黃銅細線
 #   d 白、金、沙金、深邃藍紫（她看過 a、b、c 後自己寫的：「白 金 沙金 深邃藍紫 漸層 圓弧 細線」；現在的預設）
 THEMES = {
-    "d": dict(PAPER="#FCFBF8", INK="#1B1A33", SUB="#55546B", MUTE="#8A899B", LINE="#E4DFD3", ACC="#2C2874", ACC_D="#121033",
+    "d": dict(GOLDL="#DCC088", PAPER="#FCFBF8", INK="#1B1A33", SUB="#55546B", MUTE="#8A899B", LINE="#E4DFD3", ACC="#2C2874", ACC_D="#121033",
               ACC_T="#F6EEDD", RED="#A0445A", RED_T="#F6E4E6", GOLD="#B8944F", NUM="#A07C34", HATCH="#CDAE6E"),
-    "a": dict(PAPER="#F3EFE6", INK="#1A1C1A", SUB="#4A4B45", MUTE="#7A776C", LINE="#CFC8B8", ACC="#1F4A3D", ACC_D="#12302A",
+    "a": dict(GOLDL="#D9C08A", PAPER="#F3EFE6", INK="#1A1C1A", SUB="#4A4B45", MUTE="#7A776C", LINE="#CFC8B8", ACC="#1F4A3D", ACC_D="#12302A",
               ACC_T="#E4E5D8", RED="#8E3B2C", RED_T="#ECDDD3", GOLD="#A8843E", NUM="#1F4A3D", HATCH="#1F4A3D"),
-    "b": dict(PAPER="#12161C", INK="#EDE7DA", SUB="#B9B2A3", MUTE="#8C8676", LINE="#2C323B", ACC="#BFA26A", ACC_D="#8F7440",
+    "b": dict(GOLDL="#12161C", PAPER="#12161C", INK="#EDE7DA", SUB="#B9B2A3", MUTE="#8C8676", LINE="#2C323B", ACC="#BFA26A", ACC_D="#8F7440",
               ACC_T="#1B2028", RED="#D0705A", RED_T="#2A1F1E", GOLD="#E7D3A1", NUM="#D9BF87", HATCH="#BFA26A"),
-    "c": dict(PAPER="#F5F3EE", INK="#141517", SUB="#4B4D52", MUTE="#7C7E84", LINE="#CFCCC4", ACC="#191B1F", ACC_D="#0B0C0E",
+    "c": dict(GOLDL="#D9C08A", PAPER="#F5F3EE", INK="#141517", SUB="#4B4D52", MUTE="#7C7E84", LINE="#CFCCC4", ACC="#191B1F", ACC_D="#0B0C0E",
               ACC_T="#E8E6E0", RED="#9A3F2E", RED_T="#EEDFD8", GOLD="#A8843E", NUM="#141517", HATCH="#191B1F"),
 }
 import os
@@ -165,13 +172,14 @@ def story():
 
 
 # ───────── 版面：寬是時間、底邊是零 ─────────
-ML, MR = 96, 1824
-S = 9.6                                      # 每個百分點幾個像素
-X = lambda m: 40 + 70 * m                    # m：從 2025 年 12 月起算第幾個月
+ML, MR = 40, 1880                            # 頁首的左右邊界：跟每一欄裡的字同一個內縮（PAD）
+S = 11.25                                    # 每個百分點幾個像素（地佔頁面的一半上下，跟留白比較平衡）
+COLW = 192                                   # 十欄等寬：2026 五欄、2027 五欄
+X = lambda c: COLW * c                       # c：第幾欄的左緣（橫向是先後順序，每一步一樣寬；不是按月份的比例）
 Y = lambda v: 1080 - v * S
-NOW = X(12)                                  # 「現在」：2026 年底
-Z0 = 1.6                                     # 播放的前半段：鏡頭對準 2026，沿時間放大幾倍
-ZOOM, ZX = 1.9, 96                           # 下一頁：沿時間放大幾倍、「現在」移到哪裡
+NOW = X(5)                                   # 「現在」：2026 年底，在頁面正中間
+Z0 = 1.45                                    # 播放的前半段：鏡頭對準 2026，沿時間放大幾倍
+ZOOM, ZX = 2.0, 0                           # 下一頁：沿時間放大幾倍、「現在」移到哪裡
 X2 = lambda x: (x - NOW) * ZOOM + ZX
 
 
@@ -235,8 +243,8 @@ def num(n, d, u, f=n7):
     return f'<span data-cs-n="{n}" data-cs-d="{d * PACE:.2f}" data-cs-u="{u * PACE:.2f}">{f(str(n))}</span>'
 
 
-PAD = 22                                     # 字離它那一階的起點多遠
-ROW, AXIS = 850, 982                         # 地裡面那一列字的上緣、時間軸的位置
+PAD = 40                                     # 字離它那一階的起點多遠
+ROW, AXIS = 846, 984                         # 地裡面那一列字的上緣、時間軸的位置
 
 
 def build():
@@ -260,16 +268,18 @@ def build():
     sky.append(f'<div class="cs-trk" style="left:{ML}px;top:44px"><i></i>{t5("山雀科技")}<b>{t5("營運數位化辦公室")}</b><em>{t4("2026 年度報告")}</em></div>')
     sky.append(f'<div class="cs-rule" style="left:{ML}px;top:87px;width:{MR - ML}px"></div>')
     sky.append(f'<h3 class="cs-ttl cs-p1" style="left:{ML}px;top:106px">{serif("2026 年度成果")}</h3>')
-    sky.append(f'<h3 class="cs-ttl cs-mx" style="left:{NOW + 26}px;top:106px;--x0:{NOW * Z0 + 26:.0f}px;--x2:{ML}px">{serif("2027 年規劃")}<span class="cs-p2o">{serif("：三項計畫的時程")}</span></h3>')
+    sky.append(f'<h3 class="cs-ttl cs-mx" style="left:{NOW + PAD}px;top:106px;--x0:{NOW * Z0 + PAD:.0f}px;--x2:{ML}px">{serif("2027 年規劃")}<span class="cs-p2o">{serif("：三項計畫的時程")}</span></h3>')
 
     # ── 左邊緣的刻度：20 永遠在地裡（紙色）、60 永遠在留白（墨色）、40 這一頁在留白、下一頁在地裡 ──
+    # 落在地裡面的刻度只留一小段線、不寫數字（那個位置是最左邊一欄的字）；落在留白的才寫數字
     for v, cls in ((20, "cs-wht"), (40, "cs-ink cs-p1f"), (40, "cs-wht cs-p2o"), (60, "cs-ink")):
-        (over if "cs-wht" in cls else sky).append(f'<div class="cs-rt {cls} cs-fade" style="{st(left=0, top=Y(v) - 14, d=0.3)}"><i></i>{n6(str(v))}</div>')
+        label = "" if "cs-wht" in cls else n6(str(v))
+        (over if "cs-wht" in cls else sky).append(f'<div class="cs-rt {cls} cs-fade" style="{st(left=0, top=Y(v) - 14, d=0.3)}"><i></i>{label}</div>')
     sky.append(f'<div class="cs-ax cs-fade" style="{st(left=22, top=Y(60) + 16, d=0.3)}">{t5("自動化率（%）")}</div>')
 
     # ── 2026：實心的地，照月份一階一階升起來 ──
     t = 0.6
-    xs = [0] + [X(a["month"]) for a in k["acts"]] + [NOW]
+    xs = [X(i) for i in range(len(k["acts"]) + 2)]
     lv = [k["v25"]] + [a["hi"] for a in k["acts"]]
     for i, level in enumerate(lv):
         x0, x1 = xs[i], xs[i + 1]
@@ -279,7 +289,7 @@ def build():
         ground.append(f'<div class="cs-gr cs-up {rd} {c}" style="{st(left=x0, top=Y(level), width=x1 - x0 + 1, height=level * S, d=t, u=dur)};{s}"></div>')
         if i == 0:
             c, s = cam(ML)
-            over.append(f'<div class="cs-ms cs-s cs-fade {c}" style="{st(left=ML, top=Y(level) + 24, d=t + 0.3, u=0.5)};{s}"><span class="cs-msl">{t5("2025 年底")}</span>'
+            over.append(f'<div class="cs-ms cs-s cs-fade {c}" style="{st(left=ML, top=Y(level) + 28, d=t + 0.3, u=0.5)};{s}"><span class="cs-msl">{t5("2025 年底")}</span>'
                         f'<span class="cs-msn">{num(level, t, dur, serif)}<small>{serif("%")}</small></span></div>')
             t += 1.2
             continue
@@ -290,9 +300,9 @@ def build():
 
     # ── 交棒：2026 收尾 → 鏡頭往後拉、地流進 2027 → 2027 接手 ──
     # 先收尾：年度目標畫在地裡面，「現在」那條線落下來
-    c, s = mv(x2=X2(X(10)), w2=(NOW - X(10)) * ZOOM)
-    over.append(f'<div class="cs-tgt cs-wipe cs-p1 {c}" style="{st(left=X(10), top=Y(TARGET26) - 1, width=NOW - X(10), d=t, u=0.6)};{s};--x0:{X(10) * Z0:.1f}px;--w0:{(NOW - X(10)) * Z0:.1f}px"></div>')
-    over.append(f'<div class="cs-tgl cs-fade cs-p1 cs-mr" style="{st(right=1920 - NOW + 16, top=Y(min(a["hi"] for a in k["acts"])) + 20, d=t + 0.2, u=0.5)};--r0:{1920 - NOW * Z0 + 16:.1f}px">{t5("年度目標 " + str(TARGET26) + "，超出 " + str(k["v26"] - TARGET26) + " 個百分點")}</div>')
+    c, s = mv(x2=X2(X(4)), w2=COLW * ZOOM)
+    over.append(f'<div class="cs-tgt cs-wipe cs-p1 {c}" style="{st(left=X(4), top=Y(TARGET26) - 1, width=COLW, d=t, u=0.6)};{s};--x0:{X(4) * Z0:.1f}px;--w0:{COLW * Z0:.1f}px"></div>')
+    over.append(f'<div class="cs-tgl cs-fade cs-p1 cs-mr" style="{st(right=1920 - NOW + 24, top=Y(min(a["hi"] for a in k["acts"])) + 22, d=t + 0.2, u=0.5)};--r0:{1920 - NOW * Z0 + 24:.1f}px">{t5("年度目標 " + str(TARGET26) + "，超出 " + str(k["v26"] - TARGET26) + " 個百分點")}</div>')
     c, s = mv(x2=ZX)
     sky.append(f'<div class="cs-now cs-down {c}" style="{st(left=NOW, top=88, height=Y(k["v26"]) - 88, d=t + 0.3, u=0.6)};{s}"></div>')
     # 交棒從 ts 開始，幾件事疊在一起、都用慢進慢出：鏡頭從 2026 往後拉成兩年的全景（由 JS 在 ts 切掉 cs-p0），
@@ -304,13 +314,13 @@ def build():
     c, s = mv(x2=ZX, w2=1920 - ZX)
     ground.append(f'<div class="cs-gr cs-wipe cs-flow {c}" style="{st(left=NOW, top=Y(k["v26"]), width=1920 - NOW, height=k["v26"] * S, d=ts + 0.2, u=1.5)};{s}"></div>')
     # 2026 年底的 47% 寫在「現在」右邊的地裡面：地一流過來它就出現，是 2026 交給 2027 的那一棒
-    c, s = mv(x2=ZX + 28)
-    over.append(f'<div class="cs-ms {c}" style="{st(left=NOW + 28, top=Y(k["v26"]) + 24)};{s}"><span class="cs-msl">{t5("2026 年底")}</span>'
+    c, s = mv(x2=ZX + PAD)
+    over.append(f'<div class="cs-ms cs-fade {c}" style="{st(left=NOW + PAD, top=Y(k["v26"]) + 28, d=ts + 0.3, u=0.5)};{s}"><span class="cs-msl">{t5("2026 年底")}</span>'
                 f'<span class="cs-msn">{num(k["v26"], ts + 0.3, 0.9, serif)}<small>{serif("%")}</small></span></div>')
     t27 = ts + 0.6
     t = ts + 1.5
     for j, pl in enumerate(k["plans"]):
-        x0 = X(12 + 3 * pl["q"])
+        x0 = X(5 + pl["q"])
         c, s = mv(x2=X2(x0), w2=1920 - X2(x0), md=0.04 * j)
         ground.append(f'<div class="cs-ly cs-rl cs-wipe cs-flow {c}" style="{st(left=x0, top=Y(pl["hi"]), width=1920 - x0, height=pl["d"] * S, d=t, u=1.1)};{s}"></div>')
         seq27.append(f'{(t + 0.1) * PACE:.2f}:{0.6 * PACE:.2f}:{pl["lo"] - k["v26"]}:{pl["hi"] - k["v26"]}')
@@ -318,31 +328,32 @@ def build():
              f'<i class="cs-p2o">{t5("→ " + str(pl["hi"]) + "%")}</i>')
         t += 0.6
     # 先保留的那一片（紅色斜線）與 2027 年底的大數字（目標還不是地，所以留在留白裡）
-    x0 = X(24)
+    x0 = X(9)
     c, s = mv(x2=X2(x0), w2=1920 - X2(x0), md=0.12)
     ground.append(f'<div class="cs-ly cs-hold cs-wipe cs-flow {c}" style="{st(left=x0, top=Y(k["top"]), width=1920 - x0, height=k["hold"] * S, d=t, u=0.6)};{s}"></div>')
     seq27.append(f'{(t + 0.1) * PACE:.2f}:{0.6 * PACE:.2f}:{k["top"] - k["v26"]}:{k["up27"]}')
     step(x0, k["top"], k["v26"], -k["hold"], "年底", "風險保留", t4("給延後的項目"), t, X2(x0), 0.12)
-    c, s = mv(x2=X2(x0) + PAD, md=0.12)
-    sky.append(f'<div class="cs-ms cs-ink cs-fade {c}" style="{st(left=x0 + PAD, bottom=k["top"] * S + 84, d=t + 0.1, u=0.5)};{s}"><span class="cs-msl">{t5("2027 年底目標")}</span>'
+    sky.append(f'<div class="cs-ms cs-ink cs-end cs-fade" style="{st(right=1920 - MR, top=104, d=t + 0.1, u=0.5)}"><span class="cs-msl">{t5("2027 年底目標")}</span>'
                f'<span class="cs-msn">{num(k["v27"], t, 1.0, serif)}<small>{serif("%")}</small></span></div>')
     t += 1.4
 
     # ── 標題下面那一行：這一年合計多少（跟著每一階累加）──
     sky.append(f'<p class="cs-sub cs-p1" style="left:{ML}px;top:198px">{t4("實心是已經做到的：一年")}<b>{serif("+")}<span data-cs-seq="{"|".join(seq26)}">{serif(str(k["up26"]))}</span></b>{t4("個百分點")}</p>')
-    sky.append(f'<p class="cs-sub cs-mx cs-fade" style="left:{NOW + 26}px;top:198px;--x0:{NOW * Z0 + 26:.0f}px;--x2:{ML}px;{st(d=t27, u=0.6)}">{t4("斜線是明年要墊上去的：再")}<b>{serif("+")}<span data-cs-seq="{"|".join(seq27)}">{serif(str(k["up27"]))}</span></b>{t4("個百分點")}</p>')
+    sky.append(f'<p class="cs-sub cs-mx cs-fade" style="left:{NOW + PAD}px;top:198px;--x0:{NOW * Z0 + PAD:.0f}px;--x2:{ML}px;{st(d=t27, u=0.6)}">{t4("斜線是明年要墊上去的：再")}<b>{serif("+")}<span data-cs-seq="{"|".join(seq27)}">{serif(str(k["up27"]))}</span></b>{t4("個百分點")}</p>')
 
     # ── 地的最底下：時間軸、定義與來源（一行）、頁碼 ──
     over.append(f'<div class="cs-tl" style="left:0;top:{AXIS}px;width:1920px"></div>')
-    for m in range(0, 25, 3):
+    for m in range(1, 10):
         c, s = cam(X(m))
-        over.append(f'<div class="cs-tk {c}" style="{st(left=X(m), top=AXIS - 8)};{s}"></div>')
-    for yr, m in (("2026", 6), ("2027", 18)):
+        fade = ("cs-fade", f";{st(d=ts + 0.5)}") if m >= 5 else ("", "")      # 2027 那一半的刻度等地鋪過來才出現
+        over.append(f'<div class="cs-tk {fade[0]} {c}" style="{st(left=X(m), top=AXIS - 8)};{s}{fade[1]}"></div>')
+    for yr, m in (("2026", 2.5), ("2027", 7.5)):
         c, s = mv(x2=X2(X(m)) - 60)
-        over.append(f'<div class="cs-yr cs-p1f {c}" style="{st(left=X(m) - 60, top=AXIS + 12, width=120)};{s}">{n6(yr)}</div>')
+        fade = ("cs-fade", f";{st(d=ts + 0.6)}") if m >= 5 else ("", "")
+        over.append(f'<div class="cs-yr cs-p1f {fade[0]} {c}" style="{st(left=X(m) - 60, top=AXIS + 12, width=120)};{s}{fade[1]}">{n6(yr)}</div>')
     for q in range(4):
-        over.append(f'<div class="cs-yr cs-p2o" style="{st(left=X2(X(13.5 + 3 * q)) - 80, top=AXIS + 12, width=160)}">{n6("2027 Q" + str(q + 1))}</div>')
-    over.append(f'<div class="cs-in" style="left:{ML}px;top:1036px">{t4("自動化率＝已自動化的流程數 ÷ 流程總數。資料來源：營運數位化辦公室流程盤點，2026 年 11 月。內容為虛構示範。")}</div>')
+        over.append(f'<div class="cs-yr cs-p2o" style="{st(left=X2(X(6.5 + q)) - 80, top=AXIS + 12, width=160)}">{n6("2027 Q" + str(q + 1))}</div>')
+    over.append(f'<div class="cs-in" style="left:{ML}px;top:1038px">{t4("自動化率＝已自動化的流程數 ÷ 流程總數。資料來源：營運數位化辦公室流程盤點，2026 年 11 月。內容為虛構示範。")}</div>')
     over.append(f'<div class="cs-in" style="right:{1920 - MR}px;top:1036px">{n6("12")}</div>')
     # ── 兩片紗：播放時 2026 先亮，交棒時退到後面，換 2027 亮；全部播完 2026 亮回來 ──
     veil = [f'<div class="cs-veil cs-vl cs-mw" style="left:0;top:89px;width:{NOW}px;height:991px;--w0:{NOW * Z0:.0f}px;--w2:{NOW}px"></div>',
@@ -459,27 +470,30 @@ CSS = """
 .cs-rt{display:flex;align-items:center;gap:8px;font:600 20px/28px "CsNum";font-variant-numeric:tabular-nums}
 .cs-rt i{width:14px;height:2px;background:currentColor}
 .cs-rt.cs-ink{color:@MUTE}
-.cs-rt.cs-wht,.cs-wht{color:@PAPER}
+.cs-rt.cs-wht{color:@GOLDL;height:28px}
+.cs-wht{color:@PAPER}
 .cs-ax{font-size:20px;font-weight:500;line-height:28px;color:@SUB;white-space:nowrap}
 /* 每一階：留白裡只有增減的數字；名稱與時間寫在地裡面同一列；一條細線把兩者對起來 */
 .cs-d{font:700 38px/42px "CsSerif";color:@NUM;white-space:nowrap}
 .cs-d.cs-neg{color:@RED}
 .cs-d i{font:500 24px/42px "CsSans";color:@SUB;margin-left:12px}
 .cs-en{display:flex;flex-direction:column;color:@PAPER;white-space:nowrap}
-.cs-en i{font-size:20px;line-height:28px;opacity:.72}
+.cs-en i{font-size:20px;line-height:28px;color:@GOLDL;letter-spacing:.04em}
 .cs-en b{font-size:22px;font-weight:500;line-height:32px}
-.cs-en span{font-size:20px;line-height:28px;opacity:.8}
-.cs-dl{width:1px;background:@PAPER;opacity:.2}
+.cs-en span{font-size:20px;line-height:28px;opacity:.72}
+.cs-dl{width:1px;background:linear-gradient(to bottom,@GOLDL,transparent);opacity:.38}
 .cs-hv{width:18px;height:18px;vertical-align:-3px;margin-right:7px}
 /* 年底的大數字 */
 .cs-ms{display:flex;flex-direction:column;white-space:nowrap}
 .cs-ms{color:@PAPER}
 .cs-ms.cs-ink{color:@INK}
-.cs-msl{font-size:22px;font-weight:500;line-height:30px;opacity:.8}
-.cs-msn{font-family:"CsSerif","Noto Serif TC",serif;font-weight:700;font-size:100px;line-height:1.06;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.cs-msl{font-size:22px;font-weight:500;line-height:30px;color:@GOLDL}
+.cs-ms.cs-ink .cs-msl{color:@SUB}
+.cs-ms.cs-end{align-items:flex-end}
+.cs-msn{font-family:"CsSerif","Noto Serif TC",serif;font-weight:700;font-size:88px;line-height:1.08;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .cs-msn small{font-size:.4em;margin-left:4px}
-.cs-ms.cs-s .cs-msn{font-size:72px}
-.cs-ms.cs-ink .cs-msn{font-size:92px}
+.cs-ms.cs-s .cs-msn{font-size:88px}
+.cs-ms.cs-ink .cs-msn{font-size:88px}
 /* 現在那條線、年度目標 */
 .cs-now{width:1px;background:@INK}
 .cs-now.cs-wht{background:@PAPER;opacity:.4}
@@ -491,9 +505,9 @@ CSS = """
 .cs-veil{background:@PAPER;opacity:0;pointer-events:none}
 .cs.cs-p2 .cs-veil{display:none}
 .cs-in{font-size:19px;line-height:28px;color:@PAPER;opacity:.72;white-space:nowrap}
-.cs-tl{height:1px;background:@PAPER;opacity:.45}
-.cs-tk{width:2px;height:10px;background:@PAPER;opacity:.75;margin-left:-1px}
-.cs-yr{text-align:center;font:600 20px/24px "CsNum";letter-spacing:.14em;color:@PAPER;opacity:.9}
+.cs-tl{height:1px;background:@GOLDL;opacity:.45}
+.cs-tk{width:1px;height:9px;background:@GOLDL;opacity:.9}
+.cs-yr{text-align:center;font:600 20px/24px "CsNum";letter-spacing:.18em;color:@GOLDL}
 /* 換頁：鏡頭沿時間推進去。同一批東西搬到新的位置，所以按到一半再按一次會從當下的位置折回去 */
 .cs .cs-mx,.cs .cs-mw,.cs .cs-mr{transition:left 1.4s cubic-bezier(.65,0,.2,1) var(--md,0s),width 1.4s cubic-bezier(.65,0,.2,1) var(--md,0s),right 1.4s cubic-bezier(.65,0,.2,1)}
 .cs.cs-p2 .cs-mx{left:var(--x2)!important}
@@ -509,7 +523,6 @@ CSS = """
 .cs.cs-p2 .cs-p1f{opacity:0!important}
 .cs .cs-p2o{opacity:0;transition:opacity .3s}
 .cs.cs-p2 .cs-p2o{opacity:1;transition:opacity .6s .8s}
-.cs.cs-p2 .cs-yr.cs-p2o{opacity:.9}
 /* 動態：只在按下播放時跑；每個 keyframes 只寫起點，跑完就交還給平常的樣式 */
 @keyframes cs-fade{from{opacity:0;transform:translateY(7px)}}
 @keyframes cs-up{from{clip-path:inset(100% 0 0 0)}}
@@ -593,7 +606,7 @@ def main():
     css = CSS.replace("@VEIL", veil)
     for key, val in (("@FACES", faces), ("@PAPER", PAPER), ("@INK", INK), ("@SUB", SUB), ("@MUTE", MUTE), ("@LINE", LINE),
                      ("@H_ACC", hatch(HATCH, ACC_T)), ("@H_RED", hatch(RED, RED_T)), ("@ACC_D", ACC_D), ("@ACC", ACC), ("@RED", RED),
-                     ("@GOLD", GOLD), ("@NUM", NUMC), ("@HATCH", HATCH)):
+                     ("@GOLDL", TH["GOLDL"]), ("@GOLD", GOLD), ("@NUM", NUMC), ("@HATCH", HATCH)):
         css = css.replace(key, val)
     out = ["<style>" + css + "</style>", f'<div class="cs" id="cs-root" data-hand="{ts * PACE * 1000:.0f}">', *els, GRAIN, "</div>", JS]
     (HERE / "cs.html").write_text("\n".join(out) + "\n", encoding="utf-8")
