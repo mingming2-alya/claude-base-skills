@@ -59,6 +59,11 @@
 不能省的：整頁就是圖（寬是時間、底邊是零）、實心與斜線的區分、字站在它講的東西上、加總對得起來。
 
 走過的彎路：
+  - 第八版她說「62% 的位置我不喜歡」「2026 年很空白」。62% 當時為了讓出高度搬到右上角、跟標題同一列，
+    變成一個飄在角落、跟它量的東西分開的數字。改成寫進最右邊一欄的斜線層裡，
+    跟 31%、47% 同一個規則：年底的數字寫在它量的東西裡面。
+    2026 那一半的留白裡原本只有標題、一行小字與一條 2027 的目標虛線。改成兩半各一個大數字
+    （這一年合計多少：+16、+15，跟著動態累加），原本那一行字縮成大數字底下的說明；目標虛線拿掉。
   - 第七版她說兩件事：「比例不太協調，空白跟有內容的區塊」「有內容的區塊看起來不夠高級精緻，且為什麼長條圖的寬度不一樣」。
     寬度不一樣是因為橫軸照月份的比例（3、3、2、2、2 個月），讀的人看到的是寬窄不一的長條，沒有人會去對月份。
     第八版改成十欄等寬（橫向只表示先後，每一步一樣寬），「現在」落在頁面正中間；頁首與欄內的字用同一個內縮 40px。
@@ -244,6 +249,7 @@ def num(n, d, u, f=n7):
 
 
 PAD = 40                                     # 字離它那一階的起點多遠
+HERO = 228                                   # 兩個大數字的上緣
 ROW, AXIS = 846, 984                         # 地裡面那一列字的上緣、時間軸的位置
 
 
@@ -308,8 +314,6 @@ def build():
     # 交棒從 ts 開始，幾件事疊在一起、都用慢進慢出：鏡頭從 2026 往後拉成兩年的全景（由 JS 在 ts 切掉 cs-p0），
     # 2026 蓋上紗退到後面，47% 的地流過「現在」鋪進 2027，2027 要到的那條線跟著畫過去，右邊的紗掀開。
     ts = t + 1.0
-    front.append(f'<div class="cs-goal cs-wipe cs-flow cs-p1f cs-mw" style="{st(left=0, top=Y(k["v27"]) - 1, width=NOW, d=ts + 0.15, u=1.4)};--w0:{NOW * Z0:.1f}px;--w2:{NOW}px"></div>')
-    front.append(f'<div class="cs-ax cs-fade cs-p1f cs-mr" style="{st(right=1920 - NOW + 20, top=Y(k["v27"]) - 38, d=ts + 1.2, u=0.5)};--r0:{1920 - NOW * Z0 + 20:.1f}px">{t5("2027 年底要到這裡：" + str(k["v27"]) + "%")}</div>')
     over.append(f'<div class="cs-now cs-wht cs-fade {c}" style="{st(left=NOW, top=Y(k["v26"]), height=k["v26"] * S, d=ts + 0.5, u=0.4)};{s}"></div>')
     c, s = mv(x2=ZX, w2=1920 - ZX)
     ground.append(f'<div class="cs-gr cs-wipe cs-flow {c}" style="{st(left=NOW, top=Y(k["v26"]), width=1920 - NOW, height=k["v26"] * S, d=ts + 0.2, u=1.5)};{s}"></div>')
@@ -322,7 +326,7 @@ def build():
     for j, pl in enumerate(k["plans"]):
         x0 = X(5 + pl["q"])
         c, s = mv(x2=X2(x0), w2=1920 - X2(x0), md=0.04 * j)
-        ground.append(f'<div class="cs-ly cs-rl cs-wipe cs-flow {c}" style="{st(left=x0, top=Y(pl["hi"]), width=1920 - x0, height=pl["d"] * S, d=t, u=1.1)};{s}"></div>')
+        ground.append(f'<div class="cs-ly cs-rl cs-wipe cs-flow {c}" style="{st(left=x0, top=Y(pl["hi"]), width=1920 - x0, height=pl["d"] * S + (2 if j else 0), d=t, u=1.1)};{s}"></div>')   # 多 2px 蓋掉下面那一層的上緣線，三層看起來是一整塊
         seq27.append(f'{(t + 0.1) * PACE:.2f}:{0.6 * PACE:.2f}:{pl["lo"] - k["v26"]}:{pl["hi"] - k["v26"]}')
         step(x0, pl["hi"], k["v26"], pl["d"], f'Q{pl["q"]} 上線', pl["name"], harvey(pl["ready"]) + t4(READY[pl["ready"]]), t, X2(x0), 0.04 * j,
              f'<i class="cs-p2o">{t5("→ " + str(pl["hi"]) + "%")}</i>')
@@ -333,13 +337,16 @@ def build():
     ground.append(f'<div class="cs-ly cs-hold cs-wipe cs-flow {c}" style="{st(left=x0, top=Y(k["top"]), width=1920 - x0, height=k["hold"] * S, d=t, u=0.6)};{s}"></div>')
     seq27.append(f'{(t + 0.1) * PACE:.2f}:{0.6 * PACE:.2f}:{k["top"] - k["v26"]}:{k["up27"]}')
     step(x0, k["top"], k["v26"], -k["hold"], "年底", "風險保留", t4("給延後的項目"), t, X2(x0), 0.12)
-    sky.append(f'<div class="cs-ms cs-ink cs-end cs-fade" style="{st(right=1920 - MR, top=104, d=t + 0.1, u=0.5)}"><span class="cs-msl">{t5("2027 年底目標")}</span>'
+    c, s = mv(x2=X2(x0) + PAD, md=0.12)
+    sky.append(f'<div class="cs-ms cs-ink cs-fade {c}" style="{st(left=x0 + PAD, top=Y(k["v27"]) + 12, d=t + 0.1, u=0.5)};{s}"><span class="cs-msl">{t5("2027 目標")}</span>'
                f'<span class="cs-msn">{num(k["v27"], t, 1.0, serif)}<small>{serif("%")}</small></span></div>')
     t += 1.4
 
-    # ── 標題下面那一行：這一年合計多少（跟著每一階累加）──
-    sky.append(f'<p class="cs-sub cs-p1" style="left:{ML}px;top:198px">{t4("實心是已經做到的：一年")}<b>{serif("+")}<span data-cs-seq="{"|".join(seq26)}">{serif(str(k["up26"]))}</span></b>{t4("個百分點")}</p>')
-    sky.append(f'<p class="cs-sub cs-mx cs-fade" style="left:{NOW + PAD}px;top:198px;--x0:{NOW * Z0 + PAD:.0f}px;--x2:{ML}px;{st(d=t27, u=0.6)}">{t4("斜線是明年要墊上去的：再")}<b>{serif("+")}<span data-cs-seq="{"|".join(seq27)}">{serif(str(k["up27"]))}</span></b>{t4("個百分點")}</p>')
+    # ── 標題下面：這一年合計多少，做成大數字（跟著每一階累加）；兩半各一個，底下一行說明實心與斜線 ──
+    sky.append(f'<div class="cs-hero cs-p1" style="left:{ML}px;top:{HERO}px"><b>{serif("+")}<span data-cs-seq="{"|".join(seq26)}">{serif(str(k["up26"]))}</span><small>{t5("個百分點")}</small></b>'
+               f'<span>{t4("實心是已經做到的")}</span></div>')
+    sky.append(f'<div class="cs-hero cs-mx cs-fade" style="left:{NOW + PAD}px;top:{HERO}px;--x0:{NOW * Z0 + PAD:.0f}px;--x2:{ML}px;{st(d=t27, u=0.6)}"><b>{serif("+")}<span data-cs-seq="{"|".join(seq27)}">{serif(str(k["up27"]))}</span><small>{t5("個百分點")}</small></b>'
+               f'<span>{t4("斜線是明年要墊上去的")}</span></div>')
 
     # ── 地的最底下：時間軸、定義與來源（一行）、頁碼 ──
     over.append(f'<div class="cs-tl" style="left:0;top:{AXIS}px;width:1920px"></div>')
@@ -452,8 +459,10 @@ CSS = """
 .cs-trk em{margin-left:18px;padding-left:18px;border-left:1px solid @LINE;font-weight:400}
 .cs-rule{height:1.5px;background:@INK}
 .cs-ttl{font-family:"CsSerif","Noto Serif TC","Songti TC",serif;font-weight:700;font-size:64px;line-height:76px;letter-spacing:.02em;white-space:nowrap}
-.cs-sub{font-size:28px;line-height:40px;color:@SUB;white-space:nowrap}
-.cs-sub b{font:700 36px/40px "CsSerif";color:@NUM;margin:0 10px 0 12px}
+.cs-hero{display:flex;flex-direction:column;white-space:nowrap}
+.cs-hero b{font:700 112px/1.02 "CsSerif";color:@NUM;letter-spacing:-.01em}
+.cs-hero b small{font:500 28px/1 "CsSans";color:@INK;letter-spacing:0;margin-left:16px}
+.cs-hero>span{font-size:22px;line-height:30px;color:@SUB;margin-top:6px}
 /* 地：實心是已經做到的，由上到下慢慢變深，上緣一道亮邊 */
 .cs-gr{background:linear-gradient(to bottom,@ACC,@ACC_D) bottom/100% 700px no-repeat,@ACC;box-shadow:inset 0 1.5px 0 @GOLD}
 .cs-rl{border-top-left-radius:18px}
@@ -490,10 +499,9 @@ CSS = """
 .cs-msl{font-size:22px;font-weight:500;line-height:30px;color:@GOLDL}
 .cs-ms.cs-ink .cs-msl{color:@SUB}
 .cs-ms.cs-end{align-items:flex-end}
-.cs-msn{font-family:"CsSerif","Noto Serif TC",serif;font-weight:700;font-size:88px;line-height:1.08;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.cs-msn{font-family:"CsSerif","Noto Serif TC",serif;font-weight:700;font-size:80px;line-height:1.08;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .cs-msn small{font-size:.4em;margin-left:4px}
-.cs-ms.cs-s .cs-msn{font-size:88px}
-.cs-ms.cs-ink .cs-msn{font-size:88px}
+
 /* 現在那條線、年度目標 */
 .cs-now{width:1px;background:@INK}
 .cs-now.cs-wht{background:@PAPER;opacity:.4}
