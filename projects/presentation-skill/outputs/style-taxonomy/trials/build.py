@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""把各張招牌頁片段組成 index.html。wk.html 由 gen_wk.py 產生，cs.html 由 gen_cs.py 產生（字型取子集包在頁面裡），px.html 由 gen_px.py 產生，as.html 由 gen_as.py（算圖在 as3d_tonal.js，字的形狀表由 glyph_table.py 量出）、tm.html 由 gen_tm.py 產生（兩者共用 chargrid.py），hd.html 由 gen_hd.py 產生，hb.html 由 gen_hb.py 產生（字型分塊在 hbfont.py），p8.html 由 gen_p8.py 產生，av.html 由 gen_av.py 產生（字型分塊在 fsfont.py），wb.html 由 gen_wb.py 產生（字型分塊在 hbfont.py），gb.html 由 gen_gb.py 產生，ak.html 由 gen_ak.py 產生（字型分塊在 akfont.py），
+"""把各張招牌頁片段組成 index.html。wk.html 由 gen_wk.py 產生，cs.html 由 gen_cs.py 產生（字型取子集包在頁面裡），px.html 由 gen_px.py 產生，as.html 由 gen_as.py（算圖在 as3d_tonal.js，字的形狀表由 glyph_table.py 量出）、tm.html 由 gen_tm.py 產生（兩者共用 chargrid.py），hd.html 由 gen_hd.py 產生，hb.html 由 gen_hb.py 產生（字型分塊在 hbfont.py），p8.html 由 gen_p8.py 產生，av.html 由 gen_av.py 產生（字型分塊在 fsfont.py），cv.html 由 gen_cv.py 產生，wb.html 由 gen_wb.py 產生（字型分塊在 hbfont.py），gb.html 由 gen_gb.py 產生，ak.html 由 gen_ak.py 產生（字型分塊在 akfont.py），
 ex.html 由 gen_ex.py 產生，px0.html 是重做前的截圖。執行：python3 build.py"""
 import pathlib
 
@@ -11,6 +11,7 @@ HERE = pathlib.Path(__file__).parent
 PLUGIN_CDN = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
 PLUGIN_FILE = "vendor/three-r128.min.js"
 EXTRA = {
+    "cv": '<button type="button" id="cv-next">換到下一頁</button>',
     "ak": '<button type="button" id="ak-next">換到下一頁</button>',
     "gb": '<button type="button" id="gb-next">換到下一頁</button>',
     "wb": '<button type="button" id="wb-next">換到下一頁</button>',
@@ -25,6 +26,8 @@ EXTRA = {
 }
 
 TRIALS = [
+    ("cv", "顧問報告・驗證頁：今年研發工時花在哪幾類（組成，深色版）", "材料：數字、架構與組成｜中規中矩｜場面正式",
+     "第五張驗證頁：顧問報告招牌頁做過「時間推進＋白紙」，這一張換成沒做過的兩件事：組成（加起來 100%），而且是深色版。題目是虛構研發部今年的 50,000 小時花在哪六類。頁面下半部整片就是那條 100% 的組成，往下出血到頁底：每一塊的寬就是它的時數，地裡面一條細線＝1%（500 小時）；每一塊自己寫百分比、名稱、小時，不用圖例。深藍紫的地，金色只用在細線與數字。按「播放動態」看六塊照大小順序一塊一塊從頁底升上來，落定後字才出現。按「換到下一頁」看換頁：往「會議」那一塊鑽進去，其他五塊先往兩邊讓路，會議撐開成整頁，細線換成新的刻度（一條＝80 小時），再照順序切出它自己的四類（每塊隔 1.5 秒）；最後一塊「整理會議記錄」是斜線，表示明年要交給 AI 的規劃。再按一次倒著走回來。"),
     ("ak", "ASCII 字元畫・驗證頁：一次部署的六站（流程圖＋時鐘，淺色）", "材料：流程步驟、數字、時間與時程｜帶點創意｜場面一般",
      "第四張驗證頁：ASCII 招牌頁做過「立體物件＋大字」，這一張換成沒做過的兩種：流程圖（第一頁）和資料圖表（第二頁），而且是淺色紙。題目是一次部署從 commit 到上線經過的六站（虛構）。第三版：每一站先畫成實心的大造型、再一格一格換成字，碰到紙的那一圈描深色外框，手機寬度下也認得出來：推送是筆電（螢幕上一個往上的箭頭）、建置是封好膠帶的紙箱、測試是夾板上三個大勾、預備環境是場記板（上線前先試拍一次）、審核是沙漏、上線是火箭；管線串起六站，「>」一直往右流。墨藍只代表一個意思：卡最久的一站（審核，28 分鐘）。第二頁是一個正面掛在紙上的圓時鐘：錶框左上亮、右下有厚度和影子，一分鐘一個刻度、五分鐘一條粗線，12／3／6／9，時針和分針停在 10:51；從 12 點開始每站一塊扇形，審核那一塊就佔掉快一半，最後 9 分是空的。按「播放動態」看字從塵點聚成六樣東西，一包改動沿管線走，走到哪一站，那一站才閃過、說明才出現；走到審核停最久，沙漏一格一格染成墨藍。按「換到下一頁」看換頁：換頁一開始六站先縮小收到兩側排隊，時鐘在中間出現、指著 10:00，接著第 1 站到第 6 站照順序一站一站飛進自己的扇形（每站隔 1.5 秒），分針跟著走到那一站結束的時間；再按一次流回來。"),
     ("gb", "8bit 像素・驗證頁：新人報到五關（關卡地圖）", "材料：流程步驟、人物與團隊、時間與時程｜創意為主｜場面輕鬆",
