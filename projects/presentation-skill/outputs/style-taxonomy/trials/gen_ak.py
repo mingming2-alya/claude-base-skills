@@ -8,7 +8,7 @@
   - 第一頁：第一版六座一樣的機櫃看不出每站在做什麼；第二版換成各站的東西，但是用「一格一格的字」直接拼，
     造型太細（螢幕上的 git push、清單上的 [v]），手機寬度下一個字只剩 1.6px，全部糊成一樣的灰塊。
     → 第三版先在一張大圖上畫「實心的大造型」（每一站一個大家一看就懂的圖示），再把每一格換成字：
-      推送＝筆電＋往上的箭頭、建置＝封好的紙箱、測試＝夾板上三個大勾、預備環境＝有布幕的舞台（彩排）、
+      推送＝筆電＋往上的箭頭、建置＝封好的紙箱、測試＝夾板上三個大勾、預備環境＝場記板（上線前先試拍一次；第三版原本是舞台，她認不出來，選了場記板）、
       審核＝沙漏（等兩位同事核准）、上線＝火箭。形狀靠「深淺的大塊面＋外框」認，不靠字的細節。
   - 第二頁：第二版是從上方斜看的立體盤，變成扁橢圓，字一列一列橫的，看起來像長條、不像時鐘、跟紙也沒融在一起。
     → 第三版是正面掛在紙上的圓時鐘：錶框有斜面（左上亮、右下暗）、右下有厚度和落在紙上的影子；
@@ -88,7 +88,7 @@ STATIONS = [  # 名稱、做什麼、誰・多久、分鐘
     ("推送", "git push 到 GitHub", "自己・1 分", 1),
     ("建置", "編譯、打包映像檔", "自動・6 分", 6),
     ("測試", "跑 1,240 個測試", "自動・9 分", 9),
-    ("預備環境", "在 staging 彩排", "自動・3 分", 3),
+    ("預備環境", "上線前先試拍一次", "自動・3 分", 3),
     ("審核", "等兩位同事核准", "人工・28 分", 28),
     ("上線", "先放 5% 流量", "自動・4 分", 4),
 ]
@@ -200,24 +200,35 @@ def clipboard(cv, g, x):
         cv.rect(bx + 108, y - 4, bx + bw - 30, y + 10, MID, g)                             # 一行字
 
 
-# 4 預備環境：一座有布幕的舞台（上線前的彩排），聚光燈打在中間的小方塊上
-def stage(cv, g, x):
+# 4 預備環境：場記板（上線前先試拍一次）。黑色板身上幾行白字，上面兩根黑白斜條紋的拍桿，上面那根打開
+def stick(cv, g, x, y, ang, L, T):
+    """一根拍桿：左下角 (x, y)、往右沿 ang 度（負的往上翹）、長 L、厚 T。整根深色，中間挖出一條條白色斜塊＝黑白斜條紋。"""
+    a = math.radians(ang)
+    ux, uy = math.cos(a), math.sin(a)                 # 沿桿子
+    vx, vy = uy, -ux                                  # 往桿子的上方
+
+    def pt(s_, t_):
+        return (x + ux * s_ + vx * t_, y + uy * s_ + vy * t_)
+    cv.poly([pt(0, 0), pt(L, 0), pt(L, T), pt(0, T)], DARK, g)
+    k = 0
+    while k * 56 + 20 < L - 10:
+        s0 = k * 56 + 20
+        cv.poly([pt(s0, 8), pt(min(L - 8, s0 + 26), 8), pt(min(L - 8, s0 + 26 + 14), T - 8), pt(min(L - 8, s0 + 14), T - 8)], 0, 0)
+        k += 1
+
+
+def clapper(cv, g, x):
     shadow(cv, g, x, OW)
-    floor_back = cuboid(cv, g, x, GY, 192, 34, 66)                    # 舞台（頂面是台板）
-    xl, xr, yt = x + 22, x + 228, GY - 330
-    yb = floor_back + 6
-    cv.poly([(x + 118, yt + 40), (x + 62, yb - 4), (x + 178, yb - 4)], BEAM, g)       # 聚光燈的光
-    cuboid(cv, g, x + 98, yb + 2, 38, 34, 22)                                          # 台上的小方塊
-    for side in (0, 1):                                                                # 兩片布幕
-        if side == 0:
-            pts = [(xl, yt + 30), (xl + 74, yt + 30), (xl + 30, yt + 160), (xl + 50, yb), (xl, yb)]
-        else:
-            pts = [(xr, yt + 30), (xr - 74, yt + 30), (xr - 30, yt + 160), (xr - 50, yb), (xr, yb)]
-        cv.poly(pts, CURTAIN, g)
-    cv.rect(xl - 6, yt, xr + 6, yt + 34, SIDE, g)                                      # 上面的橫幕
-    for k in range(7):                                                                 # 橫幕下緣的波浪
-        cx = xl + 10 + k * (xr - xl - 20) / 6
-        cv.ellipse(cx, yt + 34, 17, 15, SIDE, g)
+    bx, bw, bh = x + 12, 196, 140
+    cuboid(cv, g, bx, GY, bw, bh, 16, faces=(TOP, SIDE, SIDE))                         # 板身（深）
+    top = GY - bh
+    for j, (a0, a1) in enumerate(((0.10, 0.42), (0.10, 0.80), (0.10, 0.60))):          # 板身上的白字
+        y = top + 34 + j * 36
+        cv.rect(bx + bw * a0, y, bx + bw * a1, y + 12, 0, 0)
+    cv.rect(bx + bw * 0.55, top + 34, bx + bw * 0.88, top + 46, 0, 0)
+    stick(cv, g, bx, top - 4, 0, bw, 40)                                                 # 下面那根拍桿（平的）
+    stick(cv, g, bx, top - 52, -24, bw + 4, 40)                                          # 上面那根，打開
+    cv.ellipse(bx + 10, top - 34, 14, 14, DARK, g)                                       # 樞紐
 
 
 # 5 審核：沙漏（等兩位同事核准，最久的一站）
@@ -256,7 +267,7 @@ def rocket(cv, g, x):
     cv.poly([(cx - 32, body_b + 14), (cx + 32, body_b + 14), (cx + 16, GY - 28), (cx, GY - 16), (cx - 16, GY - 28)], FLAME, g)
 
 
-OBJECTS = [laptop, box, clipboard, stage, hourglass, rocket]
+OBJECTS = [laptop, box, clipboard, clapper, hourglass, rocket]
 
 
 def sample(cv):
@@ -657,7 +668,7 @@ CSS = """
 .ak .ak-sw{position:absolute;width:16px;height:16px;background:@ACC}
 .ak .ak-p2 .ak-l,.ak .ak-ln g{opacity:0}
 .ak.ak-go2 .ak-p2 .ak-l:not([data-w]){opacity:1}
-.ak.ak-go2 .ak-p2 .ak-l[data-k^="z"]{transition-delay:.9s}
+.ak.ak-go2 .ak-p2 .ak-l[data-k^="z"]{transition-delay:2.2s}
 .ak.ak-go2 .ak-p2 .ak-l.on,.ak.ak-go2 .ak-ln g.on{opacity:1}
 .ak.ak-on2 .ak-p2 .ak-l,.ak.ak-on2 .ak-ln g{opacity:1}
 .ak.ak-on2 .ak-p1 .ak-l,.ak.ak-go2 .ak-p1 .ak-l{opacity:0}
@@ -841,7 +852,7 @@ JS = r"""
   }
   /* 換到第二頁：時鐘本體先聚好、指針指 10:00；第 1 站到第 6 站照順序一塊一塊流進自己的扇形，分針跟著走到那一站的結束 */
   var WS = D.ws[0], WG = D.ws[1], WF = D.ws[2], WSP = D.ws[3];
-  function toClock(g) { return g >= 1 && g <= 6 ? [WS + (g - 1) * WG, WSP, WF] : [0.55, 0.4, 1.0]; }   /* 錶框等六站收走才出現 */
+  function toClock(g) { return g >= 1 && g <= 6 ? [WS + (g - 1) * WG, WSP, WF] : [0.9, 0.5, 1.4]; }   /* 錶框等六站收走才出現 */
   /* 換頁一開始，六站縮小收到左邊排隊（兩欄三列），時鐘在中間出現，輪到誰誰才飛進扇形：彼此不會擋住 */
   function queue(g) { if (g < 1 || g > 6) return null; var q = D.queue[g - 1]; return { x: q[0], y: q[1], s: D.queue_s, t0: 0, fl: D.queue_f }; }
   function minuteAt(u) {
@@ -859,7 +870,7 @@ JS = r"""
       for (var w = 0; w < 7; w++) wedgeOn(w, false);
       root.classList.add('ak-go2');
       startMorph(A, list2(false), toClock, function () { root.classList.add('ak-on2'); root.classList.remove('ak-go2'); draw2(); },
-        function (u) { if (u > 0.7) drawHands(minuteAt(u)); for (var g = 1; g <= 6; g++) if (u > WS + (g - 1) * WG + WSP + WF * 0.8) wedgeOn(g - 1, true); if (u > WS + 5 * WG + WSP + WF) wedgeOn(6, true); }, page === 1 ? queue : null);
+        function (u) { if (u > 1.4) drawHands(minuteAt(u)); for (var g = 1; g <= 6; g++) if (u > WS + (g - 1) * WG + WSP + WF * 0.8) wedgeOn(g - 1, true); if (u > WS + 5 * WG + WSP + WF) wedgeOn(6, true); }, page === 1 ? queue : null);
     } else { root.classList.remove('ak-on2'); root.classList.remove('ak-go2'); startMorph(A, list1(), function () { return [0, 1.3, 1.5]; }, function () { }); }
     kick();
   }
@@ -918,8 +929,8 @@ def hands_data():
     return out
 
 
-WS, WG, WF, WSP = 1.5, 0.62, 0.85, 0.25        # 換頁：第 g 塊在 WS+(g-1)*WG 出發，散開 WSP 秒，每顆飛 WF 秒
-QS, QF = 0.3, 0.8                              # 換頁一開始：六站縮成 0.3 倍、花 0.8 秒收到左邊排隊
+WS, WG, WF, WSP = 2.4, 1.5, 1.4, 0.35        # 換頁：第 g 塊在 WS+(g-1)*WG 出發，散開 WSP 秒，每顆飛 WF 秒
+QS, QF = 0.3, 1.2                              # 換頁一開始：六站縮成 0.3 倍、花 1.2 秒收到兩側排隊（她說第二頁動效太快，第三版後放慢）
 
 
 def queue_slots():
@@ -945,7 +956,7 @@ def write_html(P1, P2):
     ft = "".join(label_html(l) for l in foot())
     sw = f'<div class="ak-sw" style="left:{M}px;top:{H - M - 24 + 5}px"></div>'
     css = CSS.replace("@PAPER", PAPER).replace("@INK", INK_TEXT).replace("@ACC", ACCENT)
-    aria = ("一次部署的六站：筆電、紙箱、打勾的夾板、有布幕的舞台、沙漏、火箭，用管線串起來，審核那一站的沙漏是" + ACC_NAME
+    aria = ("一次部署的六站：筆電、紙箱、打勾的夾板、場記板、沙漏、火箭，用管線串起來，審核那一站的沙漏是" + ACC_NAME
             + "；下一頁是一個時鐘，每一站一塊扇形")
     body = (f'<style>{faces}\n{css}</style>\n<div class="ak" id="ak">'
             f'<canvas class="ak-cv" width="1920" height="1080" aria-label="{aria}"></canvas>{leader_svg()}'
@@ -1049,7 +1060,7 @@ def morph_frames(A, B, ts, sched, via=None):
 
 
 def to_clock(g):
-    return (WS + (g - 1) * WG, WSP, WF) if 1 <= g <= 6 else (0.55, 0.4, 1.0)
+    return (WS + (g - 1) * WG, WSP, WF) if 1 <= g <= 6 else (0.9, 0.5, 1.4)
 
 
 def minute_at(u):
@@ -1094,12 +1105,12 @@ def preview(P1, P2):
         shots.append(render(c, head))
     shots.append(render([c[:4] for c in cells_of(P1, 0.5, SLOW + 1)], head + [l for l in labels1() if l[0][0] in "dnwh" and int(l[0][1:]) <= SLOW]))
     via = {g + 1: (q[0], q[1], QS, 0, QF) for g, q in enumerate(queue_slots())}
-    for u in (0.5, 1.4, 2.6, 4.1):
+    for u in (0.7, 2.2, 4.4, 9.0):
         fr = morph_frames(A1, B2, [u], to_clock, via)[0]
         m = minute_at(u)
-        hc = [(q * CW, r * CH, ch, k) for (r, q), (ch, k) in hand_cells(round(m)).items()] if u > 0.7 else []
+        hc = [(q * CW, r * CH, ch, k) for (r, q), (ch, k) in hand_cells(round(m)).items()] if u > 1.4 else []
         done = [j for j in range(6) if u > WS + j * WG + WSP + WF * 0.8]
-        labs = [l for l in labels2() if (l[0][:2] not in ("bn", "bv") or int(l[0][2:]) in done) and (l[0][0] != "z" or u > 1.1)]
+        labs = [l for l in labels2() if (l[0][:2] not in ("bn", "bv") or int(l[0][2:]) in done) and (l[0][0] != "z" or u > 2.5)]
         shots.append(render(fr + hc, labs, [x for x in leaders() if x[0] in done]))
     shots.append(s2)
     strip = Image.new("RGB", (W // 2 * 2, H // 2 * 2), "#333")       # 換頁四格，大一點看有沒有互相擋住
