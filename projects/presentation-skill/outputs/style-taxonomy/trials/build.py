@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""把各張招牌頁片段組成 index.html。wk.html 由 gen_wk.py 產生，cs.html 由 gen_cs.py 產生（字型取子集包在頁面裡），px.html 由 gen_px.py 產生，as.html 由 gen_as.py（算圖在 as3d_tonal.js，字的形狀表由 glyph_table.py 量出）、tm.html 由 gen_tm.py 產生（兩者共用 chargrid.py），hd.html 由 gen_hd.py 產生，hb.html 由 gen_hb.py 產生（字型分塊在 hbfont.py），p8.html 由 gen_p8.py 產生，av.html 由 gen_av.py 產生（字型分塊在 fsfont.py），wb.html 由 gen_wb.py 產生（字型分塊在 hbfont.py），gb.html 由 gen_gb.py 產生，
+"""把各張招牌頁片段組成 index.html。wk.html 由 gen_wk.py 產生，cs.html 由 gen_cs.py 產生（字型取子集包在頁面裡），px.html 由 gen_px.py 產生，as.html 由 gen_as.py（算圖在 as3d_tonal.js，字的形狀表由 glyph_table.py 量出）、tm.html 由 gen_tm.py 產生（兩者共用 chargrid.py），hd.html 由 gen_hd.py 產生，hb.html 由 gen_hb.py 產生（字型分塊在 hbfont.py），p8.html 由 gen_p8.py 產生，av.html 由 gen_av.py 產生（字型分塊在 fsfont.py），wb.html 由 gen_wb.py 產生（字型分塊在 hbfont.py），gb.html 由 gen_gb.py 產生，ak.html 由 gen_ak.py 產生（字型分塊在 akfont.py），
 ex.html 由 gen_ex.py 產生，px0.html 是重做前的截圖。執行：python3 build.py"""
 import pathlib
 
@@ -11,6 +11,7 @@ HERE = pathlib.Path(__file__).parent
 PLUGIN_CDN = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
 PLUGIN_FILE = "vendor/three-r128.min.js"
 EXTRA = {
+    "ak": '<button type="button" id="ak-next">換到下一頁</button>',
     "gb": '<button type="button" id="gb-next">換到下一頁</button>',
     "wb": '<button type="button" id="wb-next">換到下一頁</button>',
     "av": '<button type="button" id="av-next">換到下一頁</button>',
@@ -24,6 +25,8 @@ EXTRA = {
 }
 
 TRIALS = [
+    ("ak", "ASCII 字元畫・驗證頁：一次部署的六站（流程圖，淺色）", "材料：流程步驟、數字、時間與時程｜帶點創意｜場面一般",
+     "第四張驗證頁：ASCII 招牌頁做過「立體物件＋大字」，這一張換成沒做過的兩種：流程圖（第一頁）和資料圖表（第二頁），而且是淺色紙。題目是一次部署從 commit 到上線經過的六站（虛構）。每一站是一座立起來的機櫃，光從左上方來：頂面最淡、正面一層一層、右側面最深，站號鏤空；管線裡的「>」一直往右流。墨藍只代表一個意思：卡最久的一站（審核，28 分鐘）。按「播放動態」看字從塵點聚成六座機櫃，一包改動沿管線走，走到哪一站，那一站才閃過、說明才出現；走到審核停最久，機櫃一格一格染成墨藍。按「換到下一頁」看換頁：每一座機櫃的字流過去，變成第二頁同一站的那一條（一小塊＝1 分鐘）；再按一次流回來。"),
     ("gb", "8bit 像素・驗證頁：新人報到五關（關卡地圖）", "材料：流程步驟、人物與團隊、時間與時程｜創意為主｜場面輕鬆",
      "第三張驗證頁：8bit 第一張只做過「產品＋分數＋深色」，這一張換成沒做過的三件事：內容是流程不是產品、沒有分數、淺色。原本的媒材是老掌機遊戲的世界地圖：整頁只有四個顏色（第一版四個綠太單調，第二版換成淡薄荷底、深藏青字、紅褐色的樹和磚、米白視窗），路從左上的大門出發，經過五個關卡點走到城堡。題目是新人報到第一週要過的五關（虛構的「山雀科技」軟體研發部）；每一關的視窗寫三層：關卡名稱、要做的事、找誰・要多久。按「播放動態」看小人沿路走，走到哪一關，那一關才過關、視窗才打開；走到城堡，導師的對話框才開。按「換到下一頁」看換頁：小人走回 1-4，名稱反白表示選中，九條橫帶左右交錯關上，打開就是 1-4 關卡裡面：四塊招牌像階梯往右上，小人一階一階跳上去，最上面那隻 bug 被踩扁。再按一次照原路退回。"),
     ("wb", "手繪・驗證頁：白板＋白板筆（分工比較）", "材料：流程步驟、人物與團隊、時間與時程｜帶點創意｜場面一般",
