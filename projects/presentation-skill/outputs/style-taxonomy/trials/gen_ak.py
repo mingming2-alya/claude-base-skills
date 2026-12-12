@@ -90,30 +90,24 @@ KEY = f"{ACC_NAME}：卡最久的一站"
 FICT = "內容虛構"
 assert sum(s[3] for s in STATIONS) == 51 and STATIONS[SLOW][3] == 28 and 51 - 28 == 23
 
-# ───────── 第一頁的幾何（格子） ─────────
-FW, DEP, DR, GAP, FH = 16, 6, 4, 18, 28       # 正面寬、側面寬（欄）、頂面高（列）、管線長、正面高
-X0 = [9 + i * (FW + DEP + GAP) for i in range(6)]
-F0 = 28                                         # 正面第一列
-PR = F0 + FH // 2                               # 管線中心列
-assert X0[-1] + FW + DEP == COLS - 9            # 右邊也留 9 欄（72px）
-DIGITS = {
-    1: ["..#..", ".##..", "..#..", "..#..", "..#..", "..#..", ".###."],
-    2: [".###.", "#...#", "....#", "...#.", "..#..", ".#...", "#####"],
-    3: ["####.", "....#", "....#", ".###.", "....#", "....#", "####."],
-    4: ["...#.", "..##.", ".#.#.", "#..#.", "#####", "...#.", "...#."],
-    5: ["#####", "#....", "####.", "....#", "....#", "#...#", ".###."],
-    6: ["..##.", ".#...", "#....", "####.", "#...#", "#...#", ".###."],
-}
-LAB_Y = (F0 + FH + 2) * CH + 22                 # 站名的上緣（px）
+# ───────── 第一頁的幾何（格子）：每一站自己的東西，都用同一套立體方塊（頂面、正面、右側面）拼出來 ─────────
+PITCH, OBJW = 40, 22                            # 每站佔 40 欄；東西（含側面）最寬 22 欄
+X0 = [9 + i * PITCH for i in range(6)]
+YB = 51                                         # 東西的底列（踩在地上）
+PR = 49                                         # 地上那條管線的中心列（三列：48–50）
+assert X0[-1] + OBJW == COLS - 9                # 右邊也留 9 欄（72px）
+LAB_Y = (YB + 3) * CH + 22                      # 站號的上緣（px）
 
-# ───────── 第二頁的幾何 ─────────
-BX0, UNIT, BH, BGAP, BY0 = 37, 6, 6, 3, 18      # 長條起點欄、一分鐘幾欄、長條高、間隔、第一條的列
-AXIS_ROW = BY0 + 6 * (BH + BGAP) - BGAP          # 刻度那一列
-AXIS_MAX = 30
+# ───────── 第二頁的幾何（px）：一個 60 分鐘的立體時鐘，從上方斜看 ─────────
+CX, CY, RX, RY, THK = 960, 560, 430, 215, 52     # 盤面中心、橫半徑、直半徑、厚度
+SPLIT = [0]
+for _s in STATIONS:
+    SPLIT.append(SPLIT[-1] + _s[3])             # 0,1,7,16,19,47,51：第 i 站佔 [SPLIT[i], SPLIT[i+1]) 分
 
 
 class Cells:
-    """一頁的字元格：每格一個字、顏色層、組別（第幾站，0＝不屬於任何一站，7＝刻度）、旗標。"""
+    """一頁的字元格：每格一個字、顏色層、組別（第幾站，0＝影子，7＝刻度與指針）、旗標。
+    旗標：f 正面（處理中會閃）、t 頂面、s 側面、x 細節（螢幕的字、清單的勾）、p 管線中心、q 管線其他、w 水滴、0 影子。"""
 
     def __init__(self):
         self.c = {}
@@ -123,73 +117,228 @@ class Cells:
         self.c[(r, q)] = (ch, k, g, f)
 
 
+def front_def(rr, qq, h, w):
+    low = rr / max(h, 1) > 0.7
+    if rr % 3 == 2:
+        return ("-", 2 if low else 1, "f")
+    return ("=", 3 if low else 2, "f")
+
+
+def top_def(t, q, dr):
+    return (":" if t < (dr + 1) // 2 else ".", 1, "t")
+
+
+def side_def(rr, h):
+    return ("H" if rr / max(h, 1) < 0.5 else "#", 3, "s")
+
+
+def cuboid(P, g, x, yb, w, h, d, front=front_def, top=top_def, side=side_def):
+    """一個立體方塊：正面左下角在 (yb, x)，寬 w 欄、高 h 列、往右上深 d 欄。光從左上方來。先畫頂面、側面，最後畫正面。"""
+    dr = max(1, round(d * 2 / 3)) if d else 0
+    f0 = yb - h + 1
+    for t in range(dr):
+        o = round(t * d / (dr - 1)) if dr > 1 else 0
+        for q in range(w):
+            c = top(t, q, dr)
+            if c:
+                P.put(f0 - 1 - t, x + o + q, c[0], c[1], g, c[2])
+    for dd in range(1, d + 1):
+        sh = round(dd * dr / d)
+        for rr in range(h):
+            c = side(rr, h)
+            if c:
+                P.put(f0 + rr - sh, x + w - 1 + dd, c[0], c[1], g, c[2])
+    for rr in range(h):
+        for qq in range(w):
+            c = front(rr, qq, h, w)
+            if c:
+                P.put(f0 + rr, x + qq, c[0], c[1], g, c[2])
+    return f0, dr
+
+
+def text_on(P, g, r, x, s, k=1):
+    for j, ch in enumerate(s):
+        if ch != " ":
+            P.put(r, x + j, ch, k, g, "x")
+
+
+def laptop(P, g, x):          # 1 推送：筆電，螢幕上是 git push 和一個往上的箭頭
+    def screen(rr, qq, h, w):
+        if rr in (0, h - 1) or qq in (0, w - 1):
+            return ("#", 3, "f")
+        return None                              # 螢幕是亮的：留紙色，上面的字用深墨
+    f0, _ = cuboid(P, g, x + 7, YB - 6, 14, 17, 1, front=screen)
+    text_on(P, g, f0 + 2, x + 9, "$ git", 3)
+    text_on(P, g, f0 + 3, x + 9, "  push", 3)
+    for j, row in enumerate(["  ^  ", " ^^^ ", "^^^^^", "  |  ", "  |  ", "  |  "]):
+        text_on(P, g, f0 + 6 + j, x + 11, row, 2)
+
+    def keys(t, q, dr):
+        return ("#", 2, "t") if (t % 2 == 0 and q % 2 == 0) else (":", 1, "t")
+    cuboid(P, g, x, YB, 14, 3, 8, top=keys)
+
+
+def boxes(P, g, x):           # 2 建置：打包好的箱子，封箱膠帶
+    def tape_front(rr, qq, h, w):
+        if qq == w // 2 and rr < 3:
+            return ("#", 3, "f")
+        return front_def(rr, qq, h, w)
+
+    def tape_top(t, q, dr):
+        return ("=", 3, "t") if q == 7 else top_def(t, q, dr)
+    f0, dr = cuboid(P, g, x, YB, 15, 12, 7, front=tape_front, top=tape_top)
+    cuboid(P, g, x + 3, f0 - 3, 10, 9, 5, front=tape_front, top=lambda t, q, d: ("=", 3, "t") if q == 5 else top_def(t, q, d))
+
+
+def checklist(P, g, x):       # 3 測試：夾板上一張打勾的清單
+    def sheet(rr, qq, h, w):
+        if qq in (0, w - 1) or rr in (0, h - 1):
+            return ("#", 2, "f")
+        return (".", 1, "f")
+    f0, _ = cuboid(P, g, x + 2, YB, 17, 25, 2, front=sheet)
+    for j in range(6):
+        r = f0 + 4 + j * 3 + (1 if j > 2 else 0)
+        text_on(P, g, r, x + 4, "[v]", 3)
+        for q in range(x + 8, x + 16 - (j % 3) * 2):
+            P.put(r, q, "=", 2, g, "x")
+    cuboid(P, g, x + 7, f0 + 1, 7, 3, 2, front=lambda rr, qq, h, w: ("#", 3, "f"))
+
+
+def stage(P, g, x):           # 4 預備環境：一座小舞台，上面放著上線環境的小模型
+    def boards(t, q, dr):
+        return ("-", 2, "t") if q % 4 == 3 else (":", 1, "t")
+    f0, dr = cuboid(P, g, x, YB, 18, 4, 6, top=boards)
+    back = f0 - dr                               # 檯面最後面那一列
+    cuboid(P, g, x + 5, back + 1, 2, 17, 2)       # 左柱
+    cuboid(P, g, x + 18, back + 1, 2, 17, 2)      # 右柱
+    cuboid(P, g, x + 5, back - 15, 15, 2, 2)      # 橫樑
+    for r in range(back - 13, back - 8):
+        for q in range(x + 7, x + 18):
+            depth = (r - (back - 13))
+            sw = abs((q - (x + 7)) - 5) <= 5 - depth
+            if not sw:
+                P.put(r, q, ")" if q < x + 12 else "(", 2, g, "x")
+    cuboid(P, g, x + 7, f0 - 2, 6, 7, 3)          # 小模型
+
+
+def gate(P, g, x):            # 5 審核：一道放下來的柵欄，兩根柱子上各蓋一個 OK（兩位同事各核准一次）
+    for px in (x, x + 14):
+        f0, dr = cuboid(P, g, px, YB, 4, 22, 3)
+        cuboid(P, g, px - 1, f0 - 1, 6, 2, 2, front=lambda rr, qq, h, w: ("#", 3, "f"))   # 柱頭
+        text_on(P, g, f0 + 3, px + 1, "OK", 3)
+        for qq in range(4):
+            P.c.pop((f0 + 2, px + qq), None)
+            P.c.pop((f0 + 4, px + qq), None)
+        text_on(P, g, f0 + 2, px, "+--+", 1)
+        text_on(P, g, f0 + 4, px, "+--+", 1)
+
+    def stripes(rr, qq, h, w):
+        return ("#", 3, "f") if (qq // 2) % 2 == 0 else (".", 1, "f")
+    cuboid(P, g, x + 4, YB - 9, 10, 3, 1, front=stripes)
+
+
+def faucet(P, g, x):          # 6 上線：水龍頭只開一小格，滴出一點點（5% 流量）
+    cuboid(P, g, x + 8, YB, 11, 3, 3)                 # 水槽
+    r0, _ = cuboid(P, g, x + 1, YB - 1, 3, 15, 2)     # 從地上管線接上來的立管
+    n0, _ = cuboid(P, g, x + 1, r0 + 2, 13, 3, 2)     # 橫的龍頭
+    cuboid(P, g, x + 11, r0 + 6, 3, 4, 1)             # 出水口
+    text_on(P, g, n0 - 3, x + 5, "(5%)", 3)          # 只轉開一小格的旋鈕
+    text_on(P, g, n0 - 2, x + 6, "||", 2)
+    for r in range(r0 + 7, YB - 2):
+        P.put(r, x + 12, ":", 3, g, "w")
+
+
+OBJECTS = [laptop, boxes, checklist, stage, gate, faucet]
+
+
 def page1():
     P = Cells()
+    # 地上的管線：先畫（在最後面），東西蓋在它上面；一段屬於它要去的那一站
+    for q in range(X0[0] + 6, X0[5] + 3):
+        g = 1 + sum(1 for j in range(1, 6) if q >= X0[j] - 18)
+        for dr, (ch, k, f) in zip((-1, 0, 1), [(":", 1, "q"), ("=", 3, "p"), ("-", 2, "q")]):
+            P.put(PR + dr, q, ch, k, g, f)
     for i, x0 in enumerate(X0):
         g = i + 1
-        # 地面與影子（光從左上方來，影子落在腳下偏右）
-        for q in range(x0 + 1, x0 + FW + DEP + 2):
-            if q < COLS - 9:
-                P.put(F0 + FH, q, ":" if q < x0 + FW + 2 else ".", 0, g)
-                if (q - x0) % 2 == 0:
-                    P.put(F0 + FH + 1, q, ".", 0, g)
-        # 正面：一層一層的機櫃（橫的筆畫）：每三列一道接縫；下面三成比較暗（離光遠）
-        for r in range(F0, F0 + FH):
-            low = (r - F0) / FH > 0.7
-            for q in range(x0, x0 + FW):
-                if (r - F0) % 3 == 2:
-                    P.put(r, q, "-", 1 if not low else 2, g, "f")
-                else:
-                    P.put(r, q, "=", 2 if not low else 3, g, "f")
-        # 正面的站號：鏤空（5×7 點陣放大兩倍，那幾格不放字，露出紙色）
-        for j, row in enumerate(DIGITS[g]):
-            for u, b in enumerate(row):
-                if b == "#":
-                    for dr in range(2):
-                        for dq in range(2):
-                            P.c.pop((F0 + 4 + 2 * j + dr, x0 + 3 + 2 * u + dq), None)
-        # 右側面：最暗，直的筆畫
-        for d in range(1, DEP + 1):
-            sh = (d * (DR - 1) + DEP // 2) // DEP
-            for r in range(F0 - sh, F0 + FH - sh):
-                frac = (r - (F0 - sh)) / FH
-                P.put(r, x0 + FW - 1 + d, "H" if frac < 0.5 else "#", 3, g, "s")
-        # 頂面：最淡，點
-        for t in range(DR):
-            o = (t * DEP + (DR - 1) // 2) // (DR - 1)
-            for q in range(x0 + o, x0 + FW + o):
-                P.put(F0 - 1 - t, q, ":" if t < 2 else ".", 1, g, "t")
-        # 管線：從這一座的側面接到下一座的正面（屬於下一站：這一段是「往下一站去」）
-        if i < 5:
-            for q in range(x0 + FW + DEP, X0[i + 1]):
-                for dr, (ch, k, f) in zip(range(-2, 3), [(":", 1, "q"), ("-", 2, "q"), ("=", 3, "p"), ("=", 2, "q"), ("-", 3, "q")]):
-                    P.put(PR + dr, q, ch, k, g + 1, f)
+        for q in range(x0 + 1, min(x0 + OBJW + 1, COLS - 9)):     # 影子
+            P.put(YB + 1, q, ":" if q < x0 + 16 else ".", 0, g)
+            if (q - x0) % 2 == 0:
+                P.put(YB + 2, q, ".", 0, g)
+        OBJECTS[i](P, g, x0)
+    for (r, q) in P.c:
+        assert X0[0] <= q < COLS - 9, (r, q)
     return P
 
 
+def minute_at(px, py):
+    import math
+    a = math.atan2((px - CX) / RX, -(py - CY) / RY)
+    return (a / (2 * math.pi) * 60) % 60
+
+
+def station_of(m):
+    for i in range(6):
+        if SPLIT[i] <= m < SPLIT[i + 1]:
+            return i
+    return -1
+
+
 def page2():
+    import math
     P = Cells()
-    shade = [(":", 1), ("=", 2), ("=", 2), ("=", 3), ("#", 3), ("#", 3)]
-    for i, st in enumerate(STATIONS):
-        g = i + 1
-        r0 = BY0 + i * (BH + BGAP)
-        for m in range(st[3]):
-            for u in range(UNIT - 1):
-                q = BX0 + m * UNIT + u
-                for dr in range(BH):
-                    ch, k = shade[dr]
+    tex = [("*", 3), (":", 1), ("+", 2), (":", 1), ("#", 4), ("+", 2)]   # 相鄰兩站的字不一樣（疏密交錯）；審核是墨藍
+    for r in range(ROWS):
+        for q in range(COLS):
+            px, py = (q + .5) * CW, (r + .5) * CH
+            u, v = (px - CX) / RX, (py - CY) / RY
+            e = u * u + v * v
+            if e <= 1:                                              # 盤面（頂面）
+                m = minute_at(px, py)
+                i = station_of(m)
+                edge = min(abs(m - b) for b in SPLIT) * (2 * math.pi * math.sqrt(e) * RX / 60)
+                if e < 0.0012:
+                    P.put(r, q, "@", 3, 7)
+                elif edge < 7 and e > 0.02:
+                    continue                                        # 兩站之間留一道縫
+                elif i < 0:
+                    if (r + q) % 2 == 0:
+                        P.put(r, q, ".", 0, 7)                      # 這次沒用到的 9 分
+                else:
+                    ch, k = tex[i]
                     if i == SLOW:
-                        k = 5 if dr < 2 else 4
-                    P.put(r0 + dr, q, ch, k, g)
-    for q in range(BX0, BX0 + AXIS_MAX * UNIT):
-        m = q - BX0
-        if m % (5 * UNIT) == 0:
-            P.put(AXIS_ROW, q, "|", 2, 7)
-            P.put(AXIS_ROW + 1, q, "|", 2, 7)
-        elif m % 2 == 0:
-            P.put(AXIS_ROW, q, ".", 1, 7)
-    P.put(AXIS_ROW, BX0 + AXIS_MAX * UNIT, "|", 2, 7)
-    P.put(AXIS_ROW + 1, BX0 + AXIS_MAX * UNIT, "|", 2, 7)
+                        k = 4
+                        ch = "=" if (u + v) < -0.35 else "#"          # 光從左上：左上半邊疏一點
+                    elif k >= 2 and (u + v) < -0.35:
+                        k -= 1
+                    P.put(r, q, ch, k, i + 1, "t")
+            elif v > 0 and abs(u) <= 1:                             # 側面（只看得到前半圈）
+                ye = CY + RY * math.sqrt(1 - u * u)
+                if ye < py <= ye + THK:
+                    m = minute_at(px, ye - 1)
+                    i = station_of(m)
+                    frac = (py - ye) / THK
+                    ch = "H" if frac < 0.5 else "#"
+                    if i < 0:
+                        P.put(r, q, "|" if frac < .5 else ":", 1, 7, "s")
+                    else:
+                        P.put(r, q, ch, 4 if i == SLOW else 3 if u > -0.4 else 2, i + 1, "s")
+                elif ye + THK < py <= ye + THK + 26 and u > -0.85:     # 影子
+                    if (q + r) % 2 == 0 or py < ye + THK + 13:
+                        P.put(r, q, ":" if py < ye + THK + 13 else ".", 0, 0)
+    # 一分鐘一個刻度（數得出來）；每 5 分鐘深一點
+    for m in range(60):
+        a = m / 60 * 2 * math.pi
+        for rad in ((0.9, 0.97) if m % 5 == 0 else (0.94,)):
+            q = int((CX + RX * rad * math.sin(a)) / CW)
+            r = int((CY - RY * rad * math.cos(a)) / CH)
+            P.put(r, q, "|" if abs(math.sin(a)) < 0.7 else "-", 3 if m % 5 == 0 else 2, 7, "x")
+    # 指針：從中心指到 51 分（這次部署結束的時間）
+    a = 51 / 60 * 2 * math.pi
+    for s in range(4, 60):
+        t = s / 60 * 0.78
+        q = int((CX + RX * t * math.sin(a)) / CW)
+        r = int((CY - RY * t * math.cos(a)) / CH)
+        P.put(r, q, "\\" if math.sin(a) * math.cos(a) > 0 else "/", 3, 7, "x")
     return P
 
 
@@ -213,23 +362,33 @@ def labels1():
     out.append(("s1", M, M + 80, 24, 400, INK_SUB, SUB1))
     for i, (nm, what, who, mins) in enumerate(STATIONS):
         x = X0[i] * CW
-        out.append((f"n{i}", x, LAB_Y, 26, 700, INK_TEXT, f"{i + 1} {nm}"))
-        out.append((f"w{i}", x, LAB_Y + 44, 19, 400, INK_TEXT, what))
-        out.append((f"h{i}", x, LAB_Y + 74, 19, 400, INK_SUB, who))
+        out.append((f"d{i}", x, LAB_Y, 44, 700, INK_TEXT, f"{i + 1}"))
+        nx = x + akfont.width(f"{i + 1}", 700, 44) + 12
+        out.append((f"n{i}", nx, LAB_Y + 17, 26, 700, INK_TEXT, nm))
+        out.append((f"w{i}", x, LAB_Y + 70, 19, 400, INK_TEXT, what))
+        out.append((f"h{i}", x, LAB_Y + 100, 19, 400, INK_SUB, who))
     return out
 
 
 def labels2():
+    import math
     out = [("t2", M, M, 52, 700, INK_TEXT, TITLE2), ("s2", M, M + 80, 24, 400, INK_SUB, SUB2)]
-    for i, st in enumerate(STATIONS):
-        y = (BY0 + i * (BH + BGAP)) * CH + BH * CH / 2 - 17
-        out.append((f"bn{i}", M, y, 26, 700, INK_TEXT, f"{i + 1} {st[0]}"))
-        v = f"{st[3]} 分"
-        out.append((f"bv{i}", W - M - akfont.width(v, 700, 26), y, 26, 700, INK_TEXT, v))
-    for m in range(0, AXIS_MAX + 1, 5):
-        t = f"{m}" if m < AXIS_MAX else f"{m} 分"
-        cx = (BX0 + m * UNIT) * CW + CW / 2
-        out.append((f"ax{m}", cx - akfont.width(str(m), 400, 18) / 2, (AXIS_ROW + 2) * CH + 6, 18, 400, INK_SUB, t))
+    spots = [(0.5, 1.12), (4, 1.1), (11.5, 1.1), (17.5, 1.1), (33, 1.0), (49, 1.1), (55.5, 1.12)]
+    texts = [(f"{i + 1} {st[0]}", f"{st[3]} 分") for i, st in enumerate(STATIONS)] + [("沒用到", "9 分")]
+    for j, ((m, rad), (a, b)) in enumerate(zip(spots, texts)):
+        ang = m / 60 * 2 * math.pi
+        ax, ay = CX + RX * rad * math.sin(ang), CY - RY * rad * math.cos(ang)
+        if math.cos(ang) < 0:
+            ay += THK + 72
+        wa, wb = akfont.width(a, 700, 26), akfont.width(b, 400 if j == 6 else 700, 26)
+        tw = wa + 10 + wb
+        x = ax + 8 if math.sin(ang) >= 0 else ax - tw - 8
+        if abs(math.sin(ang)) < 0.2:
+            x = ax - tw / 2 if j else ax + 16
+        y = ay - 17
+        col = INK_SUB if j == 6 else INK_TEXT
+        out.append((f"bn{j}", x, y, 26, 700, col, a))
+        out.append((f"bv{j}", x + wa + 10, y, 26, 400 if j == 6 else 700, col, b))
     return out
 
 
@@ -331,6 +490,7 @@ JS = r"""
       ch = P1.c[i]; k = P1.k[i] - 48; f = D.p1[3].charCodeAt(i); g = P1.g[i] - 48;
       if (ch === 32) { C1[i] = 32; continue; }
       if (f === 112) ch = ((q - ph) % 6 + 6) % 6 === 0 ? 62 : 61;                                   // 管線中心：「>」往右流
+      if (f === 119) { var dp = ((r - Math.floor(S.clock * 5)) % 4 + 4) % 4; if (dp) { C1[i] = 32; continue; } ch = 46; }   // 水滴：一顆一顆往下掉
       if (S.pkt >= 0 && (f === 112 || f === 113)) {                                                 // 那包改動
         var dx = q * CW - S.pkt, rr = Math.abs(r - D.pr);
         if (dx > -10 && dx < 18 && rr <= 1) { ch = rr ? 35 : 64; k = 3; }
@@ -491,10 +651,10 @@ def write_html(P1, P2):
     faces, fbytes = akfont.face_css(used)
     jb = base64.b64encode((HERE / "vendor" / "jetbrains-mono-latin-800-normal.woff2").read_bytes()).decode()
     faces += '\n@font-face{font-family:"AkArt";font-weight:800;font-display:block;src:url(data:font/woff2;base64,%s) format("woff2")}' % jb
-    pipe = [(X0[i] * CW + (FW + DEP) * CW - 20, X0[i + 1] * CW + 10) for i in range(5)]
+    pipe = [(X0[i] * CW + 15 * CW, X0[i + 1] * CW + 3 * CW) for i in range(5)]
     data = dict(cols=COLS, rows=ROWS, cw=CW, ch=CH, colors=L, p1=pack(P1), p2=pack(P2), pr=PR, slow=SLOW + 1,
                 acck=[accent_k(k) for k in range(4)] + [4, 5], pipe=pipe)
-    p1 = "".join(label_html(l, f' data-s="{int(l[0][1:])}"' if l[0][0] in "nwh" else "") for l in labels1())
+    p1 = "".join(label_html(l, f' data-s="{int(l[0][1:])}"' if l[0][0] in "dnwh" else "") for l in labels1())
     p2 = "".join(label_html(l) for l in labels2())
     ft = "".join(label_html(l) for l in foot())
     sw = f'<div class="ak-sw" style="left:{M}px;top:{H - M - 24 + 5}px"></div>'
@@ -536,7 +696,7 @@ def render(cells, labs, accent=1.0):
 def cells_of(P, acc=1.0, acc_group=None):
     out = []
     for (r, q), (ch, k, g, f) in P.c.items():
-        if acc_group and g == acc_group and f not in ("0", "p", "q"):
+        if acc_group and g == acc_group and f not in ("0", "p", "q", "w"):
             h = (r * COLS + q) * 0.6180339887 % 1
             if h < acc:
                 k = accent_k(k)
@@ -596,7 +756,7 @@ def preview(P1, P2):
     head = [l for l in labels1() if l[0] in ("t1", "s1")]
     for c in morph_frames([], [(x, y, ch, k, 1) for (x, y, ch, k, g) in A1], [0.0, 0.45, 0.75]):
         shots.append(render(c, head))
-    mid = render(cells_of(P1, 0.5, SLOW + 1), head + [l for l in labels1() if l[0][0] in "nwh" and int(l[0][1:]) <= SLOW])
+    mid = render(cells_of(P1, 0.5, SLOW + 1), head + [l for l in labels1() if l[0][0] in "dnwh" and int(l[0][1:]) <= SLOW])
     shots.append(mid)
     shots.append(s1)
     for c in morph_frames(A1, B2, [0.35, 0.6, 0.85]):
@@ -611,11 +771,16 @@ def preview(P1, P2):
 
 def main():
     P1, P2 = page1(), page2()
-    for line in checks(P1, P2):
-        print(line)
     if "--preview" in sys.argv:
         print("預覽：", preview(P1, P2))
+        try:
+            for line in checks(P1, P2):
+                print(line)
+        except AssertionError as e:
+            print("檢查沒過：", e)
         return
+    for line in checks(P1, P2):
+        print(line)
     n, fb = write_html(P1, P2)
     h = (HERE / "ak.html").read_text()
     assert " both" not in h and "forwards" not in h
