@@ -657,6 +657,7 @@ CSS = """
 .ak .ak-sw{position:absolute;width:16px;height:16px;background:@ACC}
 .ak .ak-p2 .ak-l,.ak .ak-ln g{opacity:0}
 .ak.ak-go2 .ak-p2 .ak-l:not([data-w]){opacity:1}
+.ak.ak-go2 .ak-p2 .ak-l[data-k^="z"]{transition-delay:.9s}
 .ak.ak-go2 .ak-p2 .ak-l.on,.ak.ak-go2 .ak-ln g.on{opacity:1}
 .ak.ak-on2 .ak-p2 .ak-l,.ak.ak-on2 .ak-ln g{opacity:1}
 .ak.ak-on2 .ak-p1 .ak-l,.ak.ak-go2 .ak-p1 .ak-l{opacity:0}
@@ -763,14 +764,23 @@ JS = r"""
     for (i = 0; i < A.x.length; i++) if (!used[i]) { gg = nearest(BB, slot(A, ba, i)); out.push([A, i, B, BB[gg][(Math.random() * BB[gg].length) | 0], g]); }
   }
   /* sched(g) → [出發秒, 出發時間的散開秒, 每顆飛行秒] */
-  function startMorph(LA, LB, sched, done, onTick) {
+  /* via(g)：這一組先縮小飛到排隊的位置 {x, y, s（縮放）, t0, fl}，輪到它時再從那裡出發；沒有就直接飛 */
+  function startMorph(LA, LB, sched, done, onTick, via) {
     var P = [], g;
     for (g in LB) pairs(LA[g] && LA[g].x.length ? LA[g] : dustNear(LB[g], Math.max(60, LB[g].x.length >> 1)), LB[g], +g, P);
     for (g in LA) if (!LB[g]) { var A = LA[g], i, gone = { x: [], y: [], c: [], k: [] }; for (i = 0; i < A.x.length; i++) { gone.x.push(A.x[i] + (Math.random() - 0.5) * 300); gone.y.push(A.y[i] + (Math.random() - 0.5) * 200); gone.c.push(46); gone.k.push(9); } pairs(A, gone, +g, P); }
-    var n = P.length, m = { n: n, sx: new Float32Array(n), sy: new Float32Array(n), tx: new Float32Array(n), ty: new Float32Array(n), sc: new Uint16Array(n), sk: new Uint8Array(n), tc: new Uint16Array(n), tk: new Uint8Array(n), st: new Float32Array(n), fl: new Float32Array(n), sw: new Float32Array(n), t0: performance.now(), end: 0, done: done, tick: onTick };
+    var n = P.length, m = { n: n, sx: new Float32Array(n), sy: new Float32Array(n), tx: new Float32Array(n), ty: new Float32Array(n), sc: new Uint16Array(n), sk: new Uint8Array(n), tc: new Uint16Array(n), tk: new Uint8Array(n), st: new Float32Array(n), fl: new Float32Array(n), sw: new Float32Array(n), t0: performance.now(), end: 0, done: done, tick: onTick,
+      ox: new Float32Array(n), oy: new Float32Array(n), hv: new Uint8Array(n), vt: new Float32Array(n), vf: new Float32Array(n) };
+    var VB = {};
     for (var j = 0; j < n; j++) {
       var p = P[j], a = p[0], s = p[1], b = p[2], t = p[3], sc = sched(p[4]);
-      m.sx[j] = a.x[s]; m.sy[j] = a.y[s]; m.sc[j] = a.c[s]; m.sk[j] = a.k[s]; m.tx[j] = b.x[t]; m.ty[j] = b.y[t]; m.tc[j] = b.c[t]; m.tk[j] = b.k[t];
+      m.sx[j] = a.x[s]; m.sy[j] = a.y[s];
+      var v = via && a === LA[p[4]] ? via(p[4]) : null;
+      if (v) {
+        var bb = VB[p[4]] || (VB[p[4]] = bbox(a));
+        m.hv[j] = 1; m.ox[j] = a.x[s]; m.oy[j] = a.y[s]; m.vt[j] = v.t0 + 0.2 * Math.random(); m.vf[j] = v.fl;
+        m.sx[j] = v.x + (a.x[s] - bb[0]) * v.s; m.sy[j] = v.y + (a.y[s] - bb[1]) * v.s;
+      } m.sc[j] = a.c[s]; m.sk[j] = a.k[s]; m.tx[j] = b.x[t]; m.ty[j] = b.y[t]; m.tc[j] = b.c[t]; m.tk[j] = b.k[t];
       m.st[j] = sc[0] + sc[1] * (0.6 * (1 - b.y[t] / HH) + 0.4 * Math.random()); m.fl[j] = sc[2];
       m.end = Math.max(m.end, m.st[j] + m.fl[j]);
       m.sw[j] = 0.3 * Math.sin(a.x[s] * 0.011 + a.y[s] * 0.017) * Math.cos(a.x[s] * 0.007 - a.y[s] * 0.013);
@@ -782,6 +792,11 @@ JS = r"""
     var m = morph, u = (now - m.t0) / 1000, i, e, dx, dy, s, x, y;
     clear();
     for (i = 0; i < m.n; i++) {
+      if (m.hv[i] && u < m.st[i]) {                       /* 先縮小、去左邊排隊 */
+        e = (u - m.vt[i]) / m.vf[i]; e = e < 0 ? 0 : e > 1 ? 1 : e; e = e * e * (3 - 2 * e);
+        spr(m.sc[i], m.sk[i], m.ox[i] + (m.sx[i] - m.ox[i]) * e, m.oy[i] + (m.sy[i] - m.oy[i]) * e);
+        continue;
+      }
       e = (u - m.st[i]) / m.fl[i]; e = e < 0 ? 0 : e > 1 ? 1 : e; e = e * e * (3 - 2 * e);
       dx = m.tx[i] - m.sx[i]; dy = m.ty[i] - m.sy[i]; s = Math.sin(Math.PI * e) * m.sw[i];
       x = m.sx[i] + dx * e - dy * s; y = m.sy[i] + dy * e + dx * s;
@@ -826,7 +841,9 @@ JS = r"""
   }
   /* 換到第二頁：時鐘本體先聚好、指針指 10:00；第 1 站到第 6 站照順序一塊一塊流進自己的扇形，分針跟著走到那一站的結束 */
   var WS = D.ws[0], WG = D.ws[1], WF = D.ws[2], WSP = D.ws[3];
-  function toClock(g) { return g >= 1 && g <= 6 ? [WS + (g - 1) * WG, WSP, WF] : [0, 0.5, 1.2]; }
+  function toClock(g) { return g >= 1 && g <= 6 ? [WS + (g - 1) * WG, WSP, WF] : [0.55, 0.4, 1.0]; }   /* 錶框等六站收走才出現 */
+  /* 換頁一開始，六站縮小收到左邊排隊（兩欄三列），時鐘在中間出現，輪到誰誰才飛進扇形：彼此不會擋住 */
+  function queue(g) { if (g < 1 || g > 6) return null; var q = D.queue[g - 1]; return { x: q[0], y: q[1], s: D.queue_s, t0: 0, fl: D.queue_f }; }
   function minuteAt(u) {
     var m = 0, g, p;
     for (g = 1; g <= 6; g++) { p = (u - (WS + (g - 1) * WG + WSP * 0.5)) / WF; if (p <= 0) break; m = D.split[g - 1] + (D.split[g] - D.split[g - 1]) * Math.min(1, p); }
@@ -842,7 +859,7 @@ JS = r"""
       for (var w = 0; w < 7; w++) wedgeOn(w, false);
       root.classList.add('ak-go2');
       startMorph(A, list2(false), toClock, function () { root.classList.add('ak-on2'); root.classList.remove('ak-go2'); draw2(); },
-        function (u) { if (u > 0.7) drawHands(minuteAt(u)); for (var g = 1; g <= 6; g++) if (u > WS + (g - 1) * WG + WSP + WF * 0.8) wedgeOn(g - 1, true); if (u > WS + 5 * WG + WSP + WF) wedgeOn(6, true); });
+        function (u) { if (u > 0.7) drawHands(minuteAt(u)); for (var g = 1; g <= 6; g++) if (u > WS + (g - 1) * WG + WSP + WF * 0.8) wedgeOn(g - 1, true); if (u > WS + 5 * WG + WSP + WF) wedgeOn(6, true); }, page === 1 ? queue : null);
     } else { root.classList.remove('ak-on2'); root.classList.remove('ak-go2'); startMorph(A, list1(), function () { return [0, 1.3, 1.5]; }, function () { }); }
     kick();
   }
@@ -901,7 +918,15 @@ def hands_data():
     return out
 
 
-WS, WG, WF, WSP = 1.1, 0.62, 0.85, 0.25        # 換頁：第 g 塊在 WS+(g-1)*WG 出發，散開 WSP 秒，每顆飛 WF 秒
+WS, WG, WF, WSP = 1.5, 0.62, 0.85, 0.25        # 換頁：第 g 塊在 WS+(g-1)*WG 出發，散開 WSP 秒，每顆飛 WF 秒
+QS, QF = 0.3, 0.8                              # 換頁一開始：六站縮成 0.3 倍、花 0.8 秒收到左邊排隊
+
+
+def queue_slots():
+    """六站排隊的位置（左上角，px）：1、2、3 往左收成一欄，4、5、6 往右收成一欄，路線不會穿過彼此；
+    兩欄都在時鐘和標註的外面。"""
+    w, h = 310 * QS, 460 * QS
+    return [(M if i < 3 else W - M - w, 330 + (i % 3) * (h + 26)) for i in range(6)]
 
 
 def write_html(P1, P2):
@@ -913,7 +938,8 @@ def write_html(P1, P2):
     jb = base64.b64encode((HERE / "vendor" / "jetbrains-mono-latin-800-normal.woff2").read_bytes()).decode()
     faces += '\n@font-face{font-family:"AkArt";font-weight:800;font-display:block;src:url(data:font/woff2;base64,%s) format("woff2")}' % jb
     data = dict(cols=COLS, rows=ROWS, cw=CW, ch=CH, colors=L, p1=pack(P1), p2=pack(P2), pr=PR, slow=SLOW + 1,
-                acck=[accent_k(k) for k in range(6)], pipe=pipes(), split=SPLIT, hands=hands_data(), ws=[WS, WG, WF, WSP])
+                acck=[accent_k(k) for k in range(6)], pipe=pipes(), split=SPLIT, hands=hands_data(), ws=[WS, WG, WF, WSP],
+                queue=queue_slots(), queue_s=QS, queue_f=QF)
     p1 = "".join(label_html(l, f' data-s="{int(l[0][1:])}"' if l[0][0] in "dnwh" else "") for l in labels1())
     p2 = "".join(label_html(l, f' data-w="{int(l[0][2:])}"' if l[0][:2] in ("bn", "bv") else "") for l in labels2())
     ft = "".join(label_html(l) for l in foot())
@@ -973,7 +999,7 @@ def cells_of(P, acc=1.0, acc_group=None, skip=()):
     return out
 
 
-def morph_frames(A, B, ts, sched):
+def morph_frames(A, B, ts, sched, via=None):
     """預覽用的變形：分組、依相對位置配對、每組自己的出發時間（跟頁面同一個意思，細節較粗）。"""
     rnd = random.Random(7)
     ga, gb = {}, {}
@@ -993,12 +1019,22 @@ def morph_frames(A, B, ts, sched):
         if g not in gb:
             for c in sa:
                 P.append((c, (c[0] + rnd.uniform(-150, 150), c[1] + rnd.uniform(-100, 100), ".", 9, g), g))
+    bb = {g: (min(c[0] for c in v), min(c[1] for c in v)) for g, v in ga.items()}
     frames = []
     for u in ts:
         cells = []
         for j, (a, b, g) in enumerate(P):
             s0, sp, fl = sched(g)
             st = s0 + sp * (0.6 * (1 - b[1] / H) + 0.4 * ((j * 0.618) % 1))
+            if via and g in via and g in ga:
+                qx, qy, qs, qt, qf = via[g]
+                ax, ay = qx + (a[0] - bb[g][0]) * qs, qy + (a[1] - bb[g][1]) * qs
+                if u < st:
+                    e = min(1, max(0, (u - qt - 0.2 * ((j * 0.37) % 1)) / qf))
+                    e = e * e * (3 - 2 * e)
+                    cells.append((a[0] + (ax - a[0]) * e, a[1] + (ay - a[1]) * e, a[2], a[3]))
+                    continue
+                a = (ax, ay) + tuple(a[2:])
             e = min(1, max(0, (u - st) / fl))
             e = e * e * (3 - 2 * e)
             x, y = a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e
@@ -1013,7 +1049,7 @@ def morph_frames(A, B, ts, sched):
 
 
 def to_clock(g):
-    return (WS + (g - 1) * WG, WSP, WF) if 1 <= g <= 6 else (0, 0.5, 1.2)
+    return (WS + (g - 1) * WG, WSP, WF) if 1 <= g <= 6 else (0.55, 0.4, 1.0)
 
 
 def minute_at(u):
@@ -1057,14 +1093,19 @@ def preview(P1, P2):
     for c in morph_frames([], [x[:4] + (1,) for x in A1], [0.4, 1.2], lambda g: (0, 1.5, 1.6)):
         shots.append(render(c, head))
     shots.append(render([c[:4] for c in cells_of(P1, 0.5, SLOW + 1)], head + [l for l in labels1() if l[0][0] in "dnwh" and int(l[0][1:]) <= SLOW]))
-    for u in (1.6, 2.5, 3.4, 4.3):
-        fr = morph_frames(A1, B2, [u], to_clock)[0]
+    via = {g + 1: (q[0], q[1], QS, 0, QF) for g, q in enumerate(queue_slots())}
+    for u in (0.5, 1.4, 2.6, 4.1):
+        fr = morph_frames(A1, B2, [u], to_clock, via)[0]
         m = minute_at(u)
         hc = [(q * CW, r * CH, ch, k) for (r, q), (ch, k) in hand_cells(round(m)).items()] if u > 0.7 else []
         done = [j for j in range(6) if u > WS + j * WG + WSP + WF * 0.8]
-        labs = [l for l in labels2() if l[0][:2] not in ("bn", "bv") or int(l[0][2:]) in done]
+        labs = [l for l in labels2() if (l[0][:2] not in ("bn", "bv") or int(l[0][2:]) in done) and (l[0][0] != "z" or u > 1.1)]
         shots.append(render(fr + hc, labs, [x for x in leaders() if x[0] in done]))
     shots.append(s2)
+    strip = Image.new("RGB", (W // 2 * 2, H // 2 * 2), "#333")       # 換頁四格，大一點看有沒有互相擋住
+    for j, im in enumerate(shots[3:7]):
+        strip.paste(im.resize((W // 2, H // 2)), ((j % 2) * W // 2, (j // 2) * H // 2))
+    strip.save(out / "turn.jpg", quality=88)
     sheet = Image.new("RGB", (W // 4 * 2, H // 4 * 4), "#333")
     for j, im in enumerate(shots[:8]):
         sheet.paste(im.resize((W // 4, H // 4)), ((j % 2) * W // 4, (j // 2) * H // 4))
