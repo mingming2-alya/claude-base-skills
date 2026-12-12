@@ -134,9 +134,11 @@ FILES = {
     ("serif", 700): ("CvSerif", "fontsource-noto-serif-tc-*/package/files/noto-serif-tc-*-700-normal.woff2"),
     ("num", 600): ("CvNum", "fontsource-archivo-*/package/files/archivo-latin-600-normal.woff2"),
 }
-FAMCSS = {"sans": '"CvSans","Noto Sans TC","PingFang TC",sans-serif',
-          "serif": '"CvSerif","Noto Serif TC","Songti TC",serif',
-          "num": '"CvNum","Archivo",sans-serif'}
+# 字型名用單引號：這些字串會放進 style="…" 裡，用雙引號會把屬性提早結束，
+# 瀏覽器就丟掉字級、字型、顏色（第一到三版她在手機上看到的螞蟻字就是這個）。
+FAMCSS = {"sans": "'CvSans','Noto Sans TC','PingFang TC',sans-serif",
+          "serif": "'CvSerif','Noto Serif TC','Songti TC',serif",
+          "num": "'CvNum','Archivo',sans-serif"}
 
 # ───────── 元素 ─────────
 # 每個元素帶兩頁的狀態：t1/t2＝(tx, ty, sx, sy)，o1/o2＝不透明度；換頁只切一個 class，CSS 補間。
@@ -826,6 +828,8 @@ def main():
     build_elements()
     h = build_html()
     rep = checks(h)
+    from htmlcheck import check
+    check(h, need_font_size_on=("span",))  # 讀回檢查：屬性有沒有被引號弄壞、每個字都有字級
     (HERE / "cv.html").write_text(h, encoding="utf-8")
     print(f"cv.html {len(h) // 1024} KB；元素 {len(EL)}；對比（最低）{min(r[1] for r in rep)}")
     if "--preview" in sys.argv:
