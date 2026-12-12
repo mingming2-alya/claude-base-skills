@@ -12,10 +12,10 @@
   圖就是版面：地形占滿下半頁，左邊「全部」那一柱往左出血、最後一類往右出血；字仍守 72px 的邊。
   加總對得起來：assert 六類加起來 50,000、會議的四類加起來 8,000；每一階的上緣＝前面幾類剩下的百分比。
   顏色的結構：深藍紫的地是工時，亮的那一塊是這一類，暗的是「後面還沒分的」；金色只用在細線與數字；斜線＝規劃。
-  直接標註、不用圖例：百分比浮在每一階上方的空中（宋體 72px 金色），名稱和小時寫在地板那兩列（同一條水平線）。
+  直接標註、不用圖例：第三版字跟圖同一個量級，百分比浮在每一階上方（宋體 120px 金色），地板只寫名稱（56px）；小時數拿掉。
   主體有質感、留白乾淨：每一塊都用同一張整頁底圖（由上往下變深的漸層、很淡的同心金弧、紫光、每 10% 一條細格線）
     各自位移，所以拼起來是一整片；空的地方什麼都不放。
-  單位畫得出來：地裡每 10% 一條細格線，地板寫「每格 5,000 小時」（第二頁每格 800 小時）。
+  單位：地裡每 10% 一條細格線（第三版不再寫「每格多少小時」，百分比本身就是單位）。
   共用規則 M20：依序出現；換頁時還沒輪到的先讓路、不互相擋；換頁的每一段約 1.5 秒。
   順：只動 transform 與 opacity；動畫結束的樣子＝元素本來的樣子（只用 backwards，不用 both/forwards）。
 
@@ -37,7 +37,7 @@ HERE = pathlib.Path(__file__).parent
 FONTS = pathlib.Path("/tmp/fonts/cs")
 W, H, M = 1920, 1080, 72
 Y0 = 904                       # 0% 的高度（地板的金線）
-ROW1, ROW2, LH = 920, 964, 44  # 地板兩列：名稱、小時
+ROW1, LH = 926, 72             # 地板只留一列：名稱（第三版：字跟圖同一個量級，小時數拿掉）
 PAD = 16
 MIN_FONT = 32                  # 她選的 2B
 
@@ -57,7 +57,7 @@ GLOW_RGB = (150, 128, 240)
 
 # ───────── 資料（虛構）─────────
 CATS = [("寫程式", 17000), ("測試", 11000), ("會議", 8000), ("文件", 6000), ("除錯", 5000), ("部署", 3000)]
-SUBS = [("例行週會", 3200), ("跨部門對齊", 2400), ("臨時討論", 1600), ("整理會議記錄", 800)]
+SUBS = [("例行週會", 3200), ("跨部門對齊", 2400), ("臨時討論", 1600), ("會議記錄", 800)]
 TOTAL = sum(h for _, h in CATS)
 ZI = 2                         # 往下鑽的那一類（會議）
 assert TOTAL == 50000 and sum(h for _, h in SUBS) == CATS[ZI][1]
@@ -79,7 +79,7 @@ def levels(ps):
     return out
 
 
-TOT_W = 402                    # 「全部」那一柱：x 0–402（往左出血）
+TOT_W = 474                    # 「全部」那一柱：x 0–474（往左出血；474＋六柱×241＝1920）
 
 
 class Scene:
@@ -97,9 +97,9 @@ class Scene:
         return Y0 - p * (Y0 - self.y100) / 100
 
 
-S1 = Scene("1", 400, CATS, TOTAL, 241, 5000)
-S2 = Scene("2", 330, SUBS, CATS[ZI][1], 361.5, 800)
-assert abs(S1.cols[-1]["x"] + 241 - (W - M)) < 1 and abs(S2.cols[-1]["x"] + 361.5 - (W - M)) < 1
+S1 = Scene("1", 430, CATS, TOTAL, 241, 5000)
+S2 = Scene("2", 430, SUBS, CATS[ZI][1], 361.5, 800)
+assert abs(S1.cols[-1]["x"] + 241 - W) < 1 and abs(S2.cols[-1]["x"] + 361.5 - W) < 1   # 最後一柱剛好碰到右緣
 
 # ───────── 時間（秒）─────────
 FADE = .7
@@ -257,7 +257,7 @@ def scene_terrain(sc):
 
 
 def num_runs(p):
-    return [(str(p), "serif", 700, 72, NUM), ("%", "serif", 700, 40, NUM)]
+    return [(str(p), "serif", 700, 120, NUM), ("%", "serif", 700, 60, NUM)]
 
 
 def build_elements():
@@ -269,11 +269,11 @@ def build_elements():
     out1 = dict(o2=0, d2o=G_OUT[0], u2o=G_OUT[1], d1o=B_TTL[0], u1o=B_TTL[1])
     in2 = lambda d: dict(t1=(0, 16, 1, 1), o1=0, d2t=d, u2t=.8, d2o=d, u2o=.8,
                          d1t=B_OUT2[0], u1t=B_OUT2[1], d1o=B_OUT2[0], u1o=B_OUT2[1])
-    text(M, 72, [("今年研發工時花在哪幾類", "serif", 700, 64, INK)], 76, kf1=fade_kf(PT[0]), **out1)
-    text(M, 164, [("寫程式只占三分之一，會議和文件加起來 28%", "sans", 400, 32, SUBM)], LH, kf1=fade_kf(PT[1]), **out1)
-    text(M, 72, [(f"{CATS[ZI][0]}時間花在哪幾類", "serif", 700, 64, INK)], 76, **in2(G_TTL))
-    text(M, 164, [("例行週會占四成，整理會議記錄明年先交給 AI", "sans", 400, 32, SUBM)], LH, **in2(G_TTL + .3))
-    text(W - M, 88, [("研發部工時填報，2026 年 1–11 月（示範）", "sans", 400, 32, SRC)], LH, align="right", kf1=fade_kf(PT[2]))
+    text(M, 72, [("今年研發工時花在哪幾類", "serif", 700, 88, INK)], 104, kf1=fade_kf(PT[0]), **out1)
+    text(M, 196, [("寫程式只占三分之一，會議和文件加起來 28%", "sans", 400, 48, SUBM)], 64, kf1=fade_kf(PT[1]), **out1)
+    text(M, 72, [(f"{CATS[ZI][0]}時間花在哪幾類", "serif", 700, 88, INK)], 104, **in2(G_TTL))
+    text(M, 196, [("例行週會占四成，會議記錄明年先交給 AI", "sans", 400, 48, SUBM)], 64, **in2(G_TTL + .3))
+    text(W - M, 96, [("研發部工時填報 2026（示範）", "sans", 400, 40, SRC)], 56, align="right", kf1=fade_kf(PT[2]))
 
     for sc in (S1, S2):
         one = sc is S1
@@ -290,24 +290,21 @@ def build_elements():
         tcell = (0, TOT_W)
         dt = PT_TOT if one else G_TOT
         y100 = Y(100)
-        text(96, y100 + 20, [(fmt(sc.tot), "serif", 700, 80, NUM)], 92, **lab(dt, tcell))
-        text(96, y100 + 112, [("小時", "sans", 500, 32, INK)], LH, **lab(dt, tcell))
-        text(96, ROW1, [("全部" if one else CATS[ZI][0], "sans", 500, 32, INK)], LH, **lab(dt, tcell))
-        text(96, ROW2, [("每格 ", "sans", 400, 32, SUBM), (fmt(sc.unit), "num", 600, 32, SUBM), (" 小時", "sans", 400, 32, SUBM)],
-             LH, **lab(dt, tcell))
+        text(M, y100 + 28, [(fmt(sc.tot), "serif", 700, 112, NUM)], 124, **lab(dt, tcell))
+        text(M, y100 + 156, [("小時", "sans", 500, 48, INK)], 64, **lab(dt, tcell))
+        text(M, ROW1, [("全部" if one else CATS[ZI][0], "sans", 500, 56, INK)], LH, **lab(dt, tcell))
         # 每一類：百分比浮在台階上方，名稱和小時在地板
         n = len(sc.cols)
         for c in sc.cols:
             i, x = c["i"], c["x"]
             d = (steps[i] + .6) if i < n - 1 else (steps[-1] + 1.2)
             cell = (x, min(c["w"], W - M + PAD - x))
-            ny = Y(c["a"]) - 16 - 80
-            text(x + PAD, ny, num_runs(c["p"]), 80, **lab(d, cell))
-            text(x + PAD, ROW1, [(c["name"], "sans", 500, 32, INK)], LH, **lab(d, cell))
-            text(x + PAD, ROW2, [(fmt(c["hrs"]), "num", 600, 32, SUBM), (" 小時", "sans", 400, 32, SUBM)], LH, **lab(d, cell))
+            ny = Y(c["a"]) - 12 - 128
+            text(x + PAD, ny, num_runs(c["p"]), 128, **lab(d, cell))
+            text(x + PAD, ROW1, [(c["name"], "sans", 500, 56, INK)], LH, **lab(d, cell))
             if not one and i == n - 1:      # 斜線＝明年交給 AI 的規劃
                 el("hatch", x, Y(c["a"]), c["w"], Y0 - Y(c["a"]), z=2, o1=0, d2o=d - .2, u2o=.6, d1o=B_OUT2[0], u1o=B_OUT2[1])
-                text(x + PAD, ny - LH - 14, [("明年交給 AI", "sans", 500, 32, HATCH)], LH, **lab(d + .3, cell))
+                text(x + PAD, ny - 64 - 16, [("明年交給 AI", "sans", 500, 48, HATCH)], 64, **lab(d + .3, cell))
 
 
 # ───────── 底圖（亮的地、暗的地；HTML 與預覽共用同一組參數）─────────
@@ -806,7 +803,7 @@ def preview():
     duo.paste(ph[1], (0, 231))
     duo.save(out / "phone-both.png")
     duo.resize((780, duo.height * 2), Image.LANCZOS).save(out / "phone-both-x2.png")
-    lab = pfont(_TTF[("num", 600)][1]["1"], 26)
+    lab = pfont(_TTF[("sans", 500)][1]["會"], 26)
 
     def sheet(frames, name, cols=2):
         sw, sh = 960, 540
