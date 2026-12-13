@@ -11,7 +11,8 @@
 沿用的規則（CANDIDATES E 節與共用規則）：
   圖就是版面：地形占滿下半頁，左邊「全部」那一柱往左出血、最後一類往右出血；字仍守 72px 的邊。
   加總對得起來：assert 六類加起來 50,000、會議的四類加起來 8,000；每一階的上緣＝前面幾類剩下的百分比。
-  顏色的結構：深藍紫的地是工時，亮的那一塊是這一類，暗的是「後面還沒分的」；金色只用在細線與數字；斜線＝規劃。
+  顏色的結構：深藍紫的地是工時，亮的那一塊是這一類；金色只用在細線與數字；斜線＝規劃。
+  第四版（2026-12-13，她選「1A 2A」）：留瀑布；每一階底下的暗色塊拿掉、只留台階（擦成頁面的地），分隔細線只畫到那一階的底。
   直接標註、不用圖例：第三版字跟圖同一個量級，百分比浮在每一階上方（宋體 120px 金色），地板只寫名稱（56px）；小時數拿掉。
   主體有質感、留白乾淨：每一塊都用同一張整頁底圖（由上往下變深的漸層、很淡的同心金弧、紫光、每 10% 一條細格線）
     各自位移，所以拼起來是一整片；空的地方什麼都不放。
@@ -218,7 +219,7 @@ def scene_terrain(sc):
         ytop, ybot = Y(c["a"]), Y(c["b"])
         # 這一類的亮塊（連同底下；暗的剩下另外蓋上去）
         el("solid", x, ytop, w, Y0 - ytop, tex=tb, z=1, kf1=blk, **scn(x, ytop))
-        # 暗的剩下：第 i 階掉下去之後才出現
+        # 擦掉底下（第四版：原本是暗色塊，她選拿掉只留台階）：第 i 階掉下去之後才擦
         if i < len(sc.cols) - 1:
             t = steps[i] + .5
             if one:
@@ -248,13 +249,13 @@ def scene_terrain(sc):
             el("solid", x, y100, w, hc, tex=tb, z=3, origin="bl", t1=GONE, t2=GONE, kf1=keys,
                o2=0, d2o=0, u2o=.01, d1o=0, u1o=.01)
             el("edge", x, ytop, w, 2, z=5, kf1=ekeys, **scn(x, ytop, **edge_kw))
-            el("line", x, ytop, 1, Y0 - ytop, z=4,
+            el("line", x, ytop, 1, ybot - ytop, z=4,
                kf1=[(0, ID0, 0, EASE_IN), (lt, ID0, 0, EASE_IN), (lt + .5, ID0, 1, EASE)], **scn(x, ytop))
         else:
             el("solid", x, y100, w, hc, tex=tb, z=3, origin="bl", t1=GONE, t2=GONE, kf2=keys,
                o1=0, d2o=G_IN2[0], u2o=G_IN2[1], d1o=B_OUT2[0], u1o=B_OUT2[1])
             el("edge", x, ytop, w, 2, z=5, kf2=ekeys, **scn(x, ytop))
-            el("line", x, ytop, 1, Y0 - ytop, z=4, o1=0, d2o=lt, u2o=.5, d1o=B_OUT2[0], u1o=B_OUT2[1])
+            el("line", x, ytop, 1, ybot - ytop, z=4, o1=0, d2o=lt, u2o=.5, d1o=B_OUT2[0], u1o=B_OUT2[1])
     return steps
 
 
@@ -313,8 +314,9 @@ def build_elements():
 def tex_params(key):
     sc = S1 if key[1] == "1" else S2
     bright = key[0] == "b"
-    return dict(sc=sc, cols=BRIGHT if bright else DARK, glow=.20 if bright else .10,
-                arc=.085 if bright else .05, hair=.16 if bright else .10,
+    # 第四版：她選「暗色塊拿掉、只留台階」→ d 底圖改成頁面的地（平的 BG），蓋上去等於把那一階底下擦掉
+    return dict(sc=sc, cols=BRIGHT if bright else (BG, BG), glow=.20 if bright else 0,
+                arc=.085 if bright else 0, hair=.16 if bright else 0,
                 glow_c=(1380, 700, 760), arc_c=(900, 1180, 44))
 
 
