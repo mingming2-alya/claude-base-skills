@@ -42,25 +42,29 @@ ROW1, LH = 926, 72             # 地板只留一列：名稱（第三版：字�
 PAD = 16
 MIN_FONT = 28                  # 第五版：字級回到招牌頁的層級（第一到三版小字是引號錯誤，不是字級）
 
-# ───────── 用色（第五版：淺色版，照招牌頁 counsel-v9 的 d 配色）─────────
-# 2026-12-13 她看第四版（深色）：「好醜，原來淺色底的用字、字體、大小比較合胃口，變成深色底怎麼原來高級的顧問風格都不見了，
-# 元素與背景的顏色對比也不如淺色底的」→ 改回象牙紙＋深邃藍紫的地；字的層級照招牌頁（宋體標題、金色數字、細的頁首線）。
-# 深色版的用色：BG #100E22、BRIGHT #4C46A6→#29255F、FLOOR #0A0918、GOLD #CDAE6E、NUM #DCC28C、INK #EFECF7。
-BG = "#FCFBF8"                    # 象牙紙（招牌頁 PAPER）
-PAPER = BG
-BRIGHT = ("#34308A", "#16133D")   # 深邃藍紫的地：上 → 下（招牌頁 ACC → ACC_D）
-DARK = (BG, BG)                   # 第四版起暗色塊拿掉：擦成紙
-FLOOR = BG                        # 地板也是紙：0% 是一條深色細線（跟頁首那條同一個顏色），名稱用深色字
-GOLD = "#B8944F"
-NUM = "#A07C34"                   # 紙上的大數字（招牌頁 NUM）
-NUM_D = "#DCC088"                 # 深色地上的數字（招牌頁 GOLDL）
-INK = "#1B1A33"
-SUB = "#55546B"
-HATCH = "#CDAE6E"
-HATCH_BG = "#F6EEDD"              # 斜線＝規劃：沙金底（招牌頁 ACC_T）
-NOTE = "#7A5E22"                  # 紙上的小字金（「明年交給 AI」），要過 4.5:1
-GOLD_RGB = (184, 148, 79)
-GLOW_RGB = (120, 104, 220)
+# ───────── 用色（第六版：深色版，金沙色的地）─────────
+# 這張驗證頁要驗的就是顧問報告的「深色版」（第一版開工時她選 2B）。
+# 第四版（深色、藍紫的地）她說：「好醜，原來淺色底的用字、字體、大小比較合胃口，變成深色底怎麼原來高級的顧問風格都不見了，
+# 元素與背景的顏色對比也不如淺色底的」。第五版我誤改成淺色，她說要驗的就是深色。第六版她選：
+#   對比做法 A：背景深邃藍紫，瀑布的地改成沙金漸層、象牙色亮邊，字用象牙白（圖最亮，一眼是主角）
+#   字照淺色第五版的層級（宋體標題 72、結論 32、百分比 104、名稱 40、頁首金色小方塊＋細線），只換顏色
+# 第四版用色：BG #100E22、BRIGHT #4C46A6→#29255F；第五版（淺色）：BG #FCFBF8、BRIGHT #34308A→#16133D、NUM #A07C34、INK #1B1A33。
+BG = "#17143D"                    # 深邃藍紫的地
+BRIGHT = ("#E6D3A6", "#B8924A")   # 沙金的地：上 → 下
+DARK = (BG, BG)                   # 第四版起暗色塊拿掉：擦成背景
+FLOOR = BG                        # 地板也是背景：0% 是一條象牙色細線（跟頁首那條同一個顏色）
+GOLD = "#C9A961"                  # 頁首小方塊
+EDGE = ("#F7EEDB", "#FFF9EC")     # 每一階上緣的亮邊
+NUM = "#E2C88F"                   # 背景上的大百分比（金）
+ON_T = "#1E1A4A"                  # 沙金地上的字（總數、小時）
+INK = "#F4EFE4"                   # 象牙白：標題、名稱、細線
+SUB = "#C2BCDB"
+HATCH_BG = "#2C2866"              # 斜線＝規劃：藍紫底＋金斜線
+HATCH_RGB = (226, 200, 143)
+NOTE = "#E2C88F"
+TEX_RGB = (110, 80, 30)           # 沙金地裡的細格線、同心弧（深一點的金褐）
+LINE_RGB = (30, 26, 74)           # 每一階的分隔細線（深藍紫，半透明）
+GLOW_RGB = (255, 248, 230)        # 沙金地上的柔光
 
 # ───────── 資料（虛構）─────────
 CATS = [("寫程式", 17000), ("測試", 11000), ("會議", 8000), ("文件", 6000), ("除錯", 5000), ("部署", 3000)]
@@ -304,8 +308,8 @@ def build_elements():
         tcell = (0, TOT_W)
         dt = PT_TOT if one else G_TOT
         y100 = Y(100)
-        text(M, y100 + 36, [(fmt(sc.tot), "serif", 700, 104, NUM_D)], 116, **lab(dt, tcell))
-        text(M, y100 + 156, [("小時", "sans", 500, 32, PAPER)], 44, **lab(dt, tcell))
+        text(M, y100 + 36, [(fmt(sc.tot), "serif", 700, 104, ON_T)], 116, **lab(dt, tcell))
+        text(M, y100 + 156, [("小時", "sans", 500, 32, ON_T)], 44, **lab(dt, tcell))
         text(M, ROW1, [("全部" if one else CATS[ZI][0], "sans", 500, 40, INK)], LH, **lab(dt, tcell))
         # 每一類：百分比浮在台階上方，名稱和小時在地板
         n = len(sc.cols)
@@ -338,7 +342,7 @@ def hair_ys(sc):
 def tex_css(key):
     P = tex_params(key)
     sc = P["sc"]
-    gr = f"rgba({GOLD_RGB[0]},{GOLD_RGB[1]},{GOLD_RGB[2]},"
+    gr = f"rgba({TEX_RGB[0]},{TEX_RGB[1]},{TEX_RGB[2]},"
     stops = ["transparent 0px"]
     for y in sorted(hair_ys(sc)):
         stops += [f"transparent {y:.1f}px", f"{gr}{P['hair']}) {y:.1f}px", f"{gr}{P['hair']}) {y + 1:.1f}px", f"transparent {y + 1:.1f}px"]
@@ -377,7 +381,7 @@ def tex_img(key):
     ax, ay, ap = P["arc_c"]
     d = np.hypot(xx - ax, yy - ay) % ap
     aa = (P["arc"] * np.clip(1.5 - d, 0, 1))[..., None]
-    gold = np.array(GOLD_RGB, np.float32)
+    gold = np.array(TEX_RGB, np.float32)
     img = img * (1 - aa) + gold * aa
     for y in hair_ys(sc):
         r = int(y)
@@ -551,10 +555,10 @@ CSS = """
 .cv-text{white-space:nowrap}
 .cv-text span{font-variant-numeric:tabular-nums}
 .cv-solid{background-size:1920px 1080px;background-repeat:no-repeat}
-.cv-edge{background:linear-gradient(90deg,@GOLD,#E9D3A2 60%,@GOLD)}
-.cv-line{background:rgba(184,148,79,.32)}
+.cv-edge{background:linear-gradient(90deg,@E0,@E1 60%,@E0)}
+.cv-line{background:rgba(@LINE,.32)}
 .cv-floor{background:@FLOOR;border-top:2px solid @INK;box-sizing:border-box}
-.cv-hatch{background:repeating-linear-gradient(135deg,rgba(184,148,79,.55) 0 1.5px,transparent 1.5px 11px),@HBG}
+.cv-hatch{background:repeating-linear-gradient(135deg,rgba(@HRGB,.6) 0 1.5px,transparent 1.5px 11px),@HBG}
 .cv-rule{background:@INK}
 .cv-paper{background:@BG}
 .cv-grain{position:absolute;inset:0;z-index:9;pointer-events:none;background-image:url(data:image/png;base64,@GRAIN);background-size:160px 160px}
@@ -599,7 +603,7 @@ def build_html():
     for (fam, wt), cs in chars_by_face().items():
         faces += ttf_chunks(fam, wt, cs)[0]
     css = CSS
-    for k, v in (("@BG", BG), ("@INK", INK), ("@GOLD", GOLD), ("@FLOOR", FLOOR), ("@HBG", HATCH_BG),
+    for k, v in (("@BG", BG), ("@INK", INK), ("@GOLD", GOLD), ("@FLOOR", FLOOR), ("@HBG", HATCH_BG), ("@E0", EDGE[0]), ("@E1", EDGE[1]), ("@LINE", ",".join(map(str, LINE_RGB))), ("@HRGB", ",".join(map(str, HATCH_RGB))),
                  ("@GRAIN", grain_png()), ("@EASE", ",".join(map(str, EASE)))):
         css = css.replace(k, v)
     css += "".join(tex_css(k) for k in ("b1", "d1", "b2", "d2"))
@@ -703,13 +707,13 @@ def render(mode="p1", t=0, texts=True):
             piece = src.resize((max(1, round(vx1 - vx0)), max(1, round(vy1 - vy0))), Image.BILINEAR, box=box)
             paste(piece, vx0, vy0, a)
         elif k == "edge":
-            paste(Image.new("RGB", (max(1, round(w)), max(1, round(h))), rgb(GOLD)), x, y, a)
+            paste(Image.new("RGB", (max(1, round(w)), max(1, round(h))), rgb(EDGE[0])), x, y, a)
         elif k == "paper":
             paste(Image.new("RGB", (round(w), round(h)), rgb(BG)), x, y, a)
         elif k == "rule":
             paste(Image.new("RGB", (max(1, round(w)), max(1, round(h))), rgb(INK)), x, y, a)
         elif k == "line":
-            paste(Image.new("RGB", (max(1, round(w)), max(1, round(h))), GOLD_RGB), x, y, .32 * a)
+            paste(Image.new("RGB", (max(1, round(w)), max(1, round(h))), LINE_RGB), x, y, .32 * a)
         elif k == "floor":
             paste(Image.new("RGB", (round(w), round(h)), rgb(FLOOR)), x, y, a)
             paste(Image.new("RGB", (round(w), 2), rgb(INK)), x, y, a)
@@ -717,7 +721,7 @@ def render(mode="p1", t=0, texts=True):
             pw, ph = round(w), round(h)
             piece = Image.new("RGB", (pw, ph), rgb(HATCH_BG))
             d = ImageDraw.Draw(piece)
-            lc = mixc(rgb(HATCH_BG), GOLD_RGB, .55)
+            lc = mixc(rgb(HATCH_BG), HATCH_RGB, .6)
             for s in range(-ph, pw + ph, 11):
                 d.line((s, ph, s + ph, 0), fill=lc, width=2)
             paste(piece, x, y, a)

@@ -1,8 +1,8 @@
 # 狀態：presentation-skill（deck-architect）
 
-> **最新接手點（2026-12-13｜Phase D：顧問報告驗證頁第五版「改回淺色版」已發布，等她看）**：她看第四版（深色、只留台階）說「好醜…變成深色底怎麼原來高級的顧問風格都不見了，元素與背景的顏色對比也不如淺色底的」。第五版照招牌頁 counsel-v9 的淺色 d 配色與字的層級重做（瀑布、只留台階、動態都不變），細節 CANDIDATES N18–N21。發布 1797137956-c042；合成預覽 `trials/consult-verify-v5-{static,page2,turn,play}.jpg`、`consult-verify-v5-phone-both.png`（PIL，不是真瀏覽器）。檢查：72px 邊、字不重疊、對比最低 3.74（百分比宋體粗大字，門檻 3）、小字都過 4.5、htmlcheck 過。
+> **最新接手點（2026-12-13｜Phase D：顧問報告驗證頁第六版「深色版、金沙色的地」已發布，等她看）**：第五版我誤改成淺色，她說「我在驗證的就是深色底的效果啊」。她用表單選：對比做法 A（背景深邃藍紫、地改沙金）、字照淺色第五版的層級、試作頁只放深色版。發布 1797138179-be56；合成預覽 `trials/consult-verify-v6-{static,page2,turn,play}.jpg`、`consult-verify-v6-phone-both.png`（PIL，不是真瀏覽器）。檢查：72px 邊、字不重疊、對比最低 8.85、htmlcheck 過。心得 CANDIDATES N19（更正）、N22。淺色第五版的程式在 git 歷史（commit「第五版：改回招牌頁的淺色版」）。
 > **字型與發布**：`/tmp/fonts/cs` 照 tgz 原名解開（`for f in *.tgz; do d=${f%.tgz}; mkdir -p $d && tar xzf $f -C $d; done`）；發布用 `trials/index.html` 的完整路徑（`trials/build.py`，不是 `style-taxonomy/build.py`）。
-> **交接**：她說可以 → 定案、CANDIDATES N 節補定案結論 → 日常工作款驗證頁（新工作串，開工題一輪問完）→ 五份風格檔一起改完再給她看（顧問報告寫「預設淺色紙，深色版不列選項」）。
+> **交接**：她說可以 → 定案、CANDIDATES N 節補定案結論 → 日常工作款驗證頁（新工作串，開工題一輪問完）→ 五份風格檔一起改完再給她看（顧問報告寫淺色＝象牙紙＋藍紫圖、深色＝深藍紫底＋金沙色圖，見 N22）。
 
 > **前一段（第四版：只留台階）**：她答「1A 2A」；暗色塊改成擦成頁面的地，發布 1797133781-d9fa。
 
