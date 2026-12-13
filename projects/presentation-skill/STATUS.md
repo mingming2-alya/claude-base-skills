@@ -1,8 +1,10 @@
 # 狀態：presentation-skill（deck-architect）
 
-> **最新接手點（2026-12-13｜Phase D：顧問報告驗證頁第四版「只留台階」已發布，等她看）**：她答「1A 2A」：留瀑布、每階底下的暗色塊拿掉只留台階。改法：`gen_cv.py` 的暗色底圖改成頁面的地（平的 BG，蓋上去＝擦掉），動態節奏不變（每掉一階，底下才擦掉）；分隔細線只畫到那一階的底。發布版本 1797133781-d9fa；合成預覽 `trials/consult-verify-v4-{static,page2,turn,play}.jpg`（PIL，不是真瀏覽器）。檢查：72px 邊、字不重疊、對比最低 4.6、htmlcheck 都過。
-> **字型**：`/tmp/fonts/cs` 要照 tgz 原名解開（`for f in *.tgz; do d=${f%.tgz}; mkdir -p $d && tar xzf $f -C $d; done`），`FILES` 的路徑才對得上。發布用 `trials/index.html` 的完整路徑（/home/user/publish 不能附檔）；`style-taxonomy/build.py` 是另一份圖鑑，不是招牌頁試作。
-> **交接**：她說可以 → CANDIDATES N 節寫定案結論 → 日常工作款驗證頁（新工作串，開工題一輪問完）→ 五份風格檔一起改完再給她看。
+> **最新接手點（2026-12-13｜Phase D：顧問報告驗證頁第五版「改回淺色版」已發布，等她看）**：她看第四版（深色、只留台階）說「好醜…變成深色底怎麼原來高級的顧問風格都不見了，元素與背景的顏色對比也不如淺色底的」。第五版照招牌頁 counsel-v9 的淺色 d 配色與字的層級重做（瀑布、只留台階、動態都不變），細節 CANDIDATES N18–N21。發布 1797137956-c042；合成預覽 `trials/consult-verify-v5-{static,page2,turn,play}.jpg`、`consult-verify-v5-phone-both.png`（PIL，不是真瀏覽器）。檢查：72px 邊、字不重疊、對比最低 3.74（百分比宋體粗大字，門檻 3）、小字都過 4.5、htmlcheck 過。
+> **字型與發布**：`/tmp/fonts/cs` 照 tgz 原名解開（`for f in *.tgz; do d=${f%.tgz}; mkdir -p $d && tar xzf $f -C $d; done`）；發布用 `trials/index.html` 的完整路徑（`trials/build.py`，不是 `style-taxonomy/build.py`）。
+> **交接**：她說可以 → 定案、CANDIDATES N 節補定案結論 → 日常工作款驗證頁（新工作串，開工題一輪問完）→ 五份風格檔一起改完再給她看（顧問報告寫「預設淺色紙，深色版不列選項」）。
+
+> **前一段（第四版：只留台階）**：她答「1A 2A」；暗色塊改成擦成頁面的地，發布 1797133781-d9fa。
 
 > **前一段（第三版修正版）**：查出第一到三版字像螞蟻的主因是 `gen_cv.py` 的引號錯誤（行內 style 被雙引號截斷，字級、顏色全被瀏覽器丟掉，CANDIDATES N15）。已修、加讀回檢查 `trials/htmlcheck.py`（N16），重新發布 1797065327-7e20；預覽 `trials/consult-verify-v3fix-*.jpg`（PIL 合成，不是真瀏覽器：模擬器在這個環境缺瀏覽器、跑不起來）。已用選項問她兩題，還沒答：①方向 A 留瀑布（推薦）/B 一週 40 小時週曆/C 地層＋岩芯；②每階底下暗色塊 A 拿掉只留台階（推薦）/B 留著加小標「後面幾類」。她說「先不改」，頁面維持 1797065327-7e20，等她答再動。
 > **真畫面檢查（她選 1A 試雲端瀏覽器）**：雲端瀏覽器開不了 claude.ai 的 artifact 頁，開頁就停（N17）。目前沒有能截真實畫面的方法；交出時仍附 htmlcheck 結果＋合成預覽，並請她手機看。她 2026-12-13 說不用她電腦的 Chrome，不要再提。

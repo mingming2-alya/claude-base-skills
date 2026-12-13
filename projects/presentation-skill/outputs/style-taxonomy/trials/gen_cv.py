@@ -40,21 +40,27 @@ W, H, M = 1920, 1080, 72
 Y0 = 904                       # 0% 的高度（地板的金線）
 ROW1, LH = 926, 72             # 地板只留一列：名稱（第三版：字跟圖同一個量級，小時數拿掉）
 PAD = 16
-MIN_FONT = 32                  # 她選的 2B
+MIN_FONT = 28                  # 第五版：字級回到招牌頁的層級（第一到三版小字是引號錯誤，不是字級）
 
-# ───────── 用色（深色版）─────────
-BG = "#100E22"
-BRIGHT = ("#4C46A6", "#29255F")   # 亮的地（這一類）：上 → 下
-DARK = ("#252158", "#17143C")     # 暗的地（後面還沒分的）
-FLOOR = "#0A0918"
-GOLD = "#CDAE6E"
-NUM = "#DCC28C"
-INK = "#EFECF7"
-SUBM = "#CBC6E4"
-SRC = "#A8A3C8"
-HATCH = "#DCC088"
-GOLD_RGB = (205, 174, 110)
-GLOW_RGB = (150, 128, 240)
+# ───────── 用色（第五版：淺色版，照招牌頁 counsel-v9 的 d 配色）─────────
+# 2026-12-13 她看第四版（深色）：「好醜，原來淺色底的用字、字體、大小比較合胃口，變成深色底怎麼原來高級的顧問風格都不見了，
+# 元素與背景的顏色對比也不如淺色底的」→ 改回象牙紙＋深邃藍紫的地；字的層級照招牌頁（宋體標題、金色數字、細的頁首線）。
+# 深色版的用色：BG #100E22、BRIGHT #4C46A6→#29255F、FLOOR #0A0918、GOLD #CDAE6E、NUM #DCC28C、INK #EFECF7。
+BG = "#FCFBF8"                    # 象牙紙（招牌頁 PAPER）
+PAPER = BG
+BRIGHT = ("#34308A", "#16133D")   # 深邃藍紫的地：上 → 下（招牌頁 ACC → ACC_D）
+DARK = (BG, BG)                   # 第四版起暗色塊拿掉：擦成紙
+FLOOR = BG                        # 地板也是紙：0% 是一條深色細線（跟頁首那條同一個顏色），名稱用深色字
+GOLD = "#B8944F"
+NUM = "#A07C34"                   # 紙上的大數字（招牌頁 NUM）
+NUM_D = "#DCC088"                 # 深色地上的數字（招牌頁 GOLDL）
+INK = "#1B1A33"
+SUB = "#55546B"
+HATCH = "#CDAE6E"
+HATCH_BG = "#F6EEDD"              # 斜線＝規劃：沙金底（招牌頁 ACC_T）
+NOTE = "#7A5E22"                  # 紙上的小字金（「明年交給 AI」），要過 4.5:1
+GOLD_RGB = (184, 148, 79)
+GLOW_RGB = (120, 104, 220)
 
 # ───────── 資料（虛構）─────────
 CATS = [("寫程式", 17000), ("測試", 11000), ("會議", 8000), ("文件", 6000), ("除錯", 5000), ("部署", 3000)]
@@ -260,7 +266,7 @@ def scene_terrain(sc):
 
 
 def num_runs(p):
-    return [(str(p), "serif", 700, 120, NUM), ("%", "serif", 700, 60, NUM)]
+    return [(str(p), "serif", 700, 104, NUM), ("%", "serif", 700, 52, NUM)]
 
 
 def build_elements():
@@ -272,11 +278,16 @@ def build_elements():
     out1 = dict(o2=0, d2o=G_OUT[0], u2o=G_OUT[1], d1o=B_TTL[0], u1o=B_TTL[1])
     in2 = lambda d: dict(t1=(0, 16, 1, 1), o1=0, d2t=d, u2t=.8, d2o=d, u2o=.8,
                          d1t=B_OUT2[0], u1t=B_OUT2[1], d1o=B_OUT2[0], u1o=B_OUT2[1])
-    text(M, 72, [("今年研發工時花在哪幾類", "serif", 700, 88, INK)], 104, kf1=fade_kf(PT[0]), **out1)
-    text(M, 196, [("寫程式只占三分之一，會議和文件加起來 28%", "sans", 400, 48, SUBM)], 64, kf1=fade_kf(PT[1]), **out1)
-    text(M, 72, [(f"{CATS[ZI][0]}時間花在哪幾類", "serif", 700, 88, INK)], 104, **in2(G_TTL))
-    text(M, 196, [("例行週會占四成，會議記錄明年先交給 AI", "sans", 400, 48, SUBM)], 64, **in2(G_TTL + .3))
-    text(W - M, 96, [("研發部工時填報 2026（示範）", "sans", 400, 40, SRC)], 56, align="right", kf1=fade_kf(PT[2]))
+    # 頁首（照招牌頁）：金色小方塊＋單位＋報告名，底下一條深色細線
+    text(M, 72, [("■ ", "sans", 500, 28, GOLD), ("研發部　工時填報", "sans", 500, 28, INK),
+                 ("　｜　2026 年度報告（示範）", "sans", 400, 28, SUB)], 40, kf1=fade_kf(PT[2]))
+    el("rule", M, 128, W - 2 * M, 2, z=7, kf1=fade_kf(PT[2], dy=0))
+    # 頁首底下墊一塊紙：推近時放大的地從這裡底下穿過，不壓到頁首（深色版看不出來，淺色版會）
+    el("paper", 0, 0, W, 144, z=6)
+    text(M, 156, [("今年研發工時花在哪幾類", "serif", 700, 72, INK)], 88, kf1=fade_kf(PT[0]), **out1)
+    text(M, 252, [("寫程式只占三分之一，會議和文件加起來 28%", "sans", 400, 32, SUB)], 44, kf1=fade_kf(PT[1]), **out1)
+    text(M, 156, [(f"{CATS[ZI][0]}時間花在哪幾類", "serif", 700, 72, INK)], 88, **in2(G_TTL))
+    text(M, 252, [("例行週會占四成，會議記錄明年先交給 AI", "sans", 400, 32, SUB)], 44, **in2(G_TTL + .3))
 
     for sc in (S1, S2):
         one = sc is S1
@@ -293,21 +304,21 @@ def build_elements():
         tcell = (0, TOT_W)
         dt = PT_TOT if one else G_TOT
         y100 = Y(100)
-        text(M, y100 + 28, [(fmt(sc.tot), "serif", 700, 112, NUM)], 124, **lab(dt, tcell))
-        text(M, y100 + 156, [("小時", "sans", 500, 48, INK)], 64, **lab(dt, tcell))
-        text(M, ROW1, [("全部" if one else CATS[ZI][0], "sans", 500, 56, INK)], LH, **lab(dt, tcell))
+        text(M, y100 + 36, [(fmt(sc.tot), "serif", 700, 104, NUM_D)], 116, **lab(dt, tcell))
+        text(M, y100 + 156, [("小時", "sans", 500, 32, PAPER)], 44, **lab(dt, tcell))
+        text(M, ROW1, [("全部" if one else CATS[ZI][0], "sans", 500, 40, INK)], LH, **lab(dt, tcell))
         # 每一類：百分比浮在台階上方，名稱和小時在地板
         n = len(sc.cols)
         for c in sc.cols:
             i, x = c["i"], c["x"]
             d = (steps[i] + .6) if i < n - 1 else (steps[-1] + 1.2)
             cell = (x, min(c["w"], W - M + PAD - x))
-            ny = Y(c["a"]) - 12 - 128
-            text(x + PAD, ny, num_runs(c["p"]), 128, **lab(d, cell))
-            text(x + PAD, ROW1, [(c["name"], "sans", 500, 56, INK)], LH, **lab(d, cell))
+            ny = Y(c["a"]) - 8 - 112
+            text(x + PAD, ny, num_runs(c["p"]), 112, **lab(d, cell))
+            text(x + PAD, ROW1, [(c["name"], "sans", 500, 40, INK)], LH, **lab(d, cell))
             if not one and i == n - 1:      # 斜線＝明年交給 AI 的規劃
                 el("hatch", x, Y(c["a"]), c["w"], Y0 - Y(c["a"]), z=2, o1=0, d2o=d - .2, u2o=.6, d1o=B_OUT2[0], u1o=B_OUT2[1])
-                text(x + PAD, ny - 64 - 16, [("明年交給 AI", "sans", 500, 48, HATCH)], 64, **lab(d + .3, cell))
+                text(x + PAD, ny - 44 - 16, [("明年交給 AI", "sans", 500, 32, NOTE)], 44, **lab(d + .3, cell))
 
 
 # ───────── 底圖（亮的地、暗的地；HTML 與預覽共用同一組參數）─────────
@@ -541,9 +552,11 @@ CSS = """
 .cv-text span{font-variant-numeric:tabular-nums}
 .cv-solid{background-size:1920px 1080px;background-repeat:no-repeat}
 .cv-edge{background:linear-gradient(90deg,@GOLD,#E9D3A2 60%,@GOLD)}
-.cv-line{background:rgba(205,174,110,.32)}
-.cv-floor{background:@FLOOR;border-top:2px solid @GOLD;box-sizing:border-box}
-.cv-hatch{background:repeating-linear-gradient(135deg,rgba(220,192,136,.6) 0 1.5px,transparent 1.5px 11px),@D1}
+.cv-line{background:rgba(184,148,79,.32)}
+.cv-floor{background:@FLOOR;border-top:2px solid @INK;box-sizing:border-box}
+.cv-hatch{background:repeating-linear-gradient(135deg,rgba(184,148,79,.55) 0 1.5px,transparent 1.5px 11px),@HBG}
+.cv-rule{background:@INK}
+.cv-paper{background:@BG}
 .cv-grain{position:absolute;inset:0;z-index:9;pointer-events:none;background-image:url(data:image/png;base64,@GRAIN);background-size:160px 160px}
 .cv-t{transform:var(--t1);opacity:var(--o1);transition-property:transform,opacity;transition-timing-function:cubic-bezier(@EASE);transition-duration:var(--u1t),var(--u1o);transition-delay:var(--d1t),var(--d1o)}
 .cv.cv-on2 .cv-t{transform:var(--t2);opacity:var(--o2);transition-duration:var(--u2t),var(--u2o);transition-delay:var(--d2t),var(--d2o)}
@@ -586,7 +599,7 @@ def build_html():
     for (fam, wt), cs in chars_by_face().items():
         faces += ttf_chunks(fam, wt, cs)[0]
     css = CSS
-    for k, v in (("@BG", BG), ("@INK", INK), ("@GOLD", GOLD), ("@FLOOR", FLOOR), ("@D1", DARK[1]),
+    for k, v in (("@BG", BG), ("@INK", INK), ("@GOLD", GOLD), ("@FLOOR", FLOOR), ("@HBG", HATCH_BG),
                  ("@GRAIN", grain_png()), ("@EASE", ",".join(map(str, EASE)))):
         css = css.replace(k, v)
     css += "".join(tex_css(k) for k in ("b1", "d1", "b2", "d2"))
@@ -691,16 +704,20 @@ def render(mode="p1", t=0, texts=True):
             paste(piece, vx0, vy0, a)
         elif k == "edge":
             paste(Image.new("RGB", (max(1, round(w)), max(1, round(h))), rgb(GOLD)), x, y, a)
+        elif k == "paper":
+            paste(Image.new("RGB", (round(w), round(h)), rgb(BG)), x, y, a)
+        elif k == "rule":
+            paste(Image.new("RGB", (max(1, round(w)), max(1, round(h))), rgb(INK)), x, y, a)
         elif k == "line":
             paste(Image.new("RGB", (max(1, round(w)), max(1, round(h))), GOLD_RGB), x, y, .32 * a)
         elif k == "floor":
             paste(Image.new("RGB", (round(w), round(h)), rgb(FLOOR)), x, y, a)
-            paste(Image.new("RGB", (round(w), 2), rgb(GOLD)), x, y, a)
+            paste(Image.new("RGB", (round(w), 2), rgb(INK)), x, y, a)
         elif k == "hatch":
             pw, ph = round(w), round(h)
-            piece = Image.new("RGB", (pw, ph), rgb(DARK[1]))
+            piece = Image.new("RGB", (pw, ph), rgb(HATCH_BG))
             d = ImageDraw.Draw(piece)
-            lc = mixc(rgb(DARK[1]), (220, 192, 136), .6)
+            lc = mixc(rgb(HATCH_BG), GOLD_RGB, .55)
             for s in range(-ph, pw + ph, 11):
                 d.line((s, ph, s + ph, 0), fill=lc, width=2)
             paste(piece, x, y, a)
@@ -757,6 +774,8 @@ def checks(h):
             worst = tuple(reg[int(np.argsort(lums)[int(len(lums) * .95) - 1])])
             for t, f, w, s, c in e["runs"]:
                 assert s >= MIN_FONT, ("字太小", t, s)
+                if t.strip() == "■":      # 頁首的金色小方塊是裝飾，不是字
+                    continue
                 cr = contrast(rgb(c), worst)
                 assert cr >= (3 if s >= 24 and w >= 700 else 4.5), (t, round(cr, 2))
                 rep.append((t[:8], round(cr, 2)))
