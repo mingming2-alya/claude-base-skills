@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""把各張招牌頁片段組成 index.html。wk.html 由 gen_wk.py 產生，cs.html 由 gen_cs.py 產生（字型取子集包在頁面裡），px.html 由 gen_px.py 產生，as.html 由 gen_as.py（算圖在 as3d_tonal.js，字的形狀表由 glyph_table.py 量出）、tm.html 由 gen_tm.py 產生（兩者共用 chargrid.py），hd.html 由 gen_hd.py 產生，hb.html 由 gen_hb.py 產生（字型分塊在 hbfont.py），p8.html 由 gen_p8.py 產生，av.html 由 gen_av.py 產生（字型分塊在 fsfont.py），cv.html 由 gen_cv.py 產生，wb.html 由 gen_wb.py 產生（字型分塊在 hbfont.py），gb.html 由 gen_gb.py 產生，ak.html 由 gen_ak.py 產生（字型分塊在 akfont.py），
+"""把各張招牌頁片段組成 index.html。wk.html 由 gen_wk.py 產生，cs.html 由 gen_cs.py 產生（字型取子集包在頁面裡），px.html 由 gen_px.py 產生，as.html 由 gen_as.py（算圖在 as3d_tonal.js，字的形狀表由 glyph_table.py 量出）、tm.html 由 gen_tm.py 產生（兩者共用 chargrid.py），hd.html 由 gen_hd.py 產生，hb.html 由 gen_hb.py 產生（字型分塊在 hbfont.py），p8.html 由 gen_p8.py 產生，av.html 由 gen_av.py 產生（字型分塊在 fsfont.py），cv.html 由 gen_cv.py 產生，kp.html 由 gen_kp.py 產生，wb.html 由 gen_wb.py 產生（字型分塊在 hbfont.py），gb.html 由 gen_gb.py 產生，ak.html 由 gen_ak.py 產生（字型分塊在 akfont.py），
 ex.html 由 gen_ex.py 產生，px0.html 是重做前的截圖。執行：python3 build.py"""
 import pathlib
 
@@ -11,6 +11,7 @@ HERE = pathlib.Path(__file__).parent
 PLUGIN_CDN = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
 PLUGIN_FILE = "vendor/three-r128.min.js"
 EXTRA = {
+    "kp": '<button type="button" id="kp-next">換到下一頁</button>',
     "cv": '<button type="button" id="cv-next">換到下一頁</button>',
     "ak": '<button type="button" id="ak-next">換到下一頁</button>',
     "gb": '<button type="button" id="gb-next">換到下一頁</button>',
@@ -26,6 +27,8 @@ EXTRA = {
 }
 
 TRIALS = [
+    ("kp", "日常工作款・驗證頁：部門 KPI 月報（便當格，深色）", "材料：數字、架構與組成｜中規中矩｜場面一般",
+     "第六張驗證頁，題目是虛構資訊部的 11 月 KPI。第一頁六個指標單位都不同，大小不能互相比，所以六格一樣大，每格用自己的單位畫滿。按「換到下一頁」會點進沒達標的「工單解決時間」：這一頁的格子大小有意思，寬是每件花幾小時、高是件數，面積就是花掉的時間。橘色在兩頁都只代表超過目標的那一段。按到一半再按一次會從當下折回去。"),
     ("cv", "顧問報告・驗證頁：今年研發工時花在哪幾類（瀑布，深色版，第六版：金沙色的地）", "材料：數字、架構與組成｜中規中矩｜場面正式",
      "第五張驗證頁第三版：第一版的平鋪長條太沒新意、字太小；第二版改成往下走的瀑布，但字跟圖比起來還是像螞蟻。第三版把字砍到只剩必要的：每一階只寫一個大百分比（金色 120px），地板只寫名稱（56px），小時數和「每格多少小時」都拿掉；標題放大到 88px、結論那一行 48px。題目是虛構研發部今年的 50,000 小時花在哪六類。最左一柱是全部，右邊每一柱從上一柱的底往下掉一階，掉的高度就是那一類的比例。按「播放動態」看整塊先出現，再從寫程式開始一階一階往下掉，每掉一階字才跟著出現。按「換到下一頁」看換頁：鏡頭往「會議」那一階推進去，會議撐開成整頁，再照順序掉出它自己的四類（每階隔 1.5 秒）；最後一階「會議記錄」是斜線，表示明年要交給 AI 的規劃。再按一次倒著走回來。第四版（她選留瀑布、暗色塊拿掉）：每一階底下原本的暗色塊擦掉，只留一階一階的亮塊，分隔細線只畫到那一階的底。第五版（她說深色版醜、顧問的高級感不見了）：改回招牌頁的淺色版：象牙紙、深邃藍紫的地、金色數字、宋體標題、頁首金色小方塊與一條深色細線；字級回到招牌頁的層級。第六版：這張要驗的是深色版，第五版改成淺色是我理解錯了；改回深色：背景深邃藍紫，瀑布的地改成沙金漸層、象牙色亮邊，字照第五版的層級、改成象牙白，地上的總數用深藍紫。"),
     ("ak", "ASCII 字元畫・驗證頁：一次部署的六站（流程圖＋時鐘，淺色）", "材料：流程步驟、數字、時間與時程｜帶點創意｜場面一般",
