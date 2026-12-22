@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>簡報風格圖鑑</title>
+<meta name="claude:search" content="簡報技能的風格圖鑑：日常工作款、顧問報告、Apple 發表、手繪、8bit 像素、其他插畫、ASCII 字元畫。每款有會動的 16:9 示範頁，可以切換、播放、換頁、放大，用來挑一份簡報要用的風格。">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#070f26);--ink:light-dark(#14203c,#e9edf7);--sub:light-dark(#4b5670,#aeb8d0);--ln:light-dark(#cdd4e2,#33406a);--p:light-dark(#eef1f7,#121e40);--ac:light-dark(#c20d4f,#ff6b9d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+header{background:#0b1f4b;color:#fff;padding:32px 16px}header>div,main{max-width:1320px;margin:auto}
+h1{font-size:36px;line-height:1.15;margin:0 0 8px}header p{margin:0 0 18px;color:#d3dbef;max-width:40em}
+button{font:inherit;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--ln);background:none;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #ff6b9d;outline-offset:2px}
+.flt{display:flex;flex-wrap:wrap;gap:8px}.flt button{border-color:#5a6da3;color:#fff}.flt [aria-pressed=true]{background:#fff;color:#0b1f4b;font-weight:700}
+main{padding:32px 16px 72px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:48px 32px}
+h2{font-size:24px;line-height:1.3;margin:0}.one{margin:2px 0 12px;color:var(--sub)}
+.stage{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:8px;background:#000}
+iframe{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;transform-origin:0 0}
+.tabs,.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.tabs button{border-radius:8px}.tabs small{margin-left:8px;color:var(--sub);font-size:14px}
+.tabs [aria-pressed=true]{background:var(--p);border-color:var(--ink);font-weight:700}
+.ctl [data-a=play]{background:var(--ac);border-color:var(--ac);color:light-dark(#fff,#1a0510);font-weight:700}
+.fit{margin:12px 0 0}.fit b{margin-right:10px}.id{margin:6px 0 0;display:flex;flex-wrap:wrap;gap:6px 12px;font-size:14px;color:var(--sub)}
+code{background:var(--p);padding:0 8px;border-radius:4px}.rec{display:none;color:var(--ac);font-weight:700}.is-rec .rec{display:inline}
+dialog{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;padding:0;background:#000;color:#fff}
+dialog .stage{position:absolute;left:50%;top:50%;width:min(100vw,177.78dvh);transform:translate(-50%,-50%);border-radius:0}
+dialog .x{position:absolute;right:12px;top:12px;z-index:2;background:#000c;border-color:#fff8}
+</style>
+</head>
+<body>
+<header><div><h1>簡報風格圖鑑</h1><p>先看你的內容適合哪一款，再看示範。按「播放」看進場的動態，再按「換到下一頁」看換頁。內容都是虛構的，配色每份簡報都可以換。</p>
+<div class="flt" role="group" aria-label="標出這個場合常用的風格"><button type="button" data-f="all" aria-pressed="true">全部</button><button type="button" data-f="briefing" aria-pressed="false">日常匯報</button><button type="button" data-f="pitch" aria-pressed="false">提案分享</button><button type="button" data-f="keynote" aria-pressed="false">發表會</button></div></div></header>
+<main>
+<!--CARDS-->
+</main>
+<dialog><button type="button" class="x">關閉</button><div class="stage"></div></dialog>
+<script>{
+const D=/*DEMOS*/{};
+const fit=s=>{const f=s.querySelector('iframe');if(f)f.style.transform='scale('+s.clientWidth/1920+')'};
+const ro=new ResizeObserver(es=>es.forEach(e=>fit(e.target)));
+const load=(f,k)=>{f.dataset.k=k;f.srcdoc=D[k]};
+const io=new IntersectionObserver(es=>es.forEach(e=>{const f=e.target.querySelector('iframe');if(e.isIntersecting&&f&&!f.dataset.k)load(f,e.target.closest('article').querySelector('.tabs [aria-pressed=true]').dataset.k)}),{rootMargin:'300px'});
+const dlg=document.querySelector('dialog'),big=dlg.querySelector('.stage');ro.observe(big);
+for(const a of document.querySelectorAll('article')){
+  const s=a.querySelector('.stage'),f=a.querySelector('iframe'),nx=a.querySelector('[data-a=next]');ro.observe(s);io.observe(s);
+  const T=[...a.querySelectorAll('.tabs button')];
+  const pick=b=>{T.forEach(x=>x.setAttribute('aria-pressed',x===b));nx.hidden=b.dataset.n==='0';load(f,b.dataset.k)};
+  nx.hidden=T[0].dataset.n==='0';
+  T.forEach(b=>b.onclick=()=>pick(b));
+  a.querySelector('[data-a=play]').onclick=()=>f.contentWindow.postMessage('play','*');
+  nx.onclick=()=>f.contentWindow.postMessage('next','*');
+  a.querySelector('[data-a=full]').onclick=()=>{const g=document.createElement('iframe');g.title=f.title;g.setAttribute('sandbox','allow-scripts');g.setAttribute('scrolling','no');g.onload=()=>setTimeout(()=>g.contentWindow&&g.contentWindow.postMessage('play','*'),500);g.srcdoc=D[f.dataset.k||T[0].dataset.k];big.replaceChildren(g);dlg.showModal();fit(big)};
+}
+dlg.querySelector('.x').onclick=()=>dlg.close();dlg.onclose=()=>big.replaceChildren();
+const F=[...document.querySelectorAll('.flt button')];
+const mark=m=>{F.forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===m));document.querySelectorAll('article').forEach(a=>a.classList.toggle('is-rec',m!=='all'&&a.dataset.fit.split(' ').includes(m)))};
+F.forEach(b=>b.onclick=()=>mark(b.dataset.f));
+const q=new URLSearchParams(location.search).get('stage');if(['briefing','pitch','keynote'].includes(q))mark(q);
+}</script>
+</body>
+</html>

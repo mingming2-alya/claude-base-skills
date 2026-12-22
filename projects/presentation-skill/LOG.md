@@ -3018,3 +3018,12 @@
 - **檢查**：九組示範配色跑 `oklch.py` 通過、亮紫仍被擋；`v48-regression` 用新版重組與 `check.mjs` 通過；風格檔提到的動態原語與參考實作都存在。過程中 `oklch.py` 改壞一處（直接給色碼的用法會當掉），已修好重測。
 - **沒有做的**：沒有用新風格檔從頭做一份簡報；`deck-architect.skill` 沒有重新打包；`style-library.html` 沒換。
 - **同步的檔案**：`STATUS.md`、`LOG.md`、`CANDIDATES.md`、`outputs/deck-architect/`、`outputs/style-taxonomy/review/build.py`。
+
+## 2026-12-22｜v5.4.0：風格檔定案、圖鑑換新、重新打包
+
+- **使用者的話（原話）**：「可以」（看過「五份風格檔改寫」與四件模型先決定的事之後）。
+- **圖鑑**：舊的 01–03 號示範（圓環、左右欄、玻璃平板）整個換掉。新圖鑑直接用十二張定案頁，每張放在自己的 iframe 裡，捲到才載入；內嵌字型縮到只剩用到的字。黏土插畫的舊示範抽成 `library/il.html` 保留，標「示範是舊版」。
+- **檢查**：真的 Chrome 裡十三個示範逐一播放，十二個有下一頁的都換過頁，沒有程式錯誤；跟定案截圖比對過；390px 寬不會左右捲。iPhone 沒看過。
+- **其他**：`contexts.md` 週報推薦改掉還沒驗證的淺色 Apple；`SKILL.md` 升 v5.4.0；各風格檔指到圖鑑。
+- **打包**：`deck-architect.skill` 89 檔，解壓後與原始碼逐檔一致；用解壓出來的版本重跑 `v48-regression` 通過。
+- **同步的檔案**：`STATUS.md`、`LOG.md`、`outputs/deck-architect/`、`outputs/deck-architect.skill`、`outputs/style-taxonomy/library/`。
