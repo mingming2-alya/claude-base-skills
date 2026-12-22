@@ -28,7 +28,7 @@
 
 ## 二、60fps 純 GPU 合成與底盤防呆鐵律
 
-1. **只動畫合成器屬性**：切頁與進場僅使用 `transform`、`opacity`、`clip-path`（搭配 SVG `stroke-dashoffset`）；嚴禁大面積動態 `backdrop-filter`、巨幅 `<feGaussianBlur>` 或把 `steps(5)` 用於整頁位移。
+1. **只動畫合成器屬性**：切頁與進場僅使用 `transform`、`opacity`、`clip-path`（搭配 SVG `stroke-dashoffset`）；嚴禁大面積動態 `backdrop-filter`、巨幅 `<feGaussianBlur>` 或把 `steps(5)` 用於整頁位移（8bit 像素例外，見 `styles/illustration.md` 第 7 節）。
 2. **嚴守 `#stage > .slide { position: absolute; inset: 0; }`**：`shell.css` 已鎖定絕對疊放定位，**切勿在 `deck.css` 或單頁 `<style>` 將 `.slide` 改成 `position: relative/static`**（`check.mjs` 會直接硬擋 FAIL）。
 3. **SVG 描線必掛在幾何元素上**：`[data-draw]` 只能掛在具備 `getTotalLength()` 的 `<path>`、`<line>`、`<polyline>`、`<polygon>`、`<circle>`、`<rect>` 上（或圓環進度 `data-draw="ring"`），**嚴禁掛在 `<g data-draw>` 容器上**（`check.mjs` 硬擋 FAIL）；SVG 直線切勿誤用 `data-grow`（0 寬高 BBox 縮放會失效）。
 4. **單頁 CSS 註解安全**：`assemble.py` 支援單頁 `<style>` 自動加上 `[data-slide-scope="sNN"]` 屬性作用域（已處理註解內含逗號之情境），但仍建議保持選擇器簡潔清晰。

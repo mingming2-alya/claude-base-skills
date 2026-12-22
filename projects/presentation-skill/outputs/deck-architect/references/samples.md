@@ -15,7 +15,7 @@
 
 ### 2. 並行派發 3 位乾淨上下文 Builder 子代理
 為 Gate 1b 確認的 3 款風格（從 `styles/index.json` 已就緒之 `counsel`、`workday`、`apple`、`illustration` 挑選，或依使用者指定），在 `decks/<name>/samples/opt-{a,b,c}/` 各自建立迷你單頁預覽工作區，**並行派 3 位乾淨 Builder 子代理**，每位只讀：
-1. 負責的那 1 款風格憲法 `styles/<id>.md`（善用該風格的 `airy` 單核留白或 `structured` 高密 Bento／畫廊雙密度語法）與 `styles/color-system.md`；
+1. `styles/common.md`、負責的那 1 款風格憲法 `styles/<id>.md` 與 `styles/color-system.md`；要用標「還沒驗證」的頁型時，在 Gate 2a 表單照實說；
 2. `references/visual-guidance.md` 與 `references/motion-system.md`（全風格統一從容慢板：`800–1,200ms` 描線生長、`220–320ms` 交錯、`data-step` 防破梗步進）；
 3. 該關鍵頁的 `slide_plan`（`job`、`reveal`、`zones ≤4`、`visual_encoding`、`anchors`）與 `fragments.md` 原話；
 4. 1 支最貼近該頁 `job` 的 `references/recipes/*.md` 工藝參考。
@@ -34,8 +34,8 @@ python3 <skill>/scripts/oklch.py --palette --bg '<底色>' --focus '<貼題>,<�
 
 ### 4. ⛔ Gate 2a 表單：展示活體比稿 ＋ 給出「結合與混搭建議」
 向使用者說明本關目的與驗收重點，提供 3 份活體預覽（及磁碟 `assets/style-library.html` 備查），**每套必附兩句顧問解析**：
-- **內容結合亮點**：這套風格如何把您的 `slide_plan` 轉成視覺（例：「方案 A `counsel` 用溫潤畫廊紙面與三階字重把收斂漏斗排成無壓迫雜誌頁；方案 B `workday` 用左右因果 Bento 突顯分工與狀態膠囊；方案 C `apple` 用亮舞台微光艙體強化關鍵倍率」）；
-- **跨風格混搭建議**：點出如何取長補短（例：「推薦以 A `counsel` 的溫潤紙面與三階襯線字重為主體，混搭 B `workday` 的雙語意進度膠囊，兼顧高階策略感與狀態辨識度」）。
+- **內容結合亮點**：這套風格如何把您的 `slide_plan` 轉成視覺（例：「方案 A `counsel` 把整頁畫成一張往下走的瀑布，一眼看出錢花在哪；方案 B `workday` 用便當格的大小與填色顯示誰落後；方案 C `apple` 讓一個大數字在暗場裡被數出來」）；
+- **跨風格混搭建議**：點出如何取長補短（例：「推薦以 A `counsel` 的襯線大數字與整頁一張圖為主體，借 B `workday` 的基準線與警示色標出落差」）。
 
 用互動表單請使用者拍板：
 1. **選定風格（單選 A / B / C 或指定混搭組合）**；

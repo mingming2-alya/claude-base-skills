@@ -87,7 +87,7 @@ decks/<name>/
 
 ### Gate 2a｜同題實作內容 3 風格並行活體比稿　⛔ 關卡 2a
 主代理讀 `references/samples.md`（各風格 `styles/<id>.md` 由子代理各自讀取）：
-1. **並行派 3 位乾淨上下文 Builder 子代理**（若 Gate 1b 已指定 1–2 款則依指定數量）：各自只讀負責的 1 款風格憲法（嚴守單層容器與自明視覺編碼三律）、`styles/color-system.md`、`visual-guidance.md`（含視距字級階梯）、`motion-system.md`（含 `0-step` 閱讀拍序）與該關鍵頁 `slide_plan`＋`fragments.md`，各產出可試播從容慢板動效的單頁活體 HTML（`samples/opt-{a,b,c}/deck.html`）並過 `check.mjs --jpg --motion`。
+1. **並行派 3 位乾淨上下文 Builder 子代理**（若 Gate 1b 已指定 1–2 款則依指定數量）：各自只讀 `styles/common.md`（所有風格共用的規則）、負責的 1 款風格憲法（嚴守單層容器與自明視覺編碼三律）、`styles/color-system.md`、`visual-guidance.md`（含視距字級階梯）、`motion-system.md`（含 `0-step` 閱讀拍序）與該關鍵頁 `slide_plan`＋`fragments.md`，各產出可試播從容慢板動效的單頁活體 HTML（`samples/opt-{a,b,c}/deck.html`）並過 `check.mjs --jpg --motion`。
 2. 派 **1 位只讀 Critic 子代理**掃描截圖與分鏡條，優先複核自明三律（零補丁自明、同格同尺度、刻度等比）、視距階梯、`0-step` 拍序與單層抗疲勞（最多自修 1 輪）。
 3. **⛔ Gate 2a 表單拍板**：展示活體樣張（遠端一律直開各目標 `deck.html`，禁巢狀 `<iframe>`），每套附 **「內容結合亮點」與「跨風格混搭建議」**，請使用者選擇單一風格或混搭、明暗極性與 3 組驗證過的 OKLCH 配色（`oklch.py --palette`；若有色稿雙軌採樣則優先對齊）。
 
@@ -98,7 +98,7 @@ decks/<name>/
 ### Gate 3｜100% 子代理精雕 ＋ 單輪有界 Critic → 極致 HTML 與 PDF 收尾　⛔ 關卡 3
 1. **100% Builder 職能隔離（廢除主代理手寫 HTML）**：
    - 哪怕剩餘僅 1 頁，也一律派**乾淨上下文 Builder 子代理**撰寫 `slides/*.html`（剩餘 >4 頁時每 3–4 頁一批並行；嚴守**相鄰頁空間主軸異質律**、**自明編碼三律**、Round 0 若勾選「需轉可編輯 PPTX」則採方正向量與真文字；**條件協議**：僅 `製作節奏 = 定期更新` 時將變動數據抽至單一頂層 JSON 物件並預留可選 `%` 自動重算）。
-   - **每位 Builder 子代理必讀 6 項精準輸入**：① `brief.md` ＋ `fragments.md` 原話、② `styles/<selected>.md` ＋ `deck.css`、③ Gate 2b 定版 `slides/` 活範本 HTML、④ `references/visual-guidance.md` ＋ `references/motion-system.md`、⑤ 負責頁 `storyboard.yaml`（含 `slide_plan` 與條件式 `interaction`）、⑥ 對應 `references/recipes/*.md` 或 `references/modules/*.md`。
+   - **每位 Builder 子代理必讀 6 項精準輸入**：① `brief.md` ＋ `fragments.md` 原話、② `styles/common.md` ＋ `styles/<selected>.md` ＋ `deck.css`、③ Gate 2b 定版 `slides/` 活範本 HTML、④ `references/visual-guidance.md` ＋ `references/motion-system.md`、⑤ 負責頁 `storyboard.yaml`（含 `slide_plan` 與條件式 `interaction`）、⑥ 對應 `references/recipes/*.md` 或 `references/modules/*.md`。
 2. **組裝與純工程機械體檢**：
    ```bash
    python3 <skill>/scripts/lint.py decks/<name>/storyboard.yaml
@@ -117,7 +117,7 @@ decks/<name>/
 
 1. **透明導覽、同意才推進**：Round 0 亮全圖、進關先講目的與驗收點、未獲表單同意絕不跨關。
 2. **單一真相來源與去重契約**：章節（支援 `tabs: false`）、導航、`slide_plan`（含條件式 3 行 `interaction`）與 `notes` 只寫在 `storyboard.yaml` 一處；`brief.md` 只留 ~14 個承重欄位。
-3. **總結永遠不當主標題**：主標題只寫路標（≤12 字）且為全頁最大字；核心結論放副標或錨點。
+3. **總結永遠不當主標題**：主標題只寫路標（≤12 字）且為全頁最大的文字（圖裡的數字可以更大）；核心結論放副標或錨點。
 4. **自明視覺錨點、零腦補與對準海拔**：一般卡片 ≤2 層字、符合本頁海拔（技術達成→組織價值）與正式語氣、守零補丁自明（狀態色點嵌既有文字、優先承接使用者既有親筆摘要）；空白格與未定義符號嚴禁腦補；`limitations` 與補充口徑歸 `notes`/`appendix`。
 5. **全風格敘事動效「從容慢板」× 閱讀拍序**：描線／生長 `800–1,200ms`、群組交錯 `220–320ms`、因果演變舊態停頓 `0.6s`；`0-step` 自由畫布依閱讀順序切 **3–4 大拍（≥350–500ms）**展開禁同秒齊發；操控互動維持 `~200ms` 跟手、翻頁零鎖死可打斷。
 6. **`0-step` 與 `data-step` 正交判準**：`briefing`/`read` 預設 `0-step`；`talk`/`discuss` 凡單頁具 ≥3 個依序推導區塊即啟用 `data-step`（≤5 拍）。
@@ -138,7 +138,7 @@ decks/<name>/
 | `templates/pre-flight.md`、`scripts/fragments.py` | **Recon 子代理 ＆ 主代理 CLI**：分批隔離讀取附件（異常防雷、零腦補與條件色稿雙軌取色）；零重讀原子管理 `fragments.md` |
 | `references/content-shapes.md`、`references/presentation-rules.md` | **Scribe ＆ Builder 子代理**（Gate 1b／3）：7 類 `slide_plan.job`、`chapters[].tabs: false`、原則 #26 豁免與在地化 |
 | `references/visual-guidance.md`、`references/motion-system.md` | **Builder ＆ Critic 子代理**（Gate 2／3）：自明視覺編碼三律、視距階梯、`0-step` 閱讀拍序、從容慢板與品管清單 |
-| `styles/index.json`、`styles/color-system.md`、`styles/<id>.md` | **Builder 子代理**（Gate 2／3）：12 款風格庫、雙語意與面積配比規則、各風格雙密度 DNA |
+| `styles/index.json`、`styles/common.md`、`styles/color-system.md`、`styles/<id>.md` | **Builder 子代理**（Gate 2／3）：13 款風格庫（4 款就緒）、所有風格共用的規則、用色與面積配比、各風格的規則。說法不同時：風格檔 ＞ `common.md` ＞ 其他參考檔 |
 | `references/modules-catalog.md`、`references/modules/*.md`、`references/recipes/*.md` | **Builder 子代理按需**：僅在該頁需要特定互動／影音模組、風格原語或高工藝參考配方時讀取 |
 | `references/progress-report.md` | 定期多人進度回報與 PPTX 檢核（`check_reports.py`）時 |
 | `templates/{fragments.md,questionnaire.md,brief.md,storyboard.yaml,deck.css,image-upgrade.md}` | **Scribe ／ Builder 子代理**建立對應標準產出物時 |

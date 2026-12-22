@@ -1,6 +1,7 @@
 {
   "version": "5.0",
-  "note": "風格 × 動態一體化資料庫（v5.0）。完整保留 4 款已就緒（ready：workday／counsel／apple／illustration）＋ 8 款規劃中（planned）共 12 款風格架構，全部支援淺／深雙底、airy／structured 雙密度語法，並共享「全風格統一從容慢板」敘事動效基準（800–1200ms 描繪生長、220–320ms 群組交錯、~200ms 即時操控回應）。assemble.py 依實際用到的動態原語按需細粒度注入對應模組（未用到 0 KB）。",
+  "note": "風格 × 動態一體化資料庫（v5.0）。4 款已就緒（ready：workday／counsel／apple／illustration）＋ 9 款規劃中（planned，其中 ascii 規則已寫齊、只差動態模組）共 13 款。所有風格共用的規則在 styles/common.md，先讀它再讀各款風格檔；配色每份簡報都問。各款共享「全風格統一從容慢板」敘事動效基準（800–1200ms 描繪生長、220–320ms 群組交錯、~200ms 即時操控回應）。assemble.py 依實際用到的動態原語按需細粒度注入對應模組（未用到 0 KB）。",
+  "shared_rules": "styles/common.md",
   "motion_library": {
     "kits": {
       "motion-workday": {
@@ -68,9 +69,9 @@
       "default_mode": "light",
       "modes": ["light", "dark"],
       "stage_fit": ["briefing", "pitch"],
-      "best_for": ["週進度回報", "專案群總覽", "例會同步", "待決事項追蹤"],
+      "best_for": ["週進度回報", "專案群總覽", "部門 KPI", "例會同步", "待決事項追蹤", "一頁要放很多塊的內容"],
       "avoid_for": ["大型活動開場", "品牌形象影片"],
-      "signature": "現代便當格狀態卡＋雙語意色甘特與圓環進度＋掃讀式 A/B 拍板卡",
+      "signature": "便當格本身就是圖：格子大小與填色就是數字，單位畫得出來；一個主色、一個警示色，只有一處 A/B 拍板",
       "motion_dna": {
         "kit": "motion-workday",
         "personality": "從容俐落（Calm Snap）",
@@ -86,14 +87,14 @@
       "name": "顧問報告",
       "status": "ready",
       "spec": "styles/counsel.md",
-      "mood": ["溫潤理性", "畫廊秩序", "有說服力", "數據主導"],
+      "mood": ["精緻", "嚴謹", "有說服力", "數據主導"],
       "formality": "high",
       "default_mode": "light",
       "modes": ["light", "dark"],
       "stage_fit": ["briefing", "pitch"],
       "best_for": ["策略提案", "決策會議", "高階報告", "年度戰術成果", "商業比較", "前後成效對照"],
-      "avoid_for": ["慶典活動", "感性故事分享", "兒童或家庭日"],
-      "signature": "溫潤畫廊紙面層次、三階字重對比、比例圖表與收斂漏斗、雙語意主色分工（airy／structured 雙密度）",
+      "avoid_for": ["慶典活動", "感性故事分享", "兒童或家庭日", "一頁多區（改用 workday）"],
+      "signature": "一頁一張圖，整頁就是那張圖；圖和背景明暗相反、襯線大數字、一個深色配一個金屬色",
       "motion_dna": {
         "kit": "motion-counsel",
         "personality": "權威定焦（Editorial Weight）",
@@ -114,14 +115,14 @@
       "default_mode": "dark",
       "modes": ["dark", "light"],
       "stage_fit": ["pitch", "keynote"],
-      "best_for": ["產品與工具發表", "大會開場", "主題演講", "功能總覽", "成果揭曉"],
+      "best_for": ["產品與工具發表", "大會開場", "主題演講", "成果揭曉"],
       "avoid_for": ["密集多欄報表", "長篇細項表格", "多專案週進度表"],
-      "signature": "暗／亮舞台大留白、一頁一發光主視覺、漸層關鍵字、細線標註與便當格功能卡",
+      "signature": "暗場一個發光的主角，光就是進度；最大的字是產品名或成果數字，左右細線標註",
       "motion_dna": {
         "kit": "motion-apple",
         "personality": "電影舞台（Cinema Spring）",
         "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
-        "disney_focus": ["anticipation", "overshoot-settle", "follow-through"],
+        "disney_focus": ["anticipation", "slow-in-slow-out", "follow-through"],
         "signature_motions": ["split-mask", "spotlight-sweep", "depth-deck", "colorize-wipe"],
         "recommended_modules": ["media", "flow-carousel", "coverflow", "ambient-fx", "compare-slider"],
         "avoid_motions": ["status-table", "chat-replay"]
@@ -144,15 +145,37 @@
       ],
       "best_for": ["知識分享", "新人引導", "內部宣導", "科普", "活動流程", "故事型演講"],
       "avoid_for": ["密集財務報表", "嚴肅合規稽核"],
-      "signature": "全頁同源底材、物件說故事、A 全景環繞／B 內生題箋／C 內容住進場景，預設程式版＋可選 AI 升級插槽",
+      "signature": "全頁同源底材、物件說故事、A 全景環繞／B 內生題箋／C 內容住進場景，手繪先選媒材、8bit 變成遊戲畫面（這兩種全程程式畫），其餘畫風可選 AI 升級插槽",
       "motion_dna": {
         "kit": "motion-story",
         "personality": "手感敘事（Tactile Bounce）",
-        "easing": "cubic-bezier(0.34, 1.38, 0.64, 1)",
+        "easing": "cubic-bezier(0.24, 1.14, 0.42, 1)",
         "disney_focus": ["follow-through", "overshoot-settle", "arcs"],
         "signature_motions": ["popup-fold", "chat-replay"],
         "recommended_modules": ["flow-carousel", "linked-highlight", "coverflow"],
         "avoid_motions": ["code-stage", "data-stream"]
+      }
+    },
+    {
+      "id": "ascii",
+      "name": "ASCII 字元畫",
+      "status": "planned",
+      "spec": "styles/ascii.md",
+      "status_note": "規則已寫齊、兩張定案頁；算圖與粒子還是單頁專用程式，沒有抽成動態模組",
+      "mood": ["精密", "技術感", "活的"],
+      "formality": "medium",
+      "default_mode": "dark",
+      "modes": ["dark", "light"],
+      "stage_fit": ["pitch", "keynote"],
+      "best_for": ["實體產品說明", "技術流程", "系統怎麼運作", "工程團隊分享"],
+      "avoid_for": ["密集表格", "正式財報", "沒有東西可以畫的純文字頁"],
+      "signature": "字是墨點，用疏密堆出光影；換頁時同一批字流過去組成下一張圖",
+      "motion_dna": {
+        "kit": "planned(單頁專用程式)",
+        "personality": "粒子重組（Particle Morph）",
+        "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "signature_motions": [],
+        "avoid_motions": ["popup-fold", "chat-replay", "confetti-burst", "colorize-wipe", "status-table"]
       }
     },
     {

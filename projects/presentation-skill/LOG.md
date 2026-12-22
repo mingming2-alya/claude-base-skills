@@ -3002,3 +3002,19 @@
 - **做了什麼**：`CANDIDATES.md` O 節改成定案（順手把 N 節標題的舊狀態改對）；盤點風格檔：要動五份＝改四份（`workday`、`counsel`、`apple`、`illustration`，8bit 併在插畫裡）＋新建 `ascii.md`；`index.json` 目前沒有 ASCII。對照表與寫法寫在 `STATUS.md` 最上面。
 - **下一步**：改寫風格檔是另一種工作，照她「不同任務各自一個工作串」的偏好，在新工作串做；全部改完再一起給她看。
 - **同步的檔案**：`STATUS.md`、`LOG.md`、`CANDIDATES.md`。
+
+## 2026-12-22｜Phase D：五份風格檔改寫（全部改完一起給她看）
+
+- **做了什麼**：依 CANDIDATES E–O 節、LOG 的 ASCII 紀錄與十二張定案頁（六款各兩張）改寫。每條規則是「規則＋檢查＋證據」，證據分四級：她說、兩張、一張、還沒驗證。只屬於某一張的放在最後的「例子」。
+- **共用規則**：E5、F5、G5、H5、I5、J2、K4、M20、N14、N16、N21 收成 `styles/common.md`。
+- **核對出來的衝突與處理**：
+  - 顧問報告定案的深藍紫底（色相 282、彩度 0.076）會被 `oklch.py` 當成禁用的紫色 → 只對 `counsel` 放行深的藍紫，亮紫仍然擋。`oklch.py` 另外補上 `ascii` 的底色範圍。
+  - 「標題是全頁最大的字」跟揭曉頁、瀑布、KPI 頁不合 → 改成標題是最大的文字，圖裡的數字可以更大（`SKILL.md`、`presentation-rules.md`）。
+  - 「亮底至少 75% 淺色」跟顧問報告不合 → 算底不算圖（`color-system.md`、`visual-guidance.md`）。
+  - 整頁 `steps()` 禁令跟 8bit 不合 → 列例外（`motion-system.md`）。
+  - `bento-causal.md` 的圓環與左右欄是舊的日常工作款 → 檔頭加註。
+  - `index.json` 插畫的緩動曲線跟 `illustration.md` 不一致 → 以風格檔為準。`samples.md` 的舊描述更新，Builder 必讀加上 `common.md`。
+- **定案頁真實字級**：用真的 Chrome 量，寫進各檔字級表；較早的頁面還有 18–22px，檔裡註明不要照抄。
+- **檢查**：九組示範配色跑 `oklch.py` 通過、亮紫仍被擋；`v48-regression` 用新版重組與 `check.mjs` 通過；風格檔提到的動態原語與參考實作都存在。過程中 `oklch.py` 改壞一處（直接給色碼的用法會當掉），已修好重測。
+- **沒有做的**：沒有用新風格檔從頭做一份簡報；`deck-architect.skill` 沒有重新打包；`style-library.html` 沒換。
+- **同步的檔案**：`STATUS.md`、`LOG.md`、`CANDIDATES.md`、`outputs/deck-architect/`、`outputs/style-taxonomy/review/build.py`。

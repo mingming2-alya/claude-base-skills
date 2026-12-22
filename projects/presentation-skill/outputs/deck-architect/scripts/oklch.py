@@ -89,16 +89,20 @@ def hue_diff(h1, h2):
     return min(d, 360.0 - d)
 
 
-def is_purple(h):
-    _, C, H = oklch(h)
+def is_purple(h, style=None):
+    L, C, H = oklch(h)
+    # counsel only: the user-specified deep indigo (see styles/counsel.md) is not an "AI purple".
+    if (style or "").strip().lower() == "counsel" and L <= 0.40 and H <= 290.0:
+        return False
     return C >= 0.04 and 280.0 <= H <= 335.0
 
 
 STYLE_BG_BANDS = {
     "workday": {"light": (0.91, 0.98, 0.025), "dark": (0.14, 0.25, 0.03)},
-    "counsel": {"light": (0.92, 0.97, 0.02), "dark": (0.16, 0.26, 0.025)},
+    "counsel": {"light": (0.92, 0.99, 0.02), "dark": (0.16, 0.26, 0.085)},
     "apple": {"light": (0.90, 0.985, 0.018), "dark": (0.11, 0.20, 0.018)},
     "illustration": {"light": (0.85, 0.97, 0.055), "dark": (0.19, 0.35, 0.065)},
+    "ascii": {"light": (0.92, 0.98, 0.02), "dark": (0.12, 0.20, 0.015)},
 }
 
 
@@ -112,7 +116,7 @@ def check_palette(bg, focuses, alert=None, min_contrast=3.0, bg2=None, style=Non
     bg_L, bg_C, bg_H = oklch(bg)
     if is_near_pure_bw(bg):
         issues.append(f"底色 {bg}（L {bg_L:.3f}, C {bg_C:.3f}）過於接近純白或純黑，請改用帶微妙色溫的底色。")
-    if is_purple(bg):
+    if is_purple(bg, style):
         issues.append(f"底色 {bg} 落在禁止的紫色帶（H {bg_H:.1f} ∈ 280–335，C {bg_C:.3f}）。")
 
     if bg2:
@@ -120,7 +124,7 @@ def check_palette(bg, focuses, alert=None, min_contrast=3.0, bg2=None, style=Non
         print(f"  次底 {bg2:9s}  L {b2_L:.3f}  C {b2_C:.3f}  H {b2_H:5.1f}")
         if is_near_pure_bw(bg2):
             issues.append(f"次底 {bg2}（L {b2_L:.3f}, C {b2_C:.3f}）過於接近純白或純黑。")
-        if is_purple(bg2):
+        if is_purple(bg2, style):
             issues.append(f"次底 {bg2} 落在禁止的紫色帶（H {b2_H:.1f} ∈ 280–335，C {b2_C:.3f}）。")
 
     if style:
@@ -138,7 +142,7 @@ def check_palette(bg, focuses, alert=None, min_contrast=3.0, bg2=None, style=Non
         aL, aC, aH = oklch(alert)
         acr = contrast(alert, bg)
         print(f"  警示 {alert:9s}  L {aL:.3f}  C {aC:.3f}  H {aH:5.1f}  對底色 {acr:.2f}:1")
-        if is_purple(alert):
+        if is_purple(alert, style):
             issues.append(f"警示色 {alert} 落在禁止的紫色帶（H {aH:.1f} ∈ 280–335，C {aC:.3f}）。")
         if acr < min_contrast:
             issues.append(f"警示色 {alert} 對底色 {bg} 對比僅 {acr:.2f}:1（需 >= {min_contrast:.1f}:1）。")
@@ -151,7 +155,7 @@ def check_palette(bg, focuses, alert=None, min_contrast=3.0, bg2=None, style=Non
         print(f"  {c:9s}  L {L:.3f}  C {C:.3f}  H {H:5.1f}  對底色 {cr:.2f}:1")
         if cr < min_contrast:
             issues.append(f"焦點色 {c} 對底色 {bg} 對比僅 {cr:.2f}:1（需 >= {min_contrast:.1f}:1）。")
-        if is_purple(c):
+        if is_purple(c, style):
             issues.append(f"焦點色 {c} 落在禁止的紫色帶（H {H:.1f} ∈ 280–335，C {C:.3f}）。")
         if alert and C > 0.025:
             _, _, ah = oklch(alert)
