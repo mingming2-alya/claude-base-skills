@@ -3027,3 +3027,9 @@
 - **其他**：`contexts.md` 週報推薦改掉還沒驗證的淺色 Apple；`SKILL.md` 升 v5.4.0；各風格檔指到圖鑑。
 - **打包**：`deck-architect.skill` 89 檔，解壓後與原始碼逐檔一致；用解壓出來的版本重跑 `v48-regression` 通過。
 - **同步的檔案**：`STATUS.md`、`LOG.md`、`outputs/deck-architect/`、`outputs/deck-architect.skill`、`outputs/style-taxonomy/library/`。
+
+## 2026-12-22｜驗證簡報的題目（表單）
+
+- **使用者的決定**：題目是把她自己做的產品寫成一頁作品集（她自己填的，不是選項）；內容「我提供真的資料」；頁數「看主題怎麼適合」；開新對話做。
+- **模型發現的事**：這個 repo 是公開的，她的產品 repo 是私人的，所以真資料與成品先不進 repo，問過她才放（規則一的例外，寫在 STATUS）。
+- **同步的檔案**：`STATUS.md`、`LOG.md`。
