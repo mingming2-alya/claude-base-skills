@@ -1,6 +1,6 @@
 # 狀態：presentation-skill（deck-architect）
 
-> **最新接手點（2026-12-22｜Phase D：五份風格檔改寫完成，等她一起看）**：`styles/` 的 `workday.md`、`counsel.md`、`apple.md` 重寫，`illustration.md` 加手繪（第 6 節）與 8bit（第 7 節），新建 `ascii.md`；共用規則收成 `styles/common.md`（17 條＋交出前檢查＋跟其他檔說法不同時的對照表）。審閱頁是單獨的 artifact「五份風格檔改寫」（產生程式 `outputs/style-taxonomy/review/build.py`，直接讀 repo 裡的檔案）。
+> **最新接手點（2026-12-22｜Phase D：五份風格檔改寫完成，等她一起看）**：`styles/` 的 `workday.md`、`counsel.md`、`apple.md` 重寫，`illustration.md` 加手繪（第 6 節）與 8bit（第 7 節），新建 `ascii.md`；共用規則收成 `styles/common.md`（17 條＋交出前檢查＋跟其他檔說法不同時的對照表）。審閱頁是單獨的 artifact「五份風格檔改寫」（a4d72619-4bfb-4522-95b1-b37b64bc7be5，版本 1797898640-3363；產生程式 `outputs/style-taxonomy/review/build.py`，直接讀 repo 裡的檔案）。
 > **模型先決定、等她看過才算數的四件事**：① 一頁多格一律推薦 `workday`，Apple 的便當格總覽標還沒驗證（G4 說改檔前要決定）；② ASCII 在 `index.json` 標 `planned`（照她 12-10 聽過的寫法），`lint.py` 選它會出警告；③ `oklch.py` 只對 `counsel` 放行深邃藍紫（`L ≤ 0.40`、色相 ≤ 290），不然她定案的配色會被擋；④ 規則衝突時的順序是 風格檔 ＞ `common.md` ＞ 其他參考檔。
 > **還沒做**：`deck-architect.skill` 沒有重新打包（等她看過）；`assets/style-library.html` 的 01–03 號示範還是舊樣子，Gate 1b 會給使用者選看，要換；`references/contexts.md` 的「週報」仍列 `apple (light)`，淺色舞台還沒驗證；定案頁沒有收進技能包；還沒有用新風格檔從頭做過一份簡報，規則夠不夠用要那時才知道。
 > **交接**：她說可以 → 重新打包 → 換掉 `style-library.html` 的舊示範 → 用新風格檔做一份真的簡報驗證。她要改 → 改 `styles/` 對應的檔案，跑 `review/build.py` 更新審閱頁。
