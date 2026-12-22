@@ -2995,3 +2995,10 @@
 - **檢查**：最小字 30px；四邊約 72px；字不重疊、不超出格子；白字對鈷藍最低 4.09:1（都是 30px 以上的大字）、橘底深字 7.21:1；只動 transform 與 opacity，沒有 both/forwards；換到一半折返、第二頁按播放、播到一半換頁都回到正確畫面。順暢度：原速播放與換頁每秒 60 格（日常工作款招牌頁同環境 54／53）；降速 4 倍播放 28–34（招牌頁 38）、換頁 52–55（49）。
 - **沒驗證的**：iPhone 的 Safari。
 - **同步的檔案**：`STATUS.md`、`LOG.md`、`CANDIDATES.md`（O 節）、`trials/`（`gen_kp.py`、`kp.html`、`kpcheck.py`、`build.py`、`index.html`、五張 `workday-verify-v1-*.jpg`）。artifact 版本 1797861158-50a1。
+
+## 2026-12-22｜日常工作款驗證頁定案，六張驗證頁全部完成
+
+- **她的回覆**：看過第一版回「可以」→ 定案，沒有要改的地方。
+- **做了什麼**：`CANDIDATES.md` O 節改成定案（順手把 N 節標題的舊狀態改對）；盤點風格檔：要動五份＝改四份（`workday`、`counsel`、`apple`、`illustration`，8bit 併在插畫裡）＋新建 `ascii.md`；`index.json` 目前沒有 ASCII。對照表與寫法寫在 `STATUS.md` 最上面。
+- **下一步**：改寫風格檔是另一種工作，照她「不同任務各自一個工作串」的偏好，在新工作串做；全部改完再一起給她看。
+- **同步的檔案**：`STATUS.md`、`LOG.md`、`CANDIDATES.md`。
