@@ -1,0 +1,8 @@
+
+/* 版面共用。不用改。 */
+:root { --accent-soft: var(--light-accent-soft); --alert: var(--light-alert); --alert-soft: var(--light-alert-soft);
+  --enter-easing: cubic-bezier(0.22, 1, 0.36, 1); --stagger-base: 220; --morph-ms: 780; }
+.slide.canvas { padding: 72px 96px; display: flex; flex-direction: column; gap: 44px; }
+.hd { display: flex; flex-direction: column; gap: 12px; }
+h2.title { font: 700 72px/1.15 var(--font-display); color: var(--fg); }
+p.sub { font: 500 38px/1.4 var(--font-body); color: var(--fg-2); }

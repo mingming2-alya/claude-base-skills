@@ -18,6 +18,9 @@ import argparse
 import re
 import sys
 from pathlib import Path
+if sys.platform == "win32":  # Windows (cp950) garbles Chinese output when it is piped to an agent
+    for _s in (sys.stdout, sys.stderr):
+        getattr(_s, "reconfigure", lambda **_: None)(encoding="utf-8", errors="replace")
 
 try:
     from pptx import Presentation

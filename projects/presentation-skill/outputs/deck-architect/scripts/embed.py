@@ -87,10 +87,11 @@ def _npm_package(family):
     dest = CACHE / "npm" / slug
     if (dest / "package" / "package.json").is_file():
         return dest / "package"
-    if not shutil.which("npm"):
+    npm = shutil.which("npm")     # npm.cmd on Windows: must be called by its full path
+    if not npm:
         raise RuntimeError("這台機器沒有 npm")
     with tempfile.TemporaryDirectory() as tmp:
-        r = subprocess.run(["npm", "pack", f"@fontsource/{slug}", "--silent", "--pack-destination", tmp],
+        r = subprocess.run([npm, "pack", f"@fontsource/{slug}", "--silent", "--pack-destination", tmp],
                            capture_output=True, text=True, timeout=300, cwd=tmp)
         tgz = next(Path(tmp).glob("*.tgz"), None)
         if r.returncode or tgz is None:

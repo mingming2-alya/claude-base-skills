@@ -1,0 +1,32 @@
+<style>
+.wrap { flex: 1; display: grid; grid-template-columns: 1fr 380px; gap: 72px; align-items: end; }
+.days { display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; align-items: end; border-bottom: 3px solid var(--fg-2); position: relative; margin-bottom: 64px; }
+.d { position: relative; display: flex; flex-direction: column; align-items: stretch; }
+.d .n { font: 700 64px/1 var(--font-number); letter-spacing: -.03em; color: var(--fg); text-align: center; margin-bottom: 14px; }
+.d .bar { background: linear-gradient(var(--accent), var(--accent-text)); border-radius: 14px 14px 0 0; overflow: hidden; }
+.d .open { display: block; background: var(--alert); }
+.d .w { position: absolute; top: calc(100% + 16px); left: 0; right: 0; text-align: center; font: 500 34px/1.2 var(--font-body); color: var(--fg-2); }
+.sum { display: grid; gap: 34px; margin-bottom: 64px; }
+.sum b { display: block; font: 700 112px/1 var(--font-number); letter-spacing: -.04em; color: var(--accent-text); }
+.sum .r b { color: var(--alert); }
+.sum span { font: 500 36px/1.3 var(--font-body); color: var(--fg-2); }
+</style>
+<section class="slide canvas" data-surface="light">
+  <header class="hd">
+    <h2 class="title" data-role="title">本週工單</h2>
+    <p class="sub" data-role="summary">來了 1,240 件，還有 60 件沒結案，週一最多</p>
+  </header>
+  <div class="wrap">
+    <div class="days">
+    <div class="d"><span class="n">310</span><div class="bar" style="height:620px" data-grow="y"><i class="open" style="height:30px"></i></div><span class="w">週一</span></div>
+    <div class="d"><span class="n">265</span><div class="bar" style="height:530px" data-grow="y"><i class="open" style="height:30px"></i></div><span class="w">週二</span></div>
+    <div class="d"><span class="n">240</span><div class="bar" style="height:480px" data-grow="y"><i class="open" style="height:10px"></i></div><span class="w">週三</span></div>
+    <div class="d"><span class="n">225</span><div class="bar" style="height:450px" data-grow="y"><i class="open" style="height:20px"></i></div><span class="w">週四</span></div>
+    <div class="d"><span class="n">200</span><div class="bar" style="height:400px" data-grow="y"><i class="open" style="height:30px"></i></div><span class="w">週五</span></div>
+    </div>
+    <div class="sum">
+      <div><b data-count>1,180</b><span>件已結案</span></div>
+      <div class="r"><b data-count>60</b><span>件還沒結案</span></div>
+    </div>
+  </div>
+</section>

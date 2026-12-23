@@ -1,0 +1,54 @@
+# 示範簡報，內容全部虛構
+meta:
+  title: 客服部週報
+  delivery: discuss
+  stage_mode: briefing
+  format: section
+  style: workday
+  mode: light
+  nav_mode: divider-only
+  toc: none
+  min_font: 28
+  lang: zh-Hant
+structure:
+  start: 主管不知道哪個專案落後
+  destination: 決定機器人專案要加人還是延期
+  axis: importance
+  direction: 全部專案 → 本週工單 → 要決定的事
+constraints:
+  must_include: [62%, "1,240", 9/12, 9/26]
+chapters:
+  - {id: week, label: 本週, tabs: false}
+  - {id: next, label: 要決定的事}
+slides:
+  - chapter: week
+    file: slides/01-projects.html
+    title: 四個專案的進度
+    layout: free
+    signature: true
+    slide_plan:
+      job: triage
+      reveal: 0-step
+      zones: ["1 頁首：標題與結論", "2 四格：每格一個專案，填色就是進度"]
+      visual_encoding: 整格就是一條進度，直線是今天該到的位置，落後的那一段補警示色
+      anchors: [客服機器人 62%, 退貨流程 88%, 知識庫 45%, 電話轉接 55%]
+  - chapter: week
+    file: slides/02-tickets.html
+    title: 本週工單
+    layout: free
+    slide_plan:
+      job: magnitude
+      reveal: 0-step
+      zones: ["1 頁首：標題與結論", "2 五天：柱高是來件數，頂端是沒結案的"]
+      visual_encoding: 每天一柱，高度照來件數等比，沒結案的那一段用警示色
+      anchors: ["1,240 件", "1,180 件", 60 件]
+  - chapter: next
+    file: slides/03-decision.html
+    title: 機器人專案的兩個做法
+    layout: free
+    slide_plan:
+      job: delta
+      reveal: 0-step
+      zones: ["1 頁首：標題與結論", "2 六週的格子：兩個做法各一列"]
+      visual_encoding: 一格是一週，做法 A 前兩週多一個人，做法 B 多兩格
+      anchors: [A 加 1 人兩週, B 延兩週]

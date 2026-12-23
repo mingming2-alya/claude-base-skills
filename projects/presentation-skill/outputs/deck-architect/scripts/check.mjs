@@ -23,6 +23,7 @@
 import { createRequire } from 'module';
 import { spawn, execFileSync } from 'child_process';
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import { pathToFileURL } from 'url';
 
@@ -49,6 +50,10 @@ function findChromium() {
     '/usr/bin/google-chrome',
     '/usr/bin/chromium-browser',
     '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+    // Windows: Chrome first, then Edge, which every Windows 10/11 machine already has.
+    ...[process.env.PROGRAMFILES, process.env['PROGRAMFILES(X86)'], process.env.LOCALAPPDATA].filter(Boolean)
+      .flatMap(d => [path.join(d, 'Google/Chrome/Application/chrome.exe'), path.join(d, 'Microsoft/Edge/Application/msedge.exe')])
+      .sort((a, b) => /msedge/.test(a) - /msedge/.test(b)),
   ].filter(Boolean);
   for (const p of candidates) {
     if (fs.existsSync(p)) return p;
@@ -65,6 +70,7 @@ async function createPlaywrightDriver() {
   }
   const opts = {};
   if (process.env.CHROMIUM_PATH) opts.executablePath = process.env.CHROMIUM_PATH;
+  else if (!fs.existsSync(chromium.executablePath()) && findChromium()) opts.executablePath = findChromium();   // package installed, its browser not downloaded
   if (process.env.HTTPS_PROXY) opts.proxy = { server: process.env.HTTPS_PROXY };
   const browser = await chromium.launch(opts);
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
@@ -125,15 +131,21 @@ async function createPlaywrightDriver() {
 async function createCdpDriver() {
   const bin = findChromium();
   if (!bin) {
-    throw new Error('找不到 Playwright 也找不到系統 Chromium（請設定 CHROMIUM_PATH 或安裝 playwright）。');
+    throw new Error('找不到 Playwright，也找不到 Chrome 或 Edge（請把瀏覽器執行檔的完整路徑設成 CHROMIUM_PATH，或安裝 playwright）。');
   }
+  // Own profile folder: without it an already open Chrome/Edge swallows the launch, and recent versions refuse the debugging port.
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'deck-check-'));
   const args = [
     '--headless=new',
+    `--user-data-dir=${profile}`,
+    '--no-first-run',
+    '--no-default-browser-check',
     '--remote-debugging-port=0',
     '--no-sandbox',
     '--disable-gpu',
     '--disable-dev-shm-usage',
     '--disable-background-networking',
+    '--disable-component-update',
     '--hide-scrollbars',
     '--window-size=1920,1080',
     '--force-device-scale-factor=1',
@@ -143,15 +155,24 @@ async function createCdpDriver() {
   args.push('about:blank');
 
   const proc = spawn(bin, args, { stdio: ['ignore', 'pipe', 'pipe'] });
+  // The address comes from stderr, or from the DevToolsActivePort file when a Windows launcher hides stderr.
   const wsUrl = await new Promise((resolve, reject) => {
-    let buf = '';
-    const timer = setTimeout(() => reject(new Error('啟動 Chromium 逾時：\n' + buf)), 15000);
-    proc.stderr.on('data', chunk => {
-      buf += chunk.toString();
+    let buf = '', exited = null;
+    const t0 = Date.now(), portFile = path.join(profile, 'DevToolsActivePort');
+    const done = (fn, v) => { clearInterval(timer); fn(v); };
+    const timer = setInterval(() => {
       const m = buf.match(/DevTools listening on (ws:\/\/[^\s]+)/);
-      if (m) { clearTimeout(timer); resolve(m[1]); }
-    });
-    proc.on('exit', code => { clearTimeout(timer); reject(new Error(`Chromium 意外結束 (${code})：\n` + buf)); });
+      if (m) return done(resolve, m[1]);
+      try {
+        const [port, wsPath] = fs.readFileSync(portFile, 'utf8').trim().split(/\r?\n/);
+        if (port && wsPath) return done(resolve, `ws://127.0.0.1:${port}${wsPath}`);
+      } catch { /* not written yet */ }
+      if (exited && Date.now() - exited.at > 4000) return done(reject, new Error(`瀏覽器意外結束 (${exited.code})：${bin}\n` + buf));
+      if (Date.now() - t0 > 30000) return done(reject, new Error(`啟動瀏覽器逾時：${bin}\n` + buf));
+    }, 60);
+    proc.stderr.on('data', chunk => { buf += chunk.toString(); });
+    proc.on('error', e => done(reject, new Error(`瀏覽器打不開：${bin}\n${e.message}`)));
+    proc.on('exit', code => { exited = { code, at: Date.now() }; });
   });
 
   // Open a page target via DevTools HTTP endpoint
@@ -280,8 +301,12 @@ async function createCdpDriver() {
       await send('Emulation.setEmulatedMedia', { media: 'screen' });
     },
     async close() {
+      const gone = new Promise(res => { if (proc.exitCode !== null) res(); else proc.once('exit', res); });
+      await Promise.race([send('Browser.close').catch(() => {}), sleep(2000)]);
       try { ws.close(); } catch {}
+      await Promise.race([gone, sleep(2000)]);
       try { proc.kill('SIGTERM'); } catch {}
+      try { fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch { /* temp folder, harmless */ }
     },
   };
 }
@@ -294,7 +319,11 @@ function loadDeckConfig(filePath, argv = []) {
   if (fs.existsSync(sb)) {
     const py = "import sys,json,yaml\nd=yaml.safe_load(open(sys.argv[1],encoding='utf-8')) or {}\nm=d.get('meta') or {}\nc=d.get('constraints') or {}\nprint(json.dumps({'min_font':m.get('min_font'),'forbidden':[str(x).strip() for x in (c.get('forbidden') or []) if str(x).strip()]}))";
     try {
-      const j = JSON.parse(execFileSync('python3', ['-c', py, sb], { encoding: 'utf8', timeout: 15000, stdio: ['ignore', 'pipe', 'ignore'] }));
+      let raw = '';   // Windows has no real python3 (often just a Store shortcut that fails)
+      for (const cmd of process.platform === 'win32' ? ['python', 'py', 'python3'] : ['python3', 'python']) {
+        try { raw = execFileSync(cmd, ['-c', py, sb], { encoding: 'utf8', timeout: 15000, stdio: ['ignore', 'pipe', 'ignore'] }); break; } catch { /* next */ }
+      }
+      const j = JSON.parse(raw);
       const mf = Number(j.min_font);
       if (Number.isFinite(mf) && mf >= 12 && mf <= 96) { cfg.minFont = mf; cfg.minFontFrom = 'meta.min_font'; }
       if (Array.isArray(j.forbidden) && j.forbidden.length) { cfg.forbidden = j.forbidden; cfg.forbiddenFrom = 'constraints.forbidden'; }

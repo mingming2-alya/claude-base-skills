@@ -1,0 +1,26 @@
+<style>
+.grid { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 28px; }
+.p { position: relative; overflow: hidden; border-radius: 24px; background: var(--bg-2); border: 1px solid var(--line-2); box-shadow: 0 18px 40px -26px rgba(20, 30, 40, .35); }
+.p i { position: absolute; top: 0; bottom: 0; }
+.p .done { left: 0; background: var(--accent-soft); border-right: 6px solid var(--accent); }
+.p .late { background: var(--alert-soft); }
+.p .due { width: 0; border-left: 4px dashed var(--fg-3); }
+.p .t { position: absolute; left: 40px; top: 32px; right: 40px; }
+.p h3 { font: 700 42px/1.2 var(--font-body); color: var(--fg); }
+.p .t p { font: 500 32px/1.35 var(--font-body); color: var(--fg-2); margin-top: 6px; }
+.p.bad .t p { color: var(--alert); font-weight: 700; }
+.p b { position: absolute; left: 40px; bottom: 20px; font: 700 124px/1 var(--font-number); letter-spacing: -.04em; color: var(--fg); }
+.p b small { font-size: .5em; letter-spacing: 0; }
+</style>
+<section class="slide canvas" data-surface="light">
+  <header class="hd">
+    <h2 class="title" data-role="title">四個專案的進度</h2>
+    <p class="sub" data-role="summary">只有客服機器人落後 8 個百分點，虛線是今天該到的位置</p>
+  </header>
+  <div class="grid" data-stagger="240">
+    <article class="p bad"><i class="done" style="width:62%" data-grow="x-left"></i><i class="late" style="left:62%;width:8%"></i><i class="due" style="left:70%"></i><div class="t"><h3>客服機器人</h3><p>落後，標註人力不足</p></div><b>62<small>%</small></b></article>
+    <article class="p"><i class="done" style="width:88%" data-grow="x-left"></i><i class="due" style="left:80%"></i><div class="t"><h3>退貨流程簡化</h3><p>下週試辦</p></div><b>88<small>%</small></b></article>
+    <article class="p"><i class="done" style="width:45%" data-grow="x-left"></i><i class="due" style="left:45%"></i><div class="t"><h3>知識庫整理</h3><p>已收 180 篇</p></div><b>45<small>%</small></b></article>
+    <article class="p"><i class="done" style="width:55%" data-grow="x-left"></i><i class="due" style="left:50%"></i><div class="t"><h3>電話轉接改版</h3><p>需求已確認</p></div><b>55<small>%</small></b></article>
+  </div>
+</section>

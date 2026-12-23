@@ -1,0 +1,28 @@
+<style>
+.sh { position: absolute; left: 0; right: 0; bottom: 190px; display: grid; grid-template-columns: repeat(4, 1fr); align-items: end; }
+.y { position: relative; background: linear-gradient(#2B4D7A, var(--accent)); border-top: 4px solid var(--accent-2); }
+.y b { position: absolute; left: 96px; top: 34px; font: 700 128px/1 var(--font-display); color: var(--accent-ink); }
+.y + .y b { left: 48px; }
+.goal { background: repeating-linear-gradient(135deg, rgba(31,58,95,.32) 0 3px, transparent 3px 16px); }
+.goal b { color: var(--accent); top: 28px; }
+.lab { position: absolute; left: 0; right: 0; bottom: 60px; display: grid; grid-template-columns: repeat(4, 1fr); }
+.lab div { padding-left: 48px; } .lab div:first-child { padding-left: 96px; }
+.lab b { display: block; font: 700 40px/1.2 var(--font-display); color: var(--fg); }
+.lab span { font: 500 34px/1.35 var(--font-body); color: var(--fg-2); }
+.hd2 { position: absolute; right: 96px; top: 72px; text-align: right; }
+.src { position: absolute; right: 96px; top: 250px; font: 400 28px/1.3 var(--font-body); color: var(--fg-3); }
+</style>
+<section class="slide canvas" data-surface="light">
+  <header class="hd2">
+    <h2 class="title" data-role="title">每件客服的處理時間</h2>
+    <p class="sub" data-role="summary">三年少了 28 分鐘，明年目標 15 分鐘</p>
+  </header>
+  <p class="src">來源：客服系統，每年平均（分鐘）</p>
+  <div class="sh">
+    <div class="y " style="height:624px" data-grow="y"><b>52</b></div>
+    <div class="y " style="height:456px" data-grow="y"><b>38</b></div>
+    <div class="y " style="height:288px" data-grow="y"><b>24</b></div>
+    <div class="y goal" style="height:180px" data-grow="y"><b>15</b></div>
+  </div>
+  <div class="lab"><div><b>2023</b><span>起點</span></div><div><b>2024</b><span>知識庫上線</span></div><div><b>2025</b><span>機器人先分類</span></div><div><b>2026 目標</b><span>自動填單</span></div></div>
+</section>

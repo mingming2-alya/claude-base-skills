@@ -19,6 +19,9 @@ Hybrid Thin-Shell + High-Freedom Canvas model:
 """
 import sys
 sys.dont_write_bytecode = True
+if sys.platform == "win32":  # Windows (cp950) garbles Chinese output when it is piped to an agent
+    for _s in (sys.stdout, sys.stderr):
+        getattr(_s, "reconfigure", lambda **_: None)(encoding="utf-8", errors="replace")
 import argparse
 import base64
 import html

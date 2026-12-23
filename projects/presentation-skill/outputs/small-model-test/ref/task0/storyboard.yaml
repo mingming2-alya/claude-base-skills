@@ -1,0 +1,48 @@
+# 把所有【填】換成 content.md 裡的內容。其他字不要動，縮排不要動。
+meta:
+  title: 茶水間改造提案
+  subtitle: 同意 6 萬元，讓中午不用排隊
+  delivery: discuss
+  stage_mode: briefing
+  style: workday
+  mode: light
+  nav_mode: divider-only
+  toc: none
+  lang: zh-Hant
+structure:
+  start: 主管不知道中午排隊有多久
+  destination: 同意預算
+  axis: causal
+  direction: 問題 → 做法 → 要決定的事
+chapters:
+  - {id: now, label: 現在的問題}
+  - {id: plan, label: 怎麼做}
+slides:
+  - type: cover
+  - chapter: now
+    title: 中午的排隊時間
+    layout: number
+    value: 12 分鐘
+    label: 中午尖峰要排隊的時間
+  - chapter: now
+    title: 改造前後
+    layout: compare
+    left:
+      heading: 現在
+      items: [1 台微波爐, 排隊 12 分鐘]
+    right:
+      heading: 改造後
+      items: [3 台微波爐, 排隊剩 4 分鐘]
+  - chapter: plan
+    title: 施工步驟
+    layout: steps
+    items:
+      - {label: 量尺寸, detail: 一天}
+      - {label: 裝電源, detail: 一天}
+      - {label: 放機器, detail: 一天}
+  - chapter: plan
+    title: 要決定的事
+    layout: bullets
+    items:
+      - 同意 6 萬元預算
+      - 選週六施工，不影響上班

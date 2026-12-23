@@ -1,0 +1,20 @@
+# 不用改這個檔
+meta:
+  title: 八月教育訓練
+  delivery: discuss
+  stage_mode: briefing
+  format: section
+  style: workday
+  mode: light
+  nav_mode: divider-only
+  toc: none
+  min_font: 28
+  lang: zh-Hant
+structure: {start: 主管不知道哪個部門還沒上完課, destination: 決定客服部怎麼補課, axis: importance, direction: 全部 → 最落後的部門}
+chapters:
+  - {id: train, label: 訓練}
+slides:
+  - chapter: train
+    file: slides/01-training.html
+    title: 八月教育訓練
+    layout: free

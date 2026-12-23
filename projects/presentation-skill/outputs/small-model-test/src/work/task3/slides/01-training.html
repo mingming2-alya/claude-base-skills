@@ -1,0 +1,23 @@
+<style>
+.row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+.card { background: #fff; border: 2px solid #999; border-radius: 8px; padding: 16px; box-shadow: 0 4px 12px rgba(0,0,0,.3); }
+.card h3 { font-size: 24px; }
+.card p { font-size: 18px; line-height: 1.5; }
+.tag { display: inline-block; font-size: 16px; padding: 2px 10px; border-radius: 99px; background: #2F7D5B; color: #fff; }
+.tag.bad { background: #B8492F; }
+.note { font-size: 18px; margin-top: 20px; line-height: 1.7; }
+</style>
+<section class="slide canvas" data-surface="light">
+  <header class="hd">
+    <h2 class="title" data-role="title">整體完成率已達 80%，但客服部仍需加強才能在月底達標</h2>
+    <p class="sub" data-role="summary">八月教育訓練應訓 100 人，已完成 80 人，完成率 80%，尚有 20 人未完成</p>
+  </header>
+  <div class="row">
+    <div class="card"><h3>業務部</h3><span class="tag">正常</span><p>應訓人數：24 人</p><p>已完成人數：21 人</p><p>未完成人數：3 人</p><p>說明：業務部大部分同仁已完成訓練。</p></div>
+    <div class="card"><h3>客服部</h3><span class="tag bad">落後</span><p>應訓人數：40 人</p><p>已完成人數：26 人</p><p>未完成人數：14 人</p><p>說明：客服部因為輪班的關係，未完成人數最多。</p></div>
+    <div class="card"><h3>倉管部</h3><span class="tag">完成</span><p>應訓人數：18 人</p><p>已完成人數：18 人</p><p>未完成人數：0 人</p><p>說明：倉管部已全部完成訓練。</p></div>
+    <div class="card"><h3>財務部</h3><span class="tag">正常</span><p>應訓人數：8 人</p><p>已完成人數：7 人</p><p>未完成人數：1 人</p><p>說明：財務部只剩 1 人。</p></div>
+    <div class="card"><h3>資訊部</h3><span class="tag">正常</span><p>應訓人數：10 人</p><p>已完成人數：8 人</p><p>未完成人數：2 人</p><p>說明：資訊部只剩 2 人。</p></div>
+  </div>
+  <div class="note">備註：綠色代表正常或完成，紅色代表落後。應訓人數共 100 人，已完成 80 人，完成率 80%。未完成的 20 人當中，客服部佔 14 人，是未完成人數最多的部門。建議：客服部加開兩場晚班課，讓輪班的同仁可以參加。</div>
+</section>

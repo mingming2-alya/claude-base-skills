@@ -13,6 +13,9 @@ three candidates, 30s logic chain, subtraction list, number check). Quality is j
 """
 import sys
 sys.dont_write_bytecode = True
+if sys.platform == "win32":  # Windows (cp950) garbles Chinese output when it is piped to an agent
+    for _s in (sys.stdout, sys.stderr):
+        getattr(_s, "reconfigure", lambda **_: None)(encoding="utf-8", errors="replace")
 import html as _html
 import json
 import re
@@ -277,7 +280,8 @@ def lint(data, base_dir=None, only=None):
     unlisted_ch = [c for c in chapters if isinstance(c, dict) and c.get("unlisted")]
     ids = [c.get("id") for c in chapters if isinstance(c, dict)]
     listed_labels = [str(c.get("label") or "") for c in listed]
-    if len(listed) < 2:
+    # format: section = a few pages that go into a bigger deck (or one page being redone): one chapter is fine
+    if len(listed) < (1 if (data.get("meta") or {}).get("format") == "section" else 2):
         E("chapters", f"只有 {len(listed)} 個公開章節。架構至少要 2 個停靠點；只有一章代表還沒有架構。")
     if len(listed) > 4:
         W("chapters", f"有 {len(listed)} 個公開章節，超過常見的 4 章上限。建議優先檢查能否合併相鄰章節；若主題確需 5 章以上，請確認視覺目錄與導航仍不擁擠。")

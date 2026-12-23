@@ -1,0 +1,14 @@
+
+/* 顏色：象牙紙、深藍、沙金。不用改。 */
+:root {
+  --light-bg: #F7F3EA; --light-bg-2: #FDFBF5; --light-fg: #1C2230; --light-fg-2: #444B5A; --light-fg-3: #5B6170;
+  --light-line: rgba(28, 34, 48, 0.18); --light-line-2: rgba(28, 34, 48, 0.09);
+  --light-accent: #1F3A5F;        /* 深色：圖的主要顏色 */
+  --light-accent-text: #1A3252; --light-accent-ink: #F7F3EA;
+  --light-accent-2: #8A6A2F;      /* 金屬色：細線與重點數字 */
+}
+:root { --font-display: "Noto Serif TC", serif; --font-number: "Noto Serif TC", serif;
+  --enter-easing: cubic-bezier(0.22, 1, 0.36, 1); --stagger-base: 240; --morph-ms: 780; }
+.slide.canvas { padding: 72px 96px; }
+h2.title { font: 700 72px/1.15 var(--font-display); color: var(--fg); }
+p.sub { font: 400 36px/1.4 var(--font-body); color: var(--fg-2); }

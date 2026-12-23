@@ -1,0 +1,20 @@
+# 不用改這個檔
+meta:
+  title: 客服三年成果
+  delivery: discuss
+  stage_mode: pitch
+  format: section
+  style: counsel
+  mode: light
+  nav_mode: divider-only
+  toc: none
+  min_font: 28
+  lang: zh-Hant
+structure: {start: 主管知道客服變快了但不知道快多少, destination: 同意 2026 年做自動填單, axis: time, direction: 過去 → 未來}
+chapters:
+  - {id: past, label: 三年成果}
+slides:
+  - chapter: past
+    file: slides/01-handling-time.html
+    title: 每件客服的處理時間
+    layout: free

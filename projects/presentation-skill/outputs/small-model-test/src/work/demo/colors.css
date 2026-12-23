@@ -1,0 +1,18 @@
+
+/* ===== 顏色：要換配色只改這一段 ===== */
+:root {
+  --light-bg: #F2F4F0;            /* 頁面的底 */
+  --light-bg-2: #FBFCFA;          /* 格子的面 */
+  --light-fg: #1A211D;            /* 主要文字 */
+  --light-fg-2: #3F4A44;          /* 次要文字 */
+  --light-fg-3: #56615B;          /* 補充文字 */
+  --light-line: rgba(26, 33, 29, 0.16);
+  --light-line-2: rgba(26, 33, 29, 0.08);
+  --light-accent: #2F7D5B;        /* 主色：做到的部分 */
+  --light-accent-text: #1F6346;   /* 主色的文字版，要比主色深 */
+  --light-accent-ink: #F7FAF8;    /* 壓在主色上的字 */
+  --light-accent-soft: #CFE3D6;   /* 主色的淡版：填色 */
+  --light-alert: #B8492F;         /* 警示色：只代表「落後」 */
+  --light-alert-soft: #F0D5CB;    /* 警示色的淡版 */
+}
+/* ===== 顏色到這裡為止 ===== */

@@ -1,0 +1,48 @@
+# 把所有【填】換成 content.md 裡的內容。其他字不要動，縮排不要動。
+meta:
+  title: 【填】提案名稱，12 個字以內
+  subtitle: 【填】一句話說要主管同意什麼
+  delivery: discuss
+  stage_mode: briefing
+  style: workday
+  mode: light
+  nav_mode: divider-only
+  toc: none
+  lang: zh-Hant
+structure:
+  start: 主管不知道中午排隊有多久
+  destination: 同意預算
+  axis: causal
+  direction: 問題 → 做法 → 要決定的事
+chapters:
+  - {id: now, label: 現在的問題}
+  - {id: plan, label: 怎麼做}
+slides:
+  - type: cover
+  - chapter: now
+    title: 中午的排隊時間
+    layout: number
+    value: 【填】數字
+    label: 【填】這個數字是什麼，20 個字以內
+  - chapter: now
+    title: 改造前後
+    layout: compare
+    left:
+      heading: 現在
+      items: [【填】微波爐幾台, 【填】排隊幾分鐘]
+    right:
+      heading: 改造後
+      items: [【填】微波爐幾台, 【填】排隊幾分鐘]
+  - chapter: plan
+    title: 施工步驟
+    layout: steps
+    items:
+      - {label: 【填】第一步, detail: 【填】幾天}
+      - {label: 【填】第二步, detail: 【填】幾天}
+      - {label: 【填】第三步, detail: 【填】幾天}
+  - chapter: plan
+    title: 要決定的事
+    layout: bullets
+    items:
+      - 【填】第一件
+      - 【填】第二件

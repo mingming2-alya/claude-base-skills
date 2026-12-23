@@ -1,0 +1,12 @@
+/* 字型檔在測試包的 fonts/，不用連外。不要改這一段。 */
+@font-face { font-family: "Noto Sans TC"; font-weight: 400 800; src: url(../../fonts/NotoSansTC.woff2) format("woff2"); }
+@font-face { font-family: "Noto Serif TC"; font-weight: 700; src: url(../../fonts/NotoSerifTC-Bold.woff2) format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 400 800; src: url(../../fonts/Inter.woff2) format("woff2"); }
+:root {
+  --font-display: "Noto Sans TC", sans-serif;
+  --font-body: "Noto Sans TC", sans-serif;
+  --font-label: "Noto Sans TC", sans-serif;
+  --font-number: "Inter", "Noto Sans TC", sans-serif;
+  --font-quote: "Noto Serif TC", serif;
+  --font-serif: "Noto Serif TC", serif;
+}

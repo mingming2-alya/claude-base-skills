@@ -1,0 +1,27 @@
+<style>
+.cal { flex: 1; display: grid; grid-template-columns: 430px repeat(6, 1fr); grid-template-rows: auto 1fr 1fr; gap: 20px 12px; }
+.cal .wk { font: 600 32px/1.2 var(--font-number); color: var(--fg-3); padding-left: 6px; }
+.cal .opt { align-self: center; }
+.cal .opt h3 { font: 700 46px/1.2 var(--font-body); color: var(--fg); }
+.cal .opt p { font: 500 34px/1.4 var(--font-body); color: var(--fg-2); margin-top: 8px; }
+.cal .c { border-radius: 18px; background: var(--accent-soft); display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; padding: 14px; }
+.cal .c.off { background: none; border: 2px dashed var(--line); }
+.cal .c.more { background: var(--alert-soft); }
+.cal .c i { display: block; height: 44%; border-radius: 12px; background: var(--accent); }
+.cal .c.more i { background: var(--alert); }
+.cal .end { position: relative; }
+.cal .end b { position: absolute; left: 14px; top: 14px; font: 700 50px/1 var(--font-number); letter-spacing: -.03em; color: var(--fg); }
+</style>
+<section class="slide canvas" data-surface="light">
+  <header class="hd">
+    <h2 class="title" data-role="title">機器人專案的兩個做法</h2>
+    <p class="sub" data-role="summary">建議選 A：多一個人做兩週，9/12 照常上線。一塊是一個人做一週</p>
+  </header>
+  <div class="cal">
+    <span></span><span class="wk">8/18</span><span class="wk">8/25</span><span class="wk">9/1</span><span class="wk">9/8</span><span class="wk">9/15</span><span class="wk">9/22</span>
+    <div class="opt"><h3>A 加 1 人兩週</h3><p>建議，上線日不變</p></div>
+    <div class="c"><i></i><i></i></div><div class="c"><i></i><i></i></div><div class="c"><i></i></div><div class="c end"><b>9/12</b><i></i></div><div class="c off"></div><div class="c off"></div>
+    <div class="opt"><h3>B 延兩週</h3><p>不加人，晚兩週上線</p></div>
+    <div class="c"><i></i></div><div class="c"><i></i></div><div class="c"><i></i></div><div class="c"><i></i></div><div class="c more"><i></i></div><div class="c more end"><b>9/26</b><i></i></div>
+  </div>
+</section>

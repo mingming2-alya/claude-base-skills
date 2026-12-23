@@ -21,7 +21,7 @@ meta:
   pages: 12                          # 頁數上限（含封面與自動目錄，不含附件頁），可省略
   # min_font: 46                    # 正文最小字級下限（px），check.mjs 照這個值驗。預設 18；大會議室 24；傳給人用手機看 46
   # toc: auto                       # 目錄頁：auto（依章數自動，預設）/ none（不要目錄）/ agenda（封面後一頁目錄）/ per-chapter（每章前一頁）
-  # format: section                  # 作為大簡報一章（一頁總覽）：不需封面與頁碼
+  # format: section                  # 作為大簡報一章，或只重做一兩頁：不需封面與頁碼，一個章節就可以
   lang: zh-Hant                      # zh-Hant 時 lint 會自動偵測誤殘留的簡體字
 
 structure:

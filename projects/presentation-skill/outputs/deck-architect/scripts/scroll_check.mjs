@@ -24,7 +24,8 @@ const req = createRequire(import.meta.url);
 let chromium;
 for (const m of ['playwright', process.env.NODE_PATH && path.join(process.env.NODE_PATH, 'playwright')].filter(Boolean)) { try { ({ chromium } = req(m)); break; } catch { /* 試下一個 */ } }
 if (!chromium) { console.error('找不到 playwright，沒有檢查。請先安裝，或照 references/scroll-page.md 第 7 節手動走三趟。'); process.exit(2); }
-const exe = [process.env.CHROMIUM_PATH, '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].filter(Boolean).find(p => fs.existsSync(p));
+const exe = [process.env.CHROMIUM_PATH, '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  ...[process.env.PROGRAMFILES, process.env['PROGRAMFILES(X86)'], process.env.LOCALAPPDATA].filter(Boolean).flatMap(d => [path.join(d, 'Google/Chrome/Application/chrome.exe'), path.join(d, 'Microsoft/Edge/Application/msedge.exe')])].filter(Boolean).find(p => fs.existsSync(p));
 const url = pathToFileURL(path.resolve(file)).href;
 fs.mkdirSync(out, { recursive: true });
 
