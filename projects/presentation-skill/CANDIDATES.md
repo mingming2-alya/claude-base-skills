@@ -528,6 +528,8 @@
 
 ## P. v5.4.0 驗證簡報（真的內容；2026-12-23 第七版她回「可以就先這樣」，定案；技能檔還不動）
 
+**2026-12-23 已寫進技能 v5.5.0**：捲動與檢查 → `references/scroll-page.md`；P6、P7、P10、P11、P42 → `references/grill.md`、`samples.md`；P8、P9、P18、P41 → `styles/illustration.md` 第 8 節、`color-system.md`。聲音（P19、P23、P31–P34）她沒有選，只留在這裡。
+
 **先看這裡：有幾條後來被改掉，以後面的為準**
 
 | 題目 | 最後的做法 | 被取代的 |

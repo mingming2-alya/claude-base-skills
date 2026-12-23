@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>捲動網頁起手模板（示範：陽台種番茄）</title>
+<!--
+  怎麼用：先讀 references/scroll-page.md。
+  1. 「A. 骨架樣式」和「C. 共用程式」不要改；改「B. 這一份的樣式」「內容」「D. 這一份的頁面」。
+  2. 示範的題目、數字、圖、顏色全部要換掉；配色每份都問。
+  3. 改完跑 node scripts/scroll_check.mjs <檔案>。
+  網址後面加 ?still=1 ＝ 不釘住、全部演完的靜態版（截圖、列印用）。
+-->
+<style>
+/* ============ A. 骨架樣式（不要改） ============ */
+/* 1rem：橫的畫面是 192×108，直的是 43×80。寬和高一起限制，矮的視窗才放得下一整頁 */
+html{font-size:min(calc(100vw/192),calc(100vh/108));-webkit-text-size-adjust:100%;overflow-x:clip;overflow-anchor:none}
+@media (max-aspect-ratio:1/1){html{font-size:min(calc(100vw/43),calc(100vh/80));font-size:min(calc(100vw/43),calc(100svh/80))}}
+*{box-sizing:border-box;margin:0}
+body{overflow-x:clip}
+/* 一頁＝外面一段很長的 .pg，裡面一個釘住的 .pg-view。--len 是本來的長度（幾個畫面高 ×100），--x 是動畫沒演完時程式加上去的 */
+.pg{position:relative;height:calc(var(--len,220)*1vh + var(--x,0px))}
+.pg-view{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.pg-off *{animation-play-state:paused!important}
+/* 元素本來的樣式就是演完的樣子；只有 .js 時才先藏起來 */
+[data-s]{transition:opacity .6s,transform .8s cubic-bezier(.22,1,.36,1)}
+.js [data-s]:not(.on){opacity:0;transform:translate3d(0,2.4rem,0)}
+.js [data-s].past{opacity:.42}
+/* 帶路換頁：.pg-fade 是帶路的東西還在路上時要讓開的東西（這一頁的全部、下一頁的標題）。它的行內 opacity 要留空，不然淡不掉 */
+.pg-fade{transition:opacity 1.2s ease-in-out}.pg-bye .pg-fade,.pg-coming .pg-fade{opacity:0}.pg-landed .pg-fade{transition-duration:.6s}
+.pg-lead{position:fixed;left:0;top:0;width:0;height:0;z-index:9;pointer-events:none;visibility:hidden}.pg-lead.on{visibility:visible}
+.js .pg-target{visibility:hidden}.js .pg-landed .pg-target{visibility:visible}
+.still .pg{height:auto}.still .pg-view{position:relative}.still *{animation:none!important;transition:none!important}
+.pt{display:none}
+@media (max-aspect-ratio:1/1){.ls{display:none}.pt{display:block}}
+
+/* ============ B. 這一份的樣式（全部換掉） ============ */
+:root{--sky:#d6ebe9;--sky2:#f3f6e9;--ink:#17343a;--sub:#3f5f62;--soil:#4d3529;--soil2:#35231b;--cream:#fff4de;--leaf:#4b8b57;--leaf2:#6fae72;--red:#d5402b}
+body{font-family:"Chiron GoRound TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-weight:500;color:var(--ink);background:var(--soil2);line-height:1.35}
+h1,h2,b,.n{font-weight:900}h1{font-size:13rem;line-height:1}h2{font-size:9.4rem;line-height:1.1}
+svg{display:block;overflow:visible}
+.day{background:linear-gradient(var(--sky),var(--sky2) 78%)}
+.floor{position:absolute;left:0;right:0;bottom:0;height:17rem;background:#d9b98d;border-top:.8rem solid #c39a68}
+.mid{position:absolute;left:50%;bottom:0;width:0;height:0}.mid>*{position:absolute}
+.head{position:absolute;left:0;right:0;top:6.4rem;text-align:center}.head p{font-size:4.8rem;color:var(--sub);margin-top:1.4rem}
+.sway{transform-box:fill-box;transform-origin:50% 100%;animation:sway 7s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.8deg)}}
+/* 第一個畫面 */
+.plant{left:-28rem;bottom:7rem;width:56rem}
+.tag{white-space:nowrap}.tag b{display:block;font-size:5.8rem;line-height:1.2}.tag span{display:block;font-size:3.9rem;color:var(--sub)}
+.tag.l{right:35rem;text-align:right}.tag.r{left:35rem}.tag.hi{bottom:55rem}.tag.lo{bottom:20rem}
+.wire{left:-96rem;bottom:0;width:192rem;height:108rem;fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round}.wire circle{fill:var(--ink);stroke:none}
+/* 一格一格 */
+.sprout .pg-view{background:linear-gradient(var(--sky),var(--sky2) 60rem,var(--soil) 60rem,var(--soil2))}
+.sprout .txt{position:absolute;left:9.6rem;top:8rem}
+.cap{position:relative;height:7rem;font-size:5rem;margin-top:1.8rem;width:110rem}.cap span{position:absolute;left:0;top:0;transition:opacity .3s,transform .5s cubic-bezier(.22,1,.36,1)}.cap span:not(.on){opacity:0;transform:translateY(1.4rem)}
+.cnt{position:absolute;right:9.6rem;top:6.6rem;font-size:7.6rem;font-weight:900;line-height:1}.cnt .n{font-size:28rem;line-height:.8;margin-right:1.4rem;font-variant-numeric:tabular-nums}
+.row{position:absolute;left:9.6rem;right:9.6rem;top:60rem;bottom:5rem;display:grid;grid-template-columns:repeat(8,1fr)}
+.cell{position:relative;border-left:.3rem solid #ffffff1f}.cell:last-child{border-right:.3rem solid #ffffff1f}
+.cell svg{position:absolute;left:50%;top:-20rem;width:20rem;margin-left:-10rem}.cell .n{position:absolute;left:0;right:0;bottom:0;text-align:center;font-size:8.4rem;line-height:1;color:var(--cream)}
+.drop svg,.pots .drop svg{position:absolute;width:5rem;left:-2.5rem;top:-3.2rem;margin:0}
+/* 一步一步 */
+.pots{position:absolute;left:9.6rem;right:9.6rem;bottom:7rem;display:grid;grid-template-columns:repeat(3,1fr);gap:4rem;text-align:center}
+.pots b{display:block;font-size:6.4rem;line-height:1.2}.pots p{font-size:4.2rem;color:var(--sub)}.pots svg{width:38rem;margin:1.6rem auto 0}
+.pots>div{position:relative}#hit{position:absolute;left:27.4rem;top:31rem;width:0;height:0}
+/* 結尾 */
+.last{--len:150}.last .plant{left:-30rem;width:60rem}.ripe{transition:fill .9s}.js .last [data-ripe]:not(.on){fill:#9cbf5c}
+
+@media (max-aspect-ratio:1/1){
+h1{font-size:6.6rem}h2{font-size:4.7rem}.head{top:5rem}.head p{font-size:2.4rem;margin-top:.7rem}.floor{height:10rem;border-width:.5rem}
+.plant{left:-15.5rem;bottom:15.5rem;width:31rem}
+.tag b{font-size:2.8rem}.tag span{font-size:1.95rem}.tag.l{right:auto;left:-19.4rem;text-align:left}.tag.r{left:auto;right:-19.4rem;text-align:right}.tag.hi{bottom:55.5rem}.tag.lo{bottom:3.4rem}
+.wire{left:-21.5rem;width:43rem;height:80rem;stroke-width:2.2}
+.sprout .pg-view{background:linear-gradient(var(--sky),var(--sky2) 48rem,var(--soil) 48rem,var(--soil2))}
+.sprout .txt{left:2.2rem;top:5rem}.cap{font-size:2.6rem;height:3.6rem;width:39rem;margin-top:.7rem}
+.cnt{right:2.2rem;top:17rem;font-size:3.4rem}.cnt .n{font-size:15rem;margin-right:.6rem}
+.row{left:1.4rem;right:1.4rem;top:48rem;bottom:5rem}.cell{border-width:.15rem}.cell svg{width:11rem;margin-left:-5.5rem;top:-11rem}.cell .n{font-size:3.6rem}
+.drop svg,.pots .drop svg{width:2.8rem;left:-1.4rem;top:-1.8rem}
+.pots{left:2.2rem;right:2.2rem;bottom:auto;top:13rem;grid-template-columns:1fr;gap:1.2rem;text-align:left}.pots>div{display:grid;grid-template-columns:18rem 1fr;align-content:center;height:20.4rem;column-gap:1.4rem}.pots svg{grid-column:1;grid-row:1/3;width:18rem;margin:0}.pots b{grid-column:2;align-self:end;font-size:3.4rem}.pots p{grid-column:2;font-size:2.15rem}
+#hit{left:9rem;top:7rem}.steps3 .floor{display:none}
+.last .plant{left:-20rem;width:40rem;bottom:5rem}
+}
+</style></head><body>
+
+<!-- ============ 內容（全部換掉） ============ -->
+<!-- 第 1 頁・自己演完：data-s 是出現的順序 -->
+<section class="pg first" id="first" style="--len:170"><div class="pg-view day">
+  <div class="floor"></div>
+  <header class="head"><h1>陽台種番茄</h1><p>一盆土，從種子到收成</p></header>
+  <div class="mid">
+    <svg class="plant" viewBox="0 0 560 620" role="img" aria-label="一盆結果的番茄"><g data-plant="full"></g></svg>
+    <svg class="wire ls" viewBox="0 0 1920 1080" aria-hidden="true">
+      <g data-s="1"><path d="M640 470H836"/><circle cx="836" cy="470" r="8"/></g><g data-s="2"><path d="M1280 470H1170L1044 574"/><circle cx="1044" cy="574" r="8"/></g>
+      <g data-s="3"><path d="M640 820H740L868 884"/><circle cx="868" cy="884" r="8"/></g><g data-s="4"><path d="M1280 820H1160L1030 786"/><circle cx="1030" cy="786" r="8"/></g></svg>
+    <svg class="wire pt" viewBox="0 0 430 800" aria-hidden="true">
+      <g data-s="1"><path d="M60 250V310L149 353"/><circle cx="149" cy="353" r="5"/></g><g data-s="2"><path d="M368 250V330L254 408"/><circle cx="254" cy="408" r="5"/></g>
+      <g data-s="3"><path d="M60 700V640L176 596"/><circle cx="176" cy="596" r="5"/></g><g data-s="4"><path d="M368 700V560L253 524"/><circle cx="253" cy="524" r="5"/></g></svg>
+    <div class="tag l hi" data-s="1"><b>葉子</b><span>發黃就是缺水</span></div>
+    <div class="tag r hi" data-s="2"><b>果實</b><span>變紅就能採</span></div>
+    <div class="tag l lo" data-s="3"><b>盆子</b><span>要有 30 公分深</span></div>
+    <div class="tag r lo" data-s="4"><b>支架</b><span>撐住往上長的莖</span></div>
+  </div>
+</div></section>
+
+<!-- 第 2 頁・一格一格累積：跟著手指出來，數到哪講到哪 -->
+<section class="pg sprout" id="sprout" style="--len:420"><div class="pg-view">
+  <div class="txt pg-fade"><h2>八天看到芽</h2><p class="cap" id="cap"><span>一格，是一天</span><span>第 3 天，長出根</span><span>第 6 天，芽冒出土</span><span class="on">第 8 天，兩片葉子打開</span></p></div>
+  <div class="cnt pg-fade"><span class="n" id="cnt">8</span>天</div>
+  <div class="row pg-fade" id="row"></div>
+</div></section>
+<!-- 帶路的東西：第 2 頁本來就有的水珠，落到第 3 頁的盆子上 -->
+<div class="pg-lead drop" id="drop" aria-hidden="true"><svg viewBox="0 0 50 64"><path d="M25 2C38 22 46 32 46 42a21 20 0 0 1-42 0C4 32 12 22 25 2Z" fill="#58b3d6"/><path d="M14 42a11 11 0 0 0 8 11" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></div>
+
+<!-- 第 3 頁・一步一步：滑到哪一步，那一步就自己演完 -->
+<section class="pg steps3" id="care" style="--len:260"><div class="pg-view day">
+  <div class="floor"></div>
+  <header class="head pg-fade"><h2>接下來三件事</h2></header>
+  <div class="pots">
+    <div data-s="1"><b>澆水</b><p>土乾了再澆</p><svg viewBox="0 0 380 460"><g data-plant="s"></g></svg></div>
+    <div data-s="2"><b>曬太陽</b><p>一天 6 小時</p><svg viewBox="0 0 380 460"><g data-plant="m"></g></svg></div>
+    <div data-s="3"><b>立支架</b><p>長到 30 公分就立</p><svg viewBox="0 0 380 460"><g data-plant="l"></g></svg></div>
+    <i id="hit" class="pg-target drop"><svg viewBox="0 0 50 64"><path d="M25 2C38 22 46 32 46 42a21 20 0 0 1-42 0C4 32 12 22 25 2Z" fill="#58b3d6"/></svg></i>
+  </div>
+</div></section>
+
+<!-- 第 4 頁・結尾：自己演完 -->
+<section class="pg last" id="last"><div class="pg-view day">
+  <div class="floor"></div>
+  <header class="head"><h2>採收</h2><p data-s="4">整顆變紅，輕輕一轉就下來</p></header>
+  <div class="mid"><svg class="plant" viewBox="0 0 560 620" role="img" aria-label="果實一顆一顆變紅"><g data-plant="ripe"></g></svg></div>
+</div></section>
+
+<script>
+/* ============ C. 共用程式（不要改） ============ */
+/* 釘住、步驟、頁面變長、共用時鐘與加速、帶路換頁。規則見 references/scroll-page.md */
+const Flow=(()=>{
+const d=document,root=d.documentElement,still=new URLSearchParams(location.search).has('still')||matchMedia('(prefers-reduced-motion: reduce)').matches;
+root.classList.add(still?'still':'js');if('scrollRestoration'in history)history.scrollRestoration='manual';
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=t=>t*t*(3-2*t),mix=(a,b,t)=>a+(b-a)*t,real=()=>performance.now();
+const pages=[],ticks=new Set(),exits=[];let cur=null;
+
+/* --- 共用時鐘：計時（wait）、逐格（tick）、CSS 動畫都走這一個。加速＝時鐘走快，一步都不跳過 --- */
+let vt=0,spd=1,rate=1,uid=0,tasks=[],fr=0;
+const wait=(f,ms=0)=>{tasks.push({t:vt+ms,f,id:++uid});return uid},stop=id=>{tasks=tasks.filter(o=>o.id!==id)},tick=f=>{ticks.add(f);return()=>ticks.delete(f)};
+function syncRate(){if(cur)for(const a of cur.e.getAnimations({subtree:true}))if(a.playbackRate!==spd&&a.effect&&a.effect.getTiming().iterations!==Infinity)a.playbackRate=spd;rate=spd}
+{let l=0;const frame=t=>{const dt=l?Math.min(100,t-l):0;l=t;vt+=dt*spd;
+  for(let k=0;k<60;k++){let m=null;for(const o of tasks)if(o.t<=vt&&(!m||o.t<m.t))m=o;if(!m)break;tasks.splice(tasks.indexOf(m),1);m.f()}
+  for(const f of[...ticks])f(dt*spd/1000);
+  if(spd>1&&!(cur&&cur.busy()))spd=1;if(rate!==spd||spd>1&&++fr%3===0)syncRate();requestAnimationFrame(frame)};requestAnimationFrame(frame)}
+
+/* --- 什麼算「又滑了一次」：手指重新放上來、滾輪停了再滾、滾輪連續滾超過一個畫面、按方向鍵 --- */
+let gid=0,used=0,wT=0,wA=0,finger=false,moved=0,glide=0,cut=false;
+const letGo=()=>{if(glide){glide=0;cut=true}};
+addEventListener('touchstart',()=>{gid++;finger=true;letGo()},{passive:true});
+for(const k of['touchend','touchcancel'])addEventListener(k,e=>{finger=e.touches.length>0;moved=real()},{passive:true});
+addEventListener('keydown',e=>{if(/^(Arrow|Page|Home|End| )/.test(e.key)){gid++;letGo()}});
+addEventListener('wheel',e=>{const t=real();wA+=Math.abs(e.deltaY);if(t-wT>200||wA>innerHeight*1.1){gid++;wA=0}wT=t;letGo()},{passive:true});
+/* 一頁本來就要撥好幾下，那不算在催；已經滑到這一頁的底、動畫還在演、又撥一下，才加速 */
+function push(){if(used===gid)return;used=gid;if(cur&&cur.p>=.9&&vt-cur.since>1200&&cur.busy())spd=cur.fast}
+
+/* --- 頁面變長：沒演完就在畫面下面加長（看不到），演完只留一小段。不攔截、不鎖住捲動。
+   預留 6–8 個畫面高：連續猛滑時慣性一下就衝過 3 個 --- */
+function grow(P,x){x=Math.max(0,Math.round(x));const v=x-P.x;if(!v)return;P.x=x;P.e.style.setProperty('--x',x+'px');for(let i=pages.indexOf(P)+1;i<pages.length;i++)pages[i].top+=v}
+function hold(P,y,H){const a=y-P.top;if(still||a<-H||a>P.h+P.x-H+2)return;
+  if(!P.done()){if(a+H*6>P.h+P.x)grow(P,a+H*8-P.h)}else if(P.x&&a>=0&&a+H*1.3<P.h+P.x)grow(P,a+H*1.3-P.h)}
+/* 停手之後，把滑過的頁多出來的長度收掉，同時往回捲一樣多，畫面不會動 */
+let sy0=0;
+setInterval(()=>{const y=scrollY,H=innerHeight;for(const P of pages)hold(P,y,H);if(still||finger||glide||real()-moved<450)return;
+  let c=0;for(const P of pages){const k=Math.min(P.x,Math.floor(y-c-(P.top+P.h-H)));if(k>40){c+=k;grow(P,P.x-k)}}
+  if(c){sy0=y-c;scrollTo({top:y-c,behavior:'instant'})}},150);
+
+function lay(){for(const P of pages){const b=P.e.getBoundingClientRect();P.top=b.top+scrollY;P.h=b.height-P.x}scan()}
+let sf=0;function scan(){sf=0;if(still)return;const y=scrollY,H=innerHeight;let now=null;
+  for(const P of pages){hold(P,y,H);const L=P.h+P.x;P.p=clamp((y-P.top)/Math.max(1,P.h-H));P.near=y+H*.5>=P.top;if(P.near&&y+H*.5<P.top+L)now=P;P.move()}
+  if(now!==cur){if(cur&&now&&pages.indexOf(now)>pages.indexOf(cur))exits.push([cur.id,cur.done()]);cur=now;if(cur)cur.since=vt}
+  if(!glide){if(y>sy0+1){push();for(const c of carries)c.down()}else if(y<sy0-1)for(const c of carries)c.up(y,H)}sy0=y}
+addEventListener('scroll',()=>{moved=real();if(!sf)sf=requestAnimationFrame(scan)},{passive:true});
+
+/* --- 一頁 ---
+   page(id,{auto,steps,gap,rest,fast,step,follow})
+   auto   true＝看到了就自己從頭演到尾；不寫＝捲到哪裡決定走到第幾步，每一步仍然自己演完
+   steps  幾步；不寫就看這一頁最大的 data-s
+   gap    步和步之間最短間隔（毫秒）。滑再快也是一步一步來
+   rest   最後一步演完，再停多久才放人
+   fast   催的時候時鐘快幾倍（2–2.5；要數的頁用 1.4）
+   step   (n,往前?)=>{}  走到第 n 步時另外要做的事
+   follow {max,speed,stops:[[值,停幾毫秒]],paint:v=>{}}  一格一格累積的東西：跟著手指，最快每秒 speed 格，數到 stops 停一下 */
+function page(id,o={}){const e=d.getElementById(id),marks=[...e.querySelectorAll('[data-s]')],steps=o.steps??Math.max(0,...marks.map(m=>+m.dataset.s)),gap=o.gap??1200,rest=o.rest??1800;
+  const P={id,e,view:e.querySelector('.pg-view'),steps,fast:o.fast??2.5,x:0,top:0,h:1,p:0,near:false,n:0,since:-9e9,carry:null,wait:null};let want=0,at=0,tid=0;
+  const show=(n,fwd)=>{P.n=n;at=vt;for(const m of marks){const s=+m.dataset.s;m.classList.toggle('on',s<=n);m.classList.toggle('past',s<n&&n<steps)}e.dataset.step=n;if(o.step)o.step(n,fwd)};
+  const run=()=>{if(tid||P.n>=want)return;show(P.n+1,true);tid=wait(()=>{tid=0;run()},gap)};
+  const go=n=>{want=n;if(n<P.n){stop(tid);tid=0;show(n,false)}else run()};
+  /* 累積 */
+  const F=o.follow;let v=0,g=0,off=null,fe=0;const held=new Map;P.val=()=>v;
+  const climb=dt=>{const dv=g-v,sp=F.speed??1.9;let x=Math.abs(dv)<.004?g:v+Math.sign(dv)*Math.min(Math.abs(dv)*(1-Math.exp(-dt*7)),dt*(dv>0?sp:sp*6));
+    for(const[s,ms]of F.stops||[]){if(v<s-.4)held.delete(s);if(dv>0&&v<=s&&x>s){if(!held.has(s))held.set(s,vt);if(vt-held.get(s)<ms)x=s}}
+    v=x;F.paint(v);fe=v>=F.max?fe||vt:0;if(v===g){off();off=null}};
+  P.ready=()=>!P.wait||P.wait.settled();
+  /* 演完的時間；還沒演完是 0 */
+  P.ended=()=>P.n>=steps&&(!F||fe)?Math.max(at,fe,1):0;
+  P.done=()=>P.ready()&&P.ended()>0&&vt-P.ended()>(steps||F?rest:0)&&(!P.carry||P.carry.arrived());
+  P.busy=()=>P.n<want||steps>0&&P.n>0&&vt-at<gap||!!off||!!P.carry&&P.carry.falling();
+  P.move=()=>{const on=P.near&&P.ready();if(steps)go(!on?0:o.auto?steps:clamp(1+Math.floor(P.p/.88*steps),1,steps));
+    if(F){g=on?clamp((P.p-.03)/.85)*F.max:0;if(!off&&g!==v)off=tick(climb)}};
+  if(still){show(steps,false);if(F)F.paint(F.max)}else{e.dataset.step=0;if(F)F.paint(0);if(o.step)o.step(0,false)}
+  new IntersectionObserver(l=>e.classList.toggle('pg-off',!l[l.length-1].isIntersecting),{rootMargin:'5%'}).observe(e);
+  pages.push(P);return P}
+
+/* --- 帶路換頁 ---
+   carry(這一頁,下一頁,{lead,from,to,delay,fall,glide})
+   這一頁演完停 delay → 標了 .pg-fade 的東西淡掉（下一頁的標題也先不出現），lead 從 from 的位置往下沉 → 自動滑到下一頁 → 落在 to 上，下一頁才開始。
+   手指一碰就停，放開半秒再接著滑；往回滑就全部回來 */
+const carries=[];
+function carry(A,B,o){const L=o.lead;let on=false,k=0,T=0,landed=false,auto=true,S=[0,0];const at=q=>typeof q==='function'?q():q,mid=e=>{const b=e.getBoundingClientRect();return[b.left+b.width/2,b.top+b.height/2]};
+  const C={settled:()=>!on||landed,arrived:()=>on&&k>=1,falling:()=>on&&k<1,
+    leave(){if(on)return;on=true;if(k===0){S=mid(at(o.from));at(o.from).style.visibility='hidden'}L.classList.add('on');A.e.classList.add('pg-bye');B.e.classList.add('pg-coming')},
+    stay(){if(!on)return;on=false;auto=false;glide=0;A.e.classList.remove('pg-bye');land(false);B.e.classList.remove('pg-coming')},
+    down(){if(cur===A&&!on&&A.ended()&&vt-A.ended()>(o.delay??2000))C.leave()},
+    up(y,H){if(on&&y<B.top-H*.1)C.stay()}};
+  const land=v=>{if(landed===v)return;landed=v;B.e.classList.toggle('pg-landed',v);B.e.classList.toggle('pg-coming',on&&!v);L.classList.toggle('on',!v&&k>0);if(v)B.move()};
+  A.carry=C;B.wait=C;carries.push(C);if(still)return B.e.classList.add('pg-landed');
+  tick(dt=>{const end=A.ended();if(!end)auto=true;if(!on&&auto&&end&&cur===A&&vt-end>(o.delay??2000))C.leave();if(!on&&k===0)return;
+    const H=innerHeight,e=clamp((scrollY-(B.top-H))/H);if(on&&landed&&e>=1)return;
+    k=clamp(k+(on?dt*1000/(o.fall??1900):-dt/.45));T+=dt;
+    if(!on&&k===0){L.classList.remove('on');at(o.from).style.visibility='';return}
+    const b=B.view.getBoundingClientRect(),c=mid(o.to),Q=[c[0]-b.left,c[1]-b.top],a=ease(k),q=ease(e),u=innerWidth/60;
+    const x=mix(mix(S[0],innerWidth/2,a),Q[0],q)+(Math.sin(a*9.4)*(1-a)+Math.sin(q*9.4)*(1-q)*.8)*u,y=mix(mix(S[1],H*.9,a),Q[1],q);
+    L.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
+    if(on&&e>=1){k=1;cut=false;land(true)}else{land(false);if(on&&k>=1&&!glide&&!finger&&real()-moved>(cut?500:120))sail(B,o.glide??1700)}});
+  return C}
+function sail(B,ms){const id=glide=++uid,y0=scrollY;let k=0;const off=tick(dt=>{if(glide!==id)return off();k=Math.min(1,k+dt*1000/ms);scrollTo({top:Math.round(mix(y0,B.top,ease(k))),behavior:'instant'});if(k>=1){glide=0;off()}})}
+
+let rz=0;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(lay,120)});addEventListener('load',lay);if(d.fonts)d.fonts.ready.then(lay);
+/* 給 scroll_check.mjs 讀的狀態 */
+const report=()=>({cur:cur&&cur.id,spd,exits,pages:pages.map(P=>({id:P.id,n:P.n,steps:P.steps,val:P.val(),done:P.done(),since:P.ended()?vt-P.ended():-1,top:P.top,end:P.top+P.h+P.x,extra:P.x}))});
+return{page,carry,wait,stop,tick,lay,clamp,ease,mix,still,report}})();
+</script>
+
+<script>
+/* ============ D. 這一份的頁面（全部換掉） ============ */
+{const $=i=>document.getElementById(i),{clamp,ease}=Flow;
+/* 示範用的圖：葉子、果實、盆子 */
+const leaf=(x,y,r,s)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M0 0H96" stroke="#4b8b57" stroke-width="7" stroke-linecap="round"/>${[[30,-52,.72],[34,48,.72],[66,-44,.8],[70,42,.8],[94,0,1]].map(([a,b,c],i)=>`<path transform="translate(${a} 0) rotate(${b}) scale(${c})" d="M0 0C14-24 46-26 70-4 50 16 18 18 0 0Z" fill="${i%2?'#4b8b57':'#6fae72'}"/>`).join('')}</g>`;
+const fruit=(x,y,r,c,k='')=>`<g transform="translate(${x} ${y})"><circle r="${r}" fill="${c}" ${k}/><path d="M${-r*.5}-${r*.35}A${r*.7} ${r*.7} 0 0 1-${r*.1}-${r*.66}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="${r*.16}" stroke-linecap="round"/><path d="M0-${r}l-14-7 10 0-2-12 6 9 7-9-1 12 10 0z" fill="#3c7447" transform="translate(0 ${r*.12}) scale(${r/30})" transform-origin="0 ${-r}"/></g>`;
+const pot=(x,y,w,h)=>`<ellipse cx="${x}" cy="${y}" rx="${w*.5}" ry="${w*.07}" fill="#4d3529"/><path d="M${x-w*.5} ${y}H${x+w*.5}L${x+w*.38} ${y+h}H${x-w*.38}Z" fill="#c8694a"/><path d="M${x-w*.56} ${y-6}H${x+w*.56}V${y+h*.2}H${x-w*.56}Z" fill="#dc8260"/>`;
+const big=ripe=>`<rect x="345" y="70" width="9" height="360" rx="4" fill="#a57a4a"/><g class="sway"><path d="M282 440C270 330 312 230 286 60" fill="none" stroke="#4b8b57" stroke-width="13" stroke-linecap="round"/>${leaf(288,120,-28,1.05)}${leaf(286,150,205,1.15)}${leaf(294,230,-8,1.3)}${leaf(292,250,186,1.3)}${leaf(284,340,14,1.1)}${leaf(280,350,168,1.15)}${leaf(286,64,-88,.8)}${ripe.map((c,i)=>fruit([212,352,236,340][i],[212,196,318,300][i],[36,33,34,30][i],'#d5402b',`class="ripe ${c}" ${c?`data-ripe="${c}"`:''}`)).join('')}</g>${pot(280,440,220,160)}`;
+const small=(h,extra='')=>`${extra}<g class="sway"><path d="M190 320C186 ${320-h*.4} 196 ${320-h*.7} 190 ${320-h}" fill="none" stroke="#4b8b57" stroke-width="10" stroke-linecap="round"/>${Array.from({length:Math.round(h/62)},(_,i)=>{const y=320-h+i*62+6,s=.62+i*.12;return leaf(190,y,-24+i*6,s)+leaf(190,y+8,204-i*6,s)}).join('')}</g>${pot(190,320,170,126)}`;
+const art={full:()=>big(['','','','']),ripe:()=>big(['1','2','3','']),s:()=>small(80),m:()=>small(140,'<g transform="translate(318 66)"><circle r="40" fill="#f3b63f"/><g stroke="#f3b63f" stroke-width="9" stroke-linecap="round">'+Array.from({length:8},(_,i)=>`<path d="M0-54V-70" transform="rotate(${i*45})"/>`).join('')+'</g></g>'),l:()=>small(250,'<rect x="222" y="30" width="9" height="290" rx="4" fill="#a57a4a"/>')};
+document.querySelectorAll('[data-plant]').forEach(g=>g.innerHTML=art[g.dataset.plant]());
+
+/* 第 1 頁：看到了就自己演完 */
+Flow.page('first',{auto:true,gap:1100});
+
+/* 第 2 頁：第 n 天就畫第 n 天的樣子 */
+const row=$('row'),cap=[...$('cap').children],cnt=$('cnt');
+row.innerHTML=Array.from({length:8},(_,i)=>{const n=i+1,r=n>2?22+(n-2)*19:0,s=clamp((n-4)/4)*150;return`<div class="cell"><svg viewBox="0 0 200 330"><g class="grow">${r?`<path d="M100 258C96 ${258+r*.4} 108 ${258+r*.6} 100 ${258+r}" fill="none" stroke="#f1dfbf" stroke-width="7" stroke-linecap="round"/>`:''}${r>55?`<path d="M100 ${258+r*.4}l-22 18M101 ${258+r*.55}l22 16" fill="none" stroke="#f1dfbf" stroke-width="5" stroke-linecap="round"/>`:''}${s?`<path d="M100 250V${250-s}" stroke="#7dbb7c" stroke-width="9" stroke-linecap="round"/>`:''}${n>5?`<g transform="translate(100 ${250-s})"><path d="M0 0C-10-26-44-30-${(n-5)*14+22}-14-40 8-16 12 0 0Z" fill="#4b8b57"/><path d="M0 0C10-26 44-30 ${(n-5)*14+22}-14 40 8 16 12 0 0Z" fill="#6fae72"/></g>`:''}<ellipse cx="100" cy="254" rx="21" ry="15" fill="#e3b873"/></g>${n===8?'<path id="dew" d="M150 62C158 74 163 81 163 87a13 12 0 0 1-26 0C137 81 142 74 150 62Z" fill="#58b3d6"/>':''}</svg><span class="n">${n}</span></div>`}).join('');
+const cells=[...row.children],AT=[0,1,2,4.2,5.2,6.2,8.4,9.4],END=11;let shown=-1;
+const sprout=Flow.page('sprout',{fast:1.4,rest:600,follow:{max:END,speed:1.9,stops:[[3.9,1500],[8.1,1500]],paint(v){let n=0;cells.forEach((c,i)=>{const q=ease(clamp((v-AT[i])/1.4));if(q>.5)n=i+1;c.style.opacity=q;c.style.transform=`translate3d(0,${((1-q)*4).toFixed(2)}rem,0)`});
+  const c=v>=END-.6?3:n>=6?2:n>=3?1:0;cap.forEach((e,i)=>e.classList.toggle('on',i===c&&n>0));if(n!==shown){shown=n;cnt.textContent=Math.max(1,n);cnt.parentNode.style.opacity=n?'':0}}}});
+
+/* 第 3 頁：捲到哪一步，那一步就自己演完 */
+const care=Flow.page('care',{gap:1300});
+Flow.carry(sprout,care,{lead:$('drop'),from:$('dew'),to:$('hit')});
+
+/* 第 4 頁 */
+Flow.page('last',{auto:true,steps:4,gap:700,step:n=>document.querySelectorAll('[data-ripe]').forEach(e=>e.classList.toggle('on',+e.dataset.ripe<=n))});
+Flow.lay()}
+</script></body></html>

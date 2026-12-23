@@ -76,5 +76,5 @@
 
 ## 8. 視覺工藝基準與收尾邊界
 
-1. **真實無字實物與 AI 融合底圖優先**：具生圖工具或真實資產時，優先採無字 16:9 底圖融 HTML 真文字層（反左右割裂構圖）；無圖時包進 `.asset-slot[data-slot]` 並附 `IMAGE_UPGRADE.md`。
+1. **真實無字實物與 AI 融合底圖優先**：具生圖工具或真實資產時，優先採無字 16:9 底圖融 HTML 真文字層（反左右割裂構圖）；無圖時包進 `.asset-slot[data-slot]` 並附 `IMAGE_UPGRADE.md`。 產品自己有插畫或角色時，先用原圖，不另外生圖（`styles/illustration.md` 第 8 節）。
 2. **乾淨收尾在 HTML 與 PDF（兼顧可轉 PPTX 設計意識）**：交付物為 100% 離線互動 `deck.html` 與列印級 `deck.pdf`；若 Round 0 已標記後續需轉可編輯 PPTX，Gate 2/3 優先選用工整向量圖塊與純 HTML 真文字（少用複雜濾鏡與點陣文字），定案後由獨立 PPTX 轉換技能或專責子代理轉為原生可編輯 `.pptx`，絕不以截圖拼湊假 PPTX。
