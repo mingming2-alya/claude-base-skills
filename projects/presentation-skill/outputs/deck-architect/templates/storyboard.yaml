@@ -1,6 +1,7 @@
 # storyboard.yaml（deck-architect v5.3.1）：架構、章節導航、逐頁 slide_plan 分鏡、講者備註與 constraints 的唯一真相來源。
 # Gate 1b 簽核本檔（含 slide_plan）與 brief.md；自由編排頁寫於 slides/<NN>-*.html，由 lint.py 與 check.mjs 雙軌把關後再跑 assemble.py。
 # 未寫客製檔的頁面由輕底盤元件渲染。
+# ⚠️ notes 會原封不動寫進成品，收到檔案的人按 N 就看得到。內部口徑、給製作者看的提醒寫成 # 註解，不要寫在 notes。
 
 meta:
   title: 2026 年度回顧               # 封面主標
@@ -18,6 +19,7 @@ meta:
   palette: 貼題綠                    # Gate 2b 定案的 OKLCH 配色名稱（寫進 deck.css）
   minutes: 15                        # 總時長（分鐘），lint 會檢查時間預算與節奏
   pages: 12                          # 頁數上限（含封面與自動目錄，不含附件頁），可省略
+  # min_font: 46                    # 正文最小字級下限（px），check.mjs 照這個值驗。預設 18；大會議室 24；傳給人用手機看 46
   # toc: auto                       # 目錄頁：auto（依章數自動，預設）/ none（不要目錄）/ agenda（封面後一頁目錄）/ per-chapter（每章前一頁）
   # format: section                  # 作為大簡報一章（一頁總覽）：不需封面與頁碼
   lang: zh-Hant                      # zh-Hant 時 lint 會自動偵測誤殘留的簡體字
@@ -29,7 +31,6 @@ structure:
   direction: 過去 → 未來
   axis_note: ""
   sensitivity: false                 # 有人際顧慮設 true（禁止價值軸並警告「你們」）
-  # min_font: 24                    # 選填：正文最小字級下限（px）。預設 18；遠距投影、大會議室設 24。check.mjs 會照這個值驗
 
 # 來自 brief.md 的限制與地雷：limitations 與補充口徑放 notes 或 appendix 即通過，不強迫塞入主頁畫布
 constraints:
@@ -66,6 +67,8 @@ chapters:
 #     default_focus: <預設展開項目，禁盲取清單 index 0>
 #     clickable_vs_static: <可點開細節項 vs 靜態顯示列之邊界>
 #     group_merge: <同類細項是否合併為單一細節群組，無則寫「無」>
+# - 封面、震撼頁、結尾也可以寫 slide_plan，一樣會檢查；封面是自由編排時請寫。
+# - transition（單頁可選）：push / zoom-rise / iris / morph / sheet-up / camera（兩頁共用場景，見 motion-system.md 第三節）
 # - signature: true 標記最關鍵的 1 頁（優先挑 readiness: filled 實作頁，供 Gate 2a 並行活體比稿）
 
 slides:

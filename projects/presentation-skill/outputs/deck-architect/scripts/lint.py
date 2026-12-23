@@ -148,7 +148,55 @@ def _matches_any(needle, haystack):
     return hits >= max(1, int(len(grams) * 0.35))
 
 
-def lint(data, base_dir=None):
+def _norm(text):
+    """Drop spaces, emphasis marks and light punctuation so wording is compared, not layout."""
+    return re.sub(r"[\s=，。、；：:,.!！?？「」『』“”\"'（）()・·]", "", str(text)).lower()
+
+
+def lint_slide_plan(sp, where, E, W, needs_encoding=True):
+    """Validate one slide_plan mapping (content pages, covers, shock and closing pages alike). Returns its job."""
+    if not isinstance(sp, dict):
+        E(f"{where}.slide_plan", "slide_plan 必須是 mapping（含 job／reveal／zones／visual_encoding／anchors）。")
+        return ""
+    job = str(sp.get("job") or "").strip().lower()
+    if not job:
+        W(f"{where}.slide_plan.job", f"缺少 job（認知任務，可用：{', '.join(sorted(SLIDE_JOBS))}）。")
+    elif job not in SLIDE_JOBS:
+        E(f"{where}.slide_plan.job", f"必須是 {', '.join(sorted(SLIDE_JOBS))} 之一（目前：{job!r}）。")
+    rev = str(sp.get("reveal") or "").strip().lower()
+    if rev and not (rev == "0-step" or rev.startswith("step")):
+        W(f"{where}.slide_plan.reveal", f"reveal 建議寫 0-step 或 step(N)（目前：{rev!r}）。")
+    zones = sp.get("zones")
+    if isinstance(zones, list) and len(zones) > 4:
+        W(f"{where}.slide_plan.zones", f"zones 切了 {len(zones)} 個分區，建議 ≤ 4 個空間分區以免視覺碎裂。")
+    elif zones is not None and not zones:
+        W(f"{where}.slide_plan.zones", "zones 為空，建議寫明 ≤ 4 個空間分區與視線順序 1→2→3。")
+    if not str(sp.get("visual_encoding") or "").strip() and needs_encoding and job != "scaffold":
+        W(f"{where}.slide_plan.visual_encoding", "建議寫明用哪種幾何／圖解直接取代哪段解釋文字。")
+    if sp.get("anchors") is not None and not isinstance(sp.get("anchors"), list):
+        E(f"{where}.slide_plan.anchors", "anchors 必須是字串清單（list）。")
+    if sp.get("interaction") is not None and not isinstance(sp.get("interaction"), dict):
+        E(f"{where}.slide_plan.interaction", "interaction 必須是 mapping（含 default_focus／clickable_vs_static／group_merge）。")
+    return job
+
+
+# Checks that only mean something once every page exists. Skipped when assembling sample pages.
+WHOLE_DECK = ("chapters", "constraints.", "meta.pages", "meta.minutes", "slides.", "slides:", "appendix", "link", "series")
+
+
+def lint(data, base_dir=None, only=None):
+    """only: list of slide dicts (assemble.py --only). Other pages and whole-deck checks are then left out."""
+    if only is not None:
+        errors, warnings, infos = lint(data, base_dir)
+        nums = {n for n, s in enumerate(data["slides"], 1) if any(s is x for x in only)}
+
+        def keep(line):
+            where = line.split("]", 1)[1].strip()
+            m = re.match(r"slides\[(\d+)\]", where)
+            if m:
+                return int(m.group(1)) in nums and "震撼頁前面沒有任何內容頁" not in line and "和上一頁同為" not in line
+            return not where.startswith(WHOLE_DECK)
+        return tuple([x for x in group if keep(x)] for group in (errors, warnings, infos))
     errors, warnings, infos = [], [], []
     E = lambda where, msg: errors.append(f"[ERROR] {where}: {msg}")  # noqa: E731
     W = lambda where, msg: warnings.append(f"[WARN]  {where}: {msg}")  # noqa: E731
@@ -329,6 +377,19 @@ def lint(data, base_dir=None):
             if any(bad.lower() in x.lower() for x in check_texts):
                 src_hint = f"（含 {frag_path.name}）" if frag_path and not any(bad.lower() in x.lower() for x in texts) else ""
                 E(where, f"出現地雷／禁用說法「{bad}」{src_hint}（定義於 constraints.forbidden）。請移除或改寫。")
+
+        # notes ship inside deck.html (N opens them), so the same words are off limits there
+        note = str(s.get("notes") or "")
+        for bad in forbidden:
+            if bad.lower() in note.lower():
+                E(f"{where}.notes", f"備註出現禁用說法「{bad}」。備註會寫進成品，收到檔案的人按 N 就看得到。")
+
+        # ---- cover / shock / closing carry a slide_plan too (content pages are checked below)
+        if t != "content":
+            if sp_raw is not None:
+                lint_slide_plan(sp_raw, where, E, W)
+            elif t == "cover" and frag_path is not None:
+                I(where, "封面是自由編排，但沒有寫 slide_plan。封面也要寫畫面在講什麼（visual_encoding）與會出現的字（anchors）。")
 
         # ---- sensitivity & transition phrases
         if st.get("sensitivity") and any("你們" in x for x in check_texts):
@@ -511,29 +572,8 @@ def lint(data, base_dir=None):
             # ---- v5.0 structured slide_plan validation
             sp_job = ""
             if sp_raw is not None:
-                if not isinstance(sp_raw, dict):
-                    E(f"{where}.slide_plan", "slide_plan 必須是 mapping（含 job／reveal／zones／visual_encoding／anchors）。")
-                else:
-                    sp_job = str(sp_raw.get("job") or "").strip().lower()
-                    if not sp_job:
-                        W(f"{where}.slide_plan.job", f"缺少 job（認知任務，可用：{', '.join(sorted(SLIDE_JOBS))}）。")
-                    elif sp_job not in SLIDE_JOBS:
-                        E(f"{where}.slide_plan.job", f"必須是 {', '.join(sorted(SLIDE_JOBS))} 之一（目前：{sp_job!r}）。")
-                    sp_rev = str(sp_raw.get("reveal") or "").strip().lower()
-                    if sp_rev and not (sp_rev == "0-step" or sp_rev.startswith("step")):
-                        W(f"{where}.slide_plan.reveal", f"reveal 建議寫 0-step 或 step(N)（目前：{sp_rev!r}）。")
-                    sp_zones = sp_raw.get("zones")
-                    if isinstance(sp_zones, list) and len(sp_zones) > 4:
-                        W(f"{where}.slide_plan.zones", f"zones 切了 {len(sp_zones)} 個分區，建議 ≤ 4 個空間分區以免視覺碎裂。")
-                    elif sp_zones is not None and not sp_zones:
-                        W(f"{where}.slide_plan.zones", "zones 為空，建議寫明 ≤ 4 個空間分區與視線順序 1→2→3。")
-                    sp_ve = str(sp_raw.get("visual_encoding") or "").strip()
-                    if not sp_ve and layout not in DENSE_LAYOUTS and layout != "quote" and sp_job != "scaffold" and not is_appendix:
-                        W(f"{where}.slide_plan.visual_encoding", "建議寫明用哪種幾何／圖解直接取代哪段解釋文字。")
-                    if "anchors" in sp_raw and sp_raw.get("anchors") is not None and not isinstance(sp_raw.get("anchors"), list):
-                        E(f"{where}.slide_plan.anchors", "anchors 必須是字串清單（list）。")
-                    if "interaction" in sp_raw and sp_raw.get("interaction") is not None and not isinstance(sp_raw.get("interaction"), dict):
-                        E(f"{where}.slide_plan.interaction", "interaction 必須是 mapping（含 default_focus／clickable_vs_static／group_merge）。")
+                sp_job = lint_slide_plan(sp_raw, where, E, W,
+                                         needs_encoding=layout not in DENSE_LAYOUTS and layout != "quote" and not is_appendix)
 
             chars = sum(visible_len(x) for x in texts) - visible_len(title)
             html_chars = 0
@@ -628,8 +668,13 @@ def lint(data, base_dir=None):
     for lim in constraints.get("limitations") or []:
         if not _matches_any(lim, joined_notes):
             W("constraints.limitations", f"限制／不承諾「{lim}」尚未出現在任何頁的內容或講者備註（notes）裡，小心過度宣稱。")
+    norm_vis = _norm(joined_vis)
     for req in constraints.get("must_include") or []:
-        if not _matches_any(req, joined_vis):
+        if _norm(req) in norm_vis:
+            continue
+        if _matches_any(req, joined_vis):
+            W("constraints.must_include", f"必放項目「{req}」只對到一部分，畫面上沒有一模一樣的字。確認是換了說法，還是漏掉了。")
+        else:
             if _matches_any(req, joined_notes):
                 I("constraints.must_include", f"必放項目／口徑「{req}」已記錄於講者備註（notes），未佔主頁畫布；若現場需投影展示可放入主頁或 appendix。")
             else:

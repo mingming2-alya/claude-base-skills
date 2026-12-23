@@ -1,7 +1,7 @@
 # 模組總覽與選用決策表（Modules Catalog · v4.5 亂中有序治理）
 
 > **核心原則**：簡報能力再多元，依然維持 **0 KB 零浪費** 與 **單一焦點紀律**。所有模組分為三層：
-> - **Layer 0 核心輕底盤**（`shell.css` + `runtime.js`）：永遠載入。負責 1920×1080 舞台縮放、`data-surface` 明暗雙極、`nav_mode`、底控膠囊、6 種 60fps 切頁、Magic Move、`data-step` 雙軌步進與 Overlay 優先級註冊表（`Esc` 順序：`annotator(90) > lightbox(80) > grid(70) > appendix`）。
+> - **Layer 0 核心輕底盤**（`shell.css` + `runtime.js`）：永遠載入。負責 1920×1080 舞台縮放、`data-surface` 明暗雙極、`nav_mode`、底控膠囊、7 種 60fps 切頁、Magic Move、`data-step` 雙軌步進與 Overlay 優先級註冊表（`Esc` 順序：`annotator(90) > lightbox(80) > grid(70) > appendix`）。
 > - **Layer 1 講者臨場工具**（`assets/presenter/`）：依 `meta.delivery` 自動掛載（`talk`/`discuss` 預設全載；`read`/`auto` 僅載 `grid`），可用 `meta.presenter_tools: [...]` 或 `[]` 覆寫。
 > - **Layer 2 按需內容模組**（`assets/components/`、`assets/modules/`、`assets/fit.js`）：由 `assemble.py` 掃描投影片 HTML 標籤自動精細注入（連 `components` 與 `ambient-fx` 都拆分到單檔級別，沒用到就是 **0 KB**）。
 

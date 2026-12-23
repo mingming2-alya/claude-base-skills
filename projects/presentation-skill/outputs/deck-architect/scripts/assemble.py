@@ -3,6 +3,7 @@
 
 Usage:
   python3 assemble.py path/to/storyboard.yaml [--out deck.html] [--force] [--write-upgrade-list]
+  python3 assemble.py path/to/storyboard.yaml --only 1,2        # sample pages only -> deck-samples.html
   python3 assemble.py --sheet path/to/samples_dir [--out sheet.html] [--title "風格樣張"]
 
 Hybrid Thin-Shell + High-Freedom Canvas model:
@@ -13,6 +14,8 @@ Hybrid Thin-Shell + High-Freedom Canvas model:
   - Replaceable `.asset-slot[data-slot="..."]` elements automatically swap in upgraded AI images
     or photos placed under `assets/<slot>.{png,jpg,jpeg,webp,svg}` (with optional `-dark`/`-light` suffix).
   - `<defs>` SVG IDs are automatically prefixed per slide to prevent cross-slide clipPath/filter collisions.
+  - Fonts are subset to the characters used and embedded; local images in CSS url() are embedded too (embed.py).
+    A font that cannot be embedded is reported as [ERROR] and the exit code is 1; it is never swapped silently.
 """
 import sys
 sys.dont_write_bytecode = True
@@ -33,6 +36,9 @@ sys.path.insert(0, str(HERE))
 from deck_model import (  # noqa: E402
     AXES, EMPH_RE, FX_EFFECTS, StoryboardError, default_presenter_tools,
     listed_chapters, load, main_slides, toc_mode,
+)
+from embed import (  # noqa: E402
+    LocalFiles, REMOTE_FONT_IMPORT_RE, REMOTE_FONT_LINK_RE, embed_fonts, external_refs, own_families,
 )
 from lint import lint  # noqa: E402
 
@@ -119,24 +125,52 @@ def number_html(value):
     return f'<mark class="em">{out}</mark>' if em else out
 
 
-def collect_fonts(*texts):
+def font_specs(*texts):
+    """Every `family=...` request found in @fonts comments and Google Fonts links."""
     fams = []
     for txt in texts:
-        if not txt:
-            continue
-        for m in re.finditer(r"@fonts\s+([^\n*<>]+)", txt):
-            for part in m.group(1).strip().split("&"):
-                part = part.strip()
-                if part.startswith("family=") and part not in fams:
-                    fams.append(part)
-        for m in re.finditer(r'fonts\.googleapis\.com/css2\?([^"\'>\s]+)', txt):
-            for part in m.group(1).split("&"):
-                part = part.strip()
-                if part.startswith("family=") and part not in fams:
-                    fams.append(part)
-    if not fams:
-        fams = list(DEFAULT_FONTS)
-    return FONT_PRECONNECT + f'<link href="https://fonts.googleapis.com/css2?{"&".join(fams)}&display=swap" rel="stylesheet">'
+        for pat in (r"@fonts\s+([^\n*<>]+)", r'fonts\.googleapis\.com/css2\?([^"\'>)\s]+)'):
+            for m in re.finditer(pat, txt or ""):
+                for part in html.unescape(m.group(1)).strip().split("&"):
+                    part = part.strip()
+                    if part.startswith("family=") and part not in fams:
+                        fams.append(part)
+    return fams
+
+
+def font_link(specs):
+    return FONT_PRECONNECT + f'<link href="https://fonts.googleapis.com/css2?{"&".join(specs)}&display=swap" rel="stylesheet">'
+
+
+def build_fonts(sources, text, mode="embed"):
+    """-> (head html, css, report). mode: embed (default) | link (needs the network, only when asked for)."""
+    joined = "\n".join(x for x in sources if x)
+    own = own_families(joined)
+    specs = font_specs(joined) or ([] if own else list(DEFAULT_FONTS))
+    if mode == "link":
+        specs = [x for x in specs if x.removeprefix("family=").split(":")[0].replace("+", " ").lower() not in own]
+        return (font_link(specs) if specs else ""), "", {"mode": "link", "embedded": [], "missing": [], "no_glyph": set()}
+    rep = embed_fonts(specs, text, skip=own)
+    rep["mode"] = "embed"
+    lost = {f for f, _, _ in rep["missing"]}
+    # Whatever failed keeps its web link as a stopgap; it is still reported as an error.
+    link = font_link([x for x in specs if x.removeprefix("family=").split(":")[0].replace("+", " ") in lost]) if lost else ""
+    return link, rep["css"], rep
+
+
+def report_fonts(rep, where=""):
+    """Print what happened to the fonts. Returns True when nothing is missing."""
+    if rep["mode"] == "link":
+        print(f"[WARN]  {where}字型用外連（--fonts link）：沒有網路或連不上字型站的地方會換成別的字。")
+        return True
+    for fam, weights, kb, src in rep["embedded"]:
+        print(f"字型：{fam}（{'、'.join(weights)}）已內嵌 {kb:.0f} KB，來源 {src}")
+    if rep["no_glyph"]:
+        print(f"[WARN]  {where}這些字在選用的字型裡都沒有，會用系統字體顯示：{''.join(sorted(rep['no_glyph']))[:60]}")
+    for fam, w, why in rep["missing"]:
+        print(f"[ERROR] {where}字型沒有包進檔案：{fam} {w}。{why}。"
+              "處理方式：換一個抓得到的字型，或把字型檔放進 fonts/ 並在 deck.css 用 @font-face 指過去；使用者同意外連時才用 --fonts link。")
+    return not rep["missing"]
 
 
 # ----------------------------------------------------------------------------- motion & expansion
@@ -588,9 +622,10 @@ def _scope_slide_css(css, slide_id):
     return "".join(res)
 
 
-def load_free_slide(path, rec, data, idx, base_dir, found_slots, media_refs):
+def load_free_slide(path, rec, data, idx, base_dir, found_slots, media_refs, local):
     """Parse a per-slide HTML fragment (either full HTML or <section class="slide"> fragment)."""
     raw = path.read_text(encoding="utf-8")
+    where = path.name
     styles = STYLE_BLOCK_RE.findall(raw)
     scripts = SCRIPT_BLOCK_RE.findall(raw)
     body_m = BODY_RE.search(raw)
@@ -607,7 +642,9 @@ def load_free_slide(path, rec, data, idx, base_dir, found_slots, media_refs):
     content, script_joined = _scope_defs_ids(content, script_joined, f"s{idx}")
     content = _populate_auto_nav(content, listed_chapters(data), rec["chi"])
     content = _replace_slots(content, base_dir / "assets", mode, found_slots)
+    content = REMOTE_FONT_LINK_RE.sub("", content)
     content = _inline_local_imgs(content, base_dir)
+    content = local.markup(content, where, path.parent)
     content = _inline_video_posters(content, base_dir)
     _check_external_media(content, base_dir, slide_id, media_refs)
 
@@ -659,7 +696,7 @@ def load_free_slide(path, rec, data, idx, base_dir, found_slots, media_refs):
         css_clean = css.strip()
         if not css_clean:
             continue
-        css_clean = _scope_slide_css(css_clean, slide_id)
+        css_clean = local.css(_scope_slide_css(REMOTE_FONT_IMPORT_RE.sub("", css_clean), slide_id), where, path.parent)
         scoped_styles.append(f"/* {path.name} */\n{css_clean}")
 
     wrapped_script = ""
@@ -1268,6 +1305,38 @@ def _collect_layered_assets(slides_html, slides_list, component_count, meta):
     }
 
 
+def finish_page(shell_parts, sources, text, local, fonts_mode):
+    """Shared last step for decks and samples: fonts + local files -> template fields and a report."""
+    link, font_css, rep = build_fonts(sources, text, fonts_mode)
+    parts, shared_css, kb = local.finish(shell_parts, text)
+    return link, font_css + shared_css, parts, rep, kb
+
+
+NOTES_ATTR_RE = re.compile(r'\bdata-notes="[^"]*"')
+
+
+def used_text(*parts):
+    """Text that can show up on the canvas. Speaker notes and the control bar use system fonts."""
+    return html.unescape(NOTES_ATTR_RE.sub("", "\n".join(p for p in parts if p)))
+
+
+def parse_only(raw, records):
+    """--only 1,2 or --only cover,02-auto -> set of 1-based page numbers in the finished deck."""
+    names = {}
+    for i, r in enumerate(records, 1):
+        src = r["src"] or {}
+        for key in (src.get("id"), Path(str(src["file"])).stem if src.get("file") else None):
+            if key:
+                names[str(key)] = i
+    picked = set()
+    for tok in re.split(r"[,\s，、]+", raw.strip()):
+        n = int(tok) if tok.isdigit() else names.get(tok)
+        if not n or not 1 <= n <= len(records):
+            raise StoryboardError(f"--only 找不到「{tok}」。可用頁碼 1–{len(records)}，或頁面的 id／檔名：{'、'.join(names) or '（沒有）'}")
+        picked.add(n)
+    return picked
+
+
 PAGE_TPL = """<!doctype html>
 <html lang="{lang}" data-shape="{shape}" data-motion="{motion}" data-format="{fmt}" data-style="{style}" data-mode="{mode}" data-stage-mode="{stage_mode}" data-nav-mode="{nav_mode}">
 <head>
@@ -1276,6 +1345,7 @@ PAGE_TPL = """<!doctype html>
 <title>{title}</title>
 {fonts}
 <style>
+{asset_css}
 {shell_css}
 {module_css}
 {deck_css}
@@ -1302,9 +1372,10 @@ PAGE_TPL = """<!doctype html>
 """
 
 
-def assemble_deck(data, base_dir):
+def assemble_deck(data, base_dir, only=None, fonts_mode="embed"):
     meta = data["meta"]
     records = expand(data)
+    local = LocalFiles(base_dir)
     listed = listed_chapters(data)
     ids = [c["id"] for c in listed]
     ch_sources = [
@@ -1323,17 +1394,20 @@ def assemble_deck(data, base_dir):
     css_path = base_dir / (meta.get("style_css") or "deck.css")
     if css_path.exists():
         deck_css = css_path.read_text(encoding="utf-8")
+    deck_css_raw, deck_css = deck_css, local.css(REMOTE_FONT_IMPORT_RE.sub("", deck_css), css_path.name, css_path.parent)
 
-    slides_html, slide_css_parts, slide_js_parts, font_sources = [], [], [], [deck_css]
+    slides_html, slide_css_parts, slide_js_parts, font_sources = [], [], [], [deck_css_raw]
     found_slots = []
     media_refs = []
     free_count = 0
 
     for idx, rec in enumerate(records, 1):
+        if only and idx not in only:
+            continue
         frag = find_fragment(rec, idx, base_dir)
         if frag is not None:
             free_count += 1
-            s_html, s_css, s_js, raw = load_free_slide(frag, rec, data, idx, base_dir, found_slots, media_refs)
+            s_html, s_css, s_js, raw = load_free_slide(frag, rec, data, idx, base_dir, found_slots, media_refs, local)
             slides_html.append(s_html)
             if s_css:
                 slide_css_parts.append(s_css)
@@ -1344,7 +1418,7 @@ def assemble_deck(data, base_dir):
             slides_html.append(render_component_slide(rec, data, idx, total, ch_sources))
 
     slides_joined = "\n".join(slides_html)
-    component_count = len(records) - free_count
+    component_count = len(slides_html) - free_count
     layers = _collect_layered_assets(slides_joined, slides_html, component_count, meta)
     for w in layers["warnings"]:
         print(w)
@@ -1371,6 +1445,16 @@ def assemble_deck(data, base_dir):
         ],
         "motion": motion,
     }
+    if only:
+        deck_json["samplePages"] = sorted(only)
+
+    hint_text = " · ".join(hint_base)
+    slide_css, slide_js = "\n".join(slide_css_parts), "\n".join(slide_js_parts)
+    text = used_text(slides_joined, slide_css, slide_js, deck_css, json.dumps([deck_json[k] for k in ("title", "chapters", "tabs")], ensure_ascii=False))
+    fonts, asset_css, (deck_css, slide_css, slides_joined), font_rep, img_kb = finish_page(
+        [deck_css, slide_css, slides_joined], font_sources, text, local, fonts_mode)
+    if font_rep["missing"]:
+        deck_json["fontsMissing"] = sorted({f"{f} {w}" for f, w, _ in font_rep["missing"]})
 
     html_out = PAGE_TPL.format(
         lang=esc(meta.get("lang", "zh-Hant")),
@@ -1382,20 +1466,26 @@ def assemble_deck(data, base_dir):
         stage_mode=esc(stage_mode),
         nav_mode=esc(nav_mode),
         title=esc(deck_json["title"]),
-        fonts=collect_fonts(*font_sources),
+        fonts=fonts,
+        asset_css=asset_css,
         shell_css=SHELL_CSS,
         module_css=layers["module_css"],
         deck_css=deck_css,
-        slide_css="\n".join(slide_css_parts),
+        slide_css=slide_css,
         slides=slides_joined,
-        hint_text=" · ".join(hint_base),
+        hint_text=hint_text,
         deck_json=json.dumps(deck_json, ensure_ascii=False),
-        slide_js="\n".join(slide_js_parts),
+        slide_js=slide_js,
         runtime_js=RUNTIME_JS,
         module_js=layers["module_js"],
     )
     return html_out, {
-        "total": len(records),
+        "fonts": font_rep,
+        "local_kb": img_kb,
+        "local_count": len(local.files),
+        "local_missing": local.missing,
+        "external": external_refs(html_out),
+        "total": len(slides_html),
         "free": free_count,
         "component": component_count,
         "slots": found_slots,
@@ -1431,7 +1521,7 @@ def _rebase_preview_media(markup, asset_base, preview_dir):
     return EXT_MEDIA_ATTR_RE.sub(repl, markup)
 
 
-def _wrap_sample_fragment(sample_path, samples_dir, sb_data, man, deck_css, item_meta):
+def _wrap_sample_fragment(sample_path, samples_dir, sb_data, man, deck_css, item_meta, fonts_mode="embed"):
     """Wrap a Step 3b slide fragment into samples/.preview/<name> with shell + deck.css + modules.
     Full standalone HTML samples (legacy) are left untouched and return False.
     """
@@ -1513,7 +1603,9 @@ def _wrap_sample_fragment(sample_path, samples_dir, sb_data, man, deck_css, item
 
     rec = {"kind": kind, "chi": chi, "src": src_copy, "tab": tab_idx, "tabs": tabs_cnt}
     asset_base = samples_dir.parent if ((samples_dir.parent / "assets").is_dir() or (samples_dir.parent / "storyboard.yaml").is_file()) else samples_dir
-    s_html, s_css, s_js, s_raw = load_free_slide(sample_path, rec, preview_data, 1, asset_base, [], [])
+    local = LocalFiles(asset_base)
+    s_html, s_css, s_js, s_raw = load_free_slide(sample_path, rec, preview_data, 1, asset_base, [], [], local)
+    deck_css_raw, deck_css = deck_css, local.css(REMOTE_FONT_IMPORT_RE.sub("", deck_css), "deck.css", samples_dir, samples_dir.parent)
     s_html = _rebase_preview_media(s_html, asset_base, preview_dir)
     layers = _collect_layered_assets(s_html, [s_html], 0, preview_meta)
     for w in layers["warnings"]:
@@ -1538,6 +1630,11 @@ def _wrap_sample_fragment(sample_path, samples_dir, sb_data, man, deck_css, item
         ],
         "motion": motion,
     }
+    text = used_text(s_html, s_css, s_js, deck_css, json.dumps([deck_json[k] for k in ("title", "chapters", "tabs")], ensure_ascii=False))
+    fonts, asset_css, (deck_css, s_css, s_html), font_rep, _ = finish_page([deck_css, s_css, s_html], [deck_css_raw, s_raw], text, local, fonts_mode)
+    fonts_ok = report_fonts(font_rep, f"{sample_path.name}：")
+    for where, ref in local.missing:
+        print(f"[WARN]  {where}: 找不到 url({ref})，畫面上會缺圖。")
     html_out = PAGE_TPL.format(
         lang=esc(preview_meta.get("lang", "zh-Hant")),
         shape=toc_shape(motion),
@@ -1548,7 +1645,8 @@ def _wrap_sample_fragment(sample_path, samples_dir, sb_data, man, deck_css, item
         stage_mode=esc(stage_mode),
         nav_mode=esc(nav_mode),
         title=esc(sample_path.stem),
-        fonts=collect_fonts(deck_css, s_raw),
+        fonts=fonts,
+        asset_css=asset_css,
         shell_css=SHELL_CSS,
         module_css=layers["module_css"],
         deck_css=deck_css,
@@ -1562,7 +1660,7 @@ def _wrap_sample_fragment(sample_path, samples_dir, sb_data, man, deck_css, item
     )
     preview_dir.mkdir(parents=True, exist_ok=True)
     preview_path.write_text(html_out, encoding="utf-8")
-    return True
+    return "ok" if fonts_ok else "font"
 
 
 def _render_palettes_section(palettes):
@@ -1607,7 +1705,7 @@ def _render_palettes_section(palettes):
     )
 
 
-def build_sheet(samples_dir, out_path, title_override=None):
+def build_sheet(samples_dir, out_path, title_override=None, fonts_mode="embed"):
     samples_dir = Path(samples_dir).resolve()
     manifest_path = samples_dir / "manifest.json"
     title = title_override or "風格樣張與配色對照（Step 3b）"
@@ -1657,16 +1755,17 @@ def build_sheet(samples_dir, out_path, title_override=None):
             if isinstance(it, dict) and it.get("file"):
                 item_lookup[it["file"]] = it
 
-    wrapped_count = 0
+    wrapped_count, fonts_ok = 0, True
     for html_file in sorted(p for p in samples_dir.glob("*.html") if p.name != "sheet.html"):
-        if _wrap_sample_fragment(html_file, samples_dir, sb_data, man, deck_css, item_lookup.get(html_file.name, {})):
+        state = _wrap_sample_fragment(html_file, samples_dir, sb_data, man, deck_css, item_lookup.get(html_file.name, {}), fonts_mode)
+        if state:
             wrapped_count += 1
+            fonts_ok = fonts_ok and state == "ok"
 
     parts = [
         '<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">',
         f"<title>{esc(title)}</title>",
-        FONT_PRECONNECT + '<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">',
-        "<style>"
+        "<!--FONTS--><style>"
         "*{box-sizing:border-box;margin:0;padding:0}"
         'body{width:2000px;background:#ECEAE4;color:#1C1D20;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;padding:44px 44px 56px}'
         "h1{font-weight:900;font-size:40px;line-height:1.2}p.sub{margin-top:10px;font-weight:400;font-size:21px;line-height:1.5;color:#52555C}"
@@ -1707,10 +1806,13 @@ def build_sheet(samples_dir, out_path, title_override=None):
         parts.append("</div></section>")
     parts.append("</body></html>")
 
-    out_path.write_text("\n".join(parts), encoding="utf-8")
+    page = "\n".join(parts)
+    link, css, rep = build_fonts(["@fonts family=Noto+Sans+TC:wght@400;700;900"], used_text(page), fonts_mode)
+    fonts_ok = report_fonts(rep, "對照頁：") and fonts_ok
+    out_path.write_text(page.replace("<!--FONTS-->", f"{link}<style>{css}</style>", 1), encoding="utf-8")
     if wrapped_count:
         print(f"已替 {wrapped_count} 張片段樣張自動套殼產生預覽：{samples_dir / '.preview'}")
-    return out_path
+    return fonts_ok
 
 
 # ----------------------------------------------------------------------------- main
@@ -1721,6 +1823,8 @@ def main():
     ap.add_argument("--title", help="optional title override for --sheet")
     ap.add_argument("--out", help="output HTML path")
     ap.add_argument("--force", action="store_true", help="assemble even if lint reports errors")
+    ap.add_argument("--only", metavar="PAGES", help="assemble sample pages only: page numbers in the finished deck, or slide ids / file stems (1,2 or cover,02-auto)")
+    ap.add_argument("--fonts", choices=("embed", "link"), default="embed", help="embed: subset and embed (default); link: Google Fonts link, needs the network")
     ap.add_argument("--write-upgrade-list", action="store_true", help="write/refresh IMAGE_UPGRADE.md scaffold for data-slot elements")
     a = ap.parse_args()
 
@@ -1728,11 +1832,11 @@ def main():
         sdir = Path(a.sheet).resolve()
         out = Path(a.out) if a.out else sdir / "sheet.html"
         try:
-            build_sheet(sdir, out, a.title)
+            fonts_ok = build_sheet(sdir, out, a.title, a.fonts)
         except StoryboardError as e:
             sys.exit(f"[ERROR] {e}")
         print(f"已輸出樣張對照頁：{out}")
-        return
+        sys.exit(0 if fonts_ok else 1)
 
     if not a.target:
         ap.print_help()
@@ -1740,23 +1844,28 @@ def main():
 
     try:
         data = load(a.target)
+        records = expand(data) if a.only else []
+        only = parse_only(a.only, records) if a.only else None
     except StoryboardError as e:
         sys.exit(f"[ERROR] {e}")
 
     base = Path(a.target).resolve().parent
-    errors, warnings, infos = lint(data, base_dir=base)
+    picked = [records[i - 1]["src"] for i in sorted(only) if records[i - 1]["src"]] if only else None
+    errors, warnings, infos = lint(data, base_dir=base, only=picked)
     for line in errors + warnings + infos:
         print(line)
     if errors and not a.force:
         sys.exit("\nlint 有錯誤，未組裝。修正 storyboard 後重試（或加 --force 強制組裝）。")
 
-    out = Path(a.out) if a.out else base / "deck.html"
+    out = Path(a.out) if a.out else base / ("deck-samples.html" if only else "deck.html")
     try:
-        html_out, stats = assemble_deck(data, base)
+        html_out, stats = assemble_deck(data, base, only, a.fonts)
     except StoryboardError as e:
         sys.exit(f"[ERROR] {e}")
 
     out.write_text(html_out, encoding="utf-8")
+    if only:
+        print(f"\n只組樣張：第 {'、'.join(map(str, sorted(only)))} 頁（全份 {len(records)} 頁）。章節數、必現詞、頁數與時間要等全份組裝才檢查。")
     print(f"\n已組裝：{out}（共 {stats['total']} 頁：自由畫布 {stats['free']} 頁、商務／自動元件 {stats['component']} 頁）")
     pt_str = ", ".join(stats["presenter_tools"]) if stats["presenter_tools"] else "無"
     used_str = ", ".join(stats["modules"]) if stats["modules"] else "無（純輕底盤）"
@@ -1764,6 +1873,15 @@ def main():
     saved_kb = stats["saved_bytes"] / 1024
     print(f"講者工具（Layer 1）：[{pt_str}]")
     print(f"內容模組（Layer 2）：已注入 [{used_str}]｜略過 [{skip_str}]（省下 {saved_kb:.1f} KB）")
+    fonts_ok = report_fonts(stats["fonts"])
+    if stats["local_count"]:
+        print(f"樣式裡的本機檔案：{stats['local_count']} 個已內嵌（{stats['local_kb']:.0f} KB）")
+    for where, ref in stats["local_missing"]:
+        print(f"[WARN]  {where}: 找不到 url({ref})，畫面上會缺圖。")
+    outside = [u for u in stats["external"] if "fonts.g" not in u]
+    if outside:
+        print(f"[WARN]  還有 {len(outside)} 個東西要連網才看得到：{'、'.join(outside[:5])}")
+    print(f"檔案大小：{len(html_out.encode('utf-8')) / 1048576:.2f} MB")
     if stats["media"]:
         ok_m = sum(1 for x in stats["media"] if x["exists"])
         print(f"外連影音：共 {len(stats['media'])} 筆（{ok_m} 筆本機檔案存在，保持相對路徑未轉 Base64）")
@@ -1787,6 +1905,8 @@ def main():
                 lines.append(f"| `{x['slot']}{suffix}.png`（或 `{x['slot']}.png`） | {x['mode'] or '—'} | {status} | （請依該頁內容與風格憲法補齊構圖留白、色碼與無字提示詞） |")
             up_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
             print(f"已產出升級清單草稿：{up_path}")
+    if not fonts_ok:
+        sys.exit("\n檔案已寫出，但有字型沒包進去，別台機器會看到別的字。照上面的說明處理後重新組裝。")
 
 
 if __name__ == "__main__":

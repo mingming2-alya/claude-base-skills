@@ -325,6 +325,22 @@ mark.em {
   pointer-events: none;
 }
 
+/* One camera, two pages (data-transition="camera"): the scene layer that travels between pages */
+:where(.slide.canvas > [data-camera]) {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+/* No will-change here: the animation promotes the layer by itself, and promoting this very large layer
+   early doubled the pause at the start of the move (about 115ms instead of 60ms when measured). */
+
+/* Small idle loops of a character or scene ([data-idle]): only the page on stage moves */
+.slide:not(.active) [data-idle],
+.slide:not(.active) [data-idle] *,
+.slide:not(.active) [data-idle]::before,
+.slide:not(.active) [data-idle]::after { animation-play-state: paused !important; }
+
 /* ---------------------------------------------------------------- overlays, visual guidance & data-step */
 #morph-layer {
   position: absolute;
@@ -772,6 +788,11 @@ body.low-power *::before,
 body.low-power *::after {
   animation-play-state: paused !important;
   transition: none !important;
+}
+/* Idle loops go back to the drawn pose instead of freezing mid-blink */
+html.still [data-idle], html.still [data-idle] *, html.still [data-idle]::before, html.still [data-idle]::after,
+body.low-power [data-idle], body.low-power [data-idle] *, body.low-power [data-idle]::before, body.low-power [data-idle]::after {
+  animation: none !important;
 }
 html.still [data-ripple],
 body.low-power [data-ripple],

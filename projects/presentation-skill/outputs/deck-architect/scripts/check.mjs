@@ -1625,28 +1625,192 @@ async function runMotionAudit(driver, filePath, outDir = null) {
     results.push(`v4.5 說服力互動模組（${v45Parts.join('、')}）：通過`);
   }
 
-  // 14. Reading-window stillness check (Takeaway #2: no infinite pulsing/bouncing distractions on content slides)
-  const infHits = await driver.evaluate(() => {
-    const bad = [];
-    window.__deck.slides.forEach((sl, idx) => {
-      if (sl.dataset.appendix === '1') return;
-      const els = sl.querySelectorAll('*');
-      for (const el of els) {
-        if (el.closest('[data-marquee], .cr-typing.is-on, .tw-cursor, .fx-canvas, .ap-live-dot')) continue;
-        const st = getComputedStyle(el);
-        if (st.animationName && st.animationName !== 'none' && st.animationIterationCount === 'infinite') {
-          bad.push(`第 ${idx + 1} 頁 <${el.tagName.toLowerCase()}> (${st.animationName})`);
-          break;
-        }
+  // 14. Reading-window stillness check: nothing loops forever, except small idle loops of a character
+  // or scene marked [data-idle]. The mark is not a free pass: every marked loop is measured below.
+  const LOOP = { groups: 2, minCycle: 2000, shift: 48, scale: 0.06, turn: 4, fadeArea: 0.2 };
+  const loopBad = [], loopOk = [], loopWarn = [];
+  for (let i = 0; i < count; i++) {
+    if (await driver.evaluate(n => window.__deck.slides[n].dataset.appendix === '1', i)) continue;
+    await driver.evaluate(n => window.__deck.go(n, true), i);
+    await driver.wait(60);
+    const r = await driver.evaluate((L) => {
+      const sl = window.__deck.slides[window.__deck.index];
+      const sr = sl.getBoundingClientRect(), k = sr.width / 1920;
+      const SKIP = '[data-marquee], .cr-typing.is-on, .tw-cursor, .fx-canvas, .ap-live-dot';
+      const onStage = b => b.width > 0 && b.height > 0 && b.right > sr.left && b.left < sr.right && b.bottom > sr.top && b.top < sr.bottom;
+      const poseOf = el => {
+        // Total transform of this element: the individual translate / rotate / scale properties and `transform`.
+        const cs = getComputedStyle(el), px = v => parseFloat(v) || 0;
+        const m = new DOMMatrix(cs.transform === 'none' ? undefined : cs.transform);
+        const sc = cs.scale && cs.scale !== 'none' ? cs.scale.split(' ').map(Number) : [1];
+        const tr = cs.translate && cs.translate !== 'none' ? cs.translate.split(' ') : ['0', '0'];
+        const len = (v, ref) => (/%$/.test(v || '') ? px(v) / 100 * ref : px(v));
+        return {
+          x: m.m41 + len(tr[0], el.offsetWidth || 0), y: m.m42 + len(tr[1], el.offsetHeight || 0),
+          sx: Math.hypot(m.a, m.b) * sc[0], sy: Math.hypot(m.c, m.d) * (sc[1] ?? sc[0]),
+          r: Math.atan2(m.b, m.a) * 180 / Math.PI + (cs.rotate && cs.rotate !== 'none' ? px(cs.rotate) : 0),
+          o: px(cs.opacity),
+        };
+      };
+      const bad = [], groups = new Map(), counted = new Set();
+      for (const an of sl.getAnimations({ subtree: true })) {
+        const t = an.effect && an.effect.getTiming ? an.effect.getTiming() : null;
+        if (!t || t.iterations !== Infinity) continue;
+        const el = an.effect.target;
+        if (!el || el.closest(SKIP)) continue;
+        const name = `<${el.tagName.toLowerCase()}${typeof el.className === 'string' && el.className ? '.' + el.className.trim().split(/\s+/)[0] : ''}>（${an.animationName || '程式動畫'}）`;
+        const mark = el.closest('[data-idle]');
+        if (!mark) { if (!counted.has(name)) { counted.add(name); bad.push(`${name} 一直在動，沒有標 data-idle`); } continue; }
+        if (an.effect.pseudoElement) { bad.push(`${name} 的 data-idle 掛在偽元素上，量不到幅度；改掛在真的元素上`); continue; }
+        // Two loops with one job (six fish, eight bubbles) share a group: data-idle="fish", or the same first class.
+        const g = mark.dataset.idle || (typeof mark.className === 'string' && mark.className.trim().split(/\s+/)[0]) || mark.tagName;
+        const box = el.getBoundingClientRect();
+        if (!onStage(box)) continue;
+        const why = [];
+        if ((el.textContent || '').trim()) why.push('帶著文字一起動');
+        const dur = Number(t.duration) || 0;
+        const cycle = dur * (/^alternate/.test(t.direction) ? 2 : 1);
+        if (cycle < L.minCycle) why.push(`一輪 ${(cycle / 1000).toFixed(1)} 秒，太快（至少 ${L.minCycle / 1000} 秒）`);
+        const state = an.playState, at = an.currentTime;
+        an.pause();
+        const pts = [];
+        for (let q = 0; q <= 40; q++) { an.currentTime = (Number(t.delay) || 0) + dur * (q / 40) * 0.9999; pts.push(poseOf(el)); }
+        an.currentTime = at;
+        if (state === 'running') an.play();
+        const span = key => Math.max(...pts.map(p => p[key])) - Math.min(...pts.map(p => p[key]));
+        const seen = pts.filter(p => p.o > 0.02);
+        const spanSeen = key => (seen.length ? Math.max(...seen.map(p => p[key])) - Math.min(...seen.map(p => p[key])) : 0);
+        const move = Math.hypot(spanSeen('x'), spanSeen('y'));
+        const grow = Math.max(spanSeen('sx'), spanSeen('sy')), turn = spanSeen('r');
+        if (move > L.shift + 0.5) why.push(`位移 ${move.toFixed(0)}px（上限 ${L.shift}px）`);
+        // Eyelids and other tiny parts may squash completely; size only matters on parts you would notice.
+        const big = box.width * box.height > sr.width * sr.height * 0.004;
+        if (big && grow > L.scale + 0.002) why.push(`縮放 ${(grow * 100).toFixed(0)}%（上限 ${L.scale * 100}%）`);
+        if (big && turn > L.turn + 0.1) why.push(`轉 ${turn.toFixed(1)}°（上限 ${L.turn}°）`);
+        if (span('o') > 0.3 && box.width * box.height > sr.width * sr.height * L.fadeArea) why.push('大面積一明一暗');
+        if (why.length) { const line = `${name} ${why.join('、')}`; if (!counted.has(line)) { counted.add(line); bad.push(line); } }
+        groups.set(g, (groups.get(g) || 0) + 1);
       }
-    });
-    return bad;
-  });
-  if (infHits.length) {
-    failures.push(`閱讀期靜止檢核未過（偵測到永動干擾動畫，違背「畫完就安靜」原則）：${infHits.join('、')}`);
-  } else {
-    results.push('閱讀期靜止檢核（反永動干擾／畫完就安靜）：通過');
+      if (groups.size > L.groups) bad.push(`同時有 ${groups.size} 處在動（${[...groups.keys()].join('、')}），最多 ${L.groups} 處`);
+      return { bad, groups: [...groups.keys()], style: (window.DECK && window.DECK.style) || '' };
+    }, LOOP);
+    if (r.bad.length) loopBad.push(`第 ${i + 1} 頁 ${r.bad.slice(0, 4).join('；')}`);
+    else if (r.groups.length) loopOk.push(`第 ${i + 1} 頁 ${r.groups.join('、')}`);
+    if (r.groups.length && r.style.toLowerCase() !== 'illustration' && !loopWarn.length) {
+      loopWarn.push(`有角色小動作（data-idle），但 meta.style 是「${r.style || '未設定'}」。這是插畫風格的做法，其他風格演完就該停。`);
+    }
   }
+  warnings.push(...loopWarn);
+  if (loopBad.length) {
+    failures.push(`閱讀期靜止檢核未過：${loopBad.join('｜')}`);
+  } else {
+    results.push(`閱讀期靜止檢核：通過${loopOk.length ? `（角色小動作量過，都在範圍內：${loopOk.join('；')}）` : '（演完就停）'}`);
+  }
+
+  // 14b. One camera, two pages: the shared scene must line up, travel, land, fold back and leave nothing behind
+  const camPages = await driver.evaluate(() => window.__deck.slides
+    .map((s, i) => (s.dataset.transition === 'camera' && s.dataset.appendix !== '1' ? i : -1)).filter(i => i > 0));
+  const camOk = [];
+  for (const i of camPages) {
+    const page = `第 ${i} → ${i + 1} 頁`;
+    const HIDE = '.slide.canvas > :not([data-camera]):not([data-layer="bg"]) , [data-camera-keep] { visibility: hidden !important; } [data-idle], [data-idle] * { animation: none !important; } #nav, #tabs, #nav-side, #hint, #toast, #ctrl-bar, #deck-progress { visibility: hidden !important; }';
+    await driver.addTempStyle(HIDE, '__cam');
+    await driver.evaluate(n => window.__deck.go(n, true), i - 1);
+    await driver.wait(120);
+    const shotA = await driver.screenshot({ type: 'png' });
+    const info = await driver.evaluate(n => {
+      const D = window.__deck, a = D.slides[n - 1], b = D.slides[n];
+      const rig = b.querySelector('[data-camera]');
+      const mark = rig && [...b.querySelectorAll('[data-camera] [data-camera-anchor]')].find(e => a.querySelector(`[data-camera-anchor="${e.dataset.cameraAnchor}"]`));
+      if (!rig || !mark) return null;
+      const from = a.querySelector(`[data-camera-anchor="${mark.dataset.cameraAnchor}"]`);
+      const s = D.stageScale(), ra = from.getBoundingClientRect(), rb = mark.getBoundingClientRect();
+      return { dx: (ra.left - rb.left) / s, dy: (ra.top - rb.top) / s, sizeA: ra.width / s, sizeB: rb.width / s, inRig: Boolean(from.closest('[data-camera]')) };
+    }, i);
+    if (!info) {
+      await driver.removeTempStyle('__cam');
+      failures.push(`同一台鏡頭換頁 ${page}：兩頁沒有同名的 data-camera-anchor，或第 ${i + 1} 頁沒有 data-camera 圖層。會退回一般淡入`);
+      continue;
+    }
+    if (!info.inRig) warnings.push(`同一台鏡頭換頁 ${page}：第 ${i} 頁的底圖沒有標 data-camera，畫面比對時會把它當成文字層藏起來`);
+    if (info.sizeA > 4 && Math.abs(info.sizeA - info.sizeB) / info.sizeA > 0.02) failures.push(`同一台鏡頭換頁 ${page}：兩頁的場景大小不同（${info.sizeA.toFixed(0)}px 對 ${info.sizeB.toFixed(0)}px），接起來會跳一下`);
+    if (Math.hypot(info.dx, info.dy) < 40) failures.push(`同一台鏡頭換頁 ${page}：兩頁的場景幾乎在同一個位置，鏡頭沒有移動`);
+    // Same picture? Put the later page where the camera starts and compare it with the earlier page.
+    await driver.evaluate(({ n, dx, dy }) => {
+      window.__deck.go(n, true);
+      window.__deck.slides[n].querySelectorAll('[data-camera]').forEach(e => { if (!e.parentElement.closest('[data-camera]')) e.style.translate = `${dx}px ${dy}px`; });
+    }, { n: i, ...info });
+    await driver.wait(120);
+    const shotB = await driver.screenshot({ type: 'png' });
+    await driver.evaluate(n => window.__deck.slides[n].querySelectorAll('[data-camera]').forEach(e => { e.style.translate = ''; }), i);
+    await driver.removeTempStyle('__cam');
+    const diff = await driver.evaluate(async ([a, b]) => {
+      const px = async src => {
+        const im = new Image(); im.src = 'data:image/png;base64,' + src; await im.decode();
+        const c = document.createElement('canvas'); c.width = 480; c.height = 270;
+        const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, 480, 270);
+        return g.getImageData(0, 0, 480, 270).data;
+      };
+      const [p, q] = [await px(a), await px(b)];
+      let n = 0;
+      for (let k = 0; k < p.length; k += 4) if (Math.abs(p[k] - q[k]) + Math.abs(p[k + 1] - q[k + 1]) + Math.abs(p[k + 2] - q[k + 2]) > 60) n++;
+      return n / (p.length / 4) * 100;
+    }, [shotA.toString('base64'), shotB.toString('base64')]);
+    if (diff > 8) failures.push(`同一台鏡頭換頁 ${page}：起點的畫面有 ${diff.toFixed(0)}% 對不上，看起來會像換了一張圖。第 ${i + 1} 頁的 data-camera 圖層要包含第 ${i} 頁完整的底圖`);
+    else if (diff > 2) warnings.push(`同一台鏡頭換頁 ${page}：起點的畫面有 ${diff.toFixed(1)}% 對不上，看一下是不是少畫了東西`);
+
+    // Travel forward, fold back halfway, go through again, return.
+    const pos = () => driver.evaluate(n => {
+      const e = window.__deck.slides[n].querySelector('[data-camera]'), t = getComputedStyle(e).transform;
+      const m = t === 'none' ? new DOMMatrix() : new DOMMatrix(t);
+      return [m.m41, m.m42];
+    }, i);
+    const rest = await pos();
+    const off = p => Math.hypot(p[0] - rest[0], p[1] - rest[1]);
+    const full = Math.hypot(info.dx, info.dy);
+    await driver.evaluate(n => window.__deck.go(n, true), i - 1);
+    await driver.wait(60);
+    await driver.evaluate(n => { window.__camDur = 0; window.__deck.go(n, false, { step: 0 }); const a = window.__deck.slides[n].querySelector('[data-camera]').getAnimations().pop(); if (a) { const t = a.effect.getTiming(); window.__camDur = t.duration + t.delay; } }, i);
+    const dur = await driver.evaluate(() => window.__camDur);
+    const start = await pos();
+    // The easing covers most of the distance around 35-40% of the time; sample there.
+    await driver.wait(Math.round(dur * 0.36));
+    const mid = await pos();
+    const turn = await driver.evaluate(n => {
+      const e = window.__deck.slides[n].querySelector('[data-camera]');
+      const at = () => { const t = getComputedStyle(e).transform; const m = t === 'none' ? new DOMMatrix() : new DOMMatrix(t); return [m.m41, m.m42]; };
+      const before = at();
+      window.__deck.step(-1);
+      return { before, after: at() };
+    }, i);
+    const jump = Math.hypot(turn.before[0] - turn.after[0], turn.before[1] - turn.after[1]);
+    await driver.wait(dur * 1.4 + 700);
+    const clean = () => driver.evaluate(n => ({
+      idx: window.__deck.index,
+      anims: document.querySelectorAll('[data-camera]').length ? [...document.querySelectorAll('[data-camera]')].reduce((k, e) => k + e.getAnimations().filter(a => !a.animationName).length, 0) : 0,
+      leaving: document.querySelectorAll('.slide.leaving').length,
+      z: window.__deck.slides.filter(s => s.style.zIndex).length,
+      n,
+    }), i);
+    const back = await clean();
+    await driver.evaluate(n => window.__deck.go(n, false, { step: 0 }), i);
+    await driver.wait(dur * 1.1 + 700);
+    const landed = off(await pos());
+    const fwd = await clean();
+    await driver.evaluate(() => window.__deck.step(-1));
+    await driver.wait(dur * 1.1 + 900);
+    const ret = await clean();
+    const errs = [];
+    if (Math.abs(off(start) - full) > 2) errs.push(`起點差 ${Math.abs(off(start) - full).toFixed(0)}px`);
+    if (!(off(mid) > full * 0.02 && off(mid) < full * 0.98)) errs.push('中途沒有在移動');
+    if (jump > Math.max(24, full * 0.03)) errs.push(`按到一半往回，畫面跳了 ${jump.toFixed(0)}px`);
+    if (landed > 1) errs.push(`落地差 ${landed.toFixed(0)}px`);
+    if (back.idx !== i - 1 || fwd.idx !== i || ret.idx !== i - 1) errs.push('頁碼不對');
+    if ([back, fwd, ret].some(x => x.anims || x.leaving || x.z)) errs.push(`有殘留 ${JSON.stringify([back, fwd, ret])}`);
+    if (errs.length) failures.push(`同一台鏡頭換頁 ${page}：${errs.join('、')}`);
+    else camOk.push(`${page} 移動 ${full.toFixed(0)}px、起點畫面差 ${diff.toFixed(1)}%`);
+  }
+  if (camOk.length) results.push(`同一台鏡頭換頁（${camOk.join('；')}）：通過（去程、按到一半往回、再去、回程都正常，沒有殘留）`);
 
   // 15. Mobile 390px viewport sanity check (stage fit + #ctrl-bar horizontal fit without clipping)
   await driver.setViewport(390, 844);
@@ -1946,6 +2110,11 @@ async function runDeckOrSingleMode(driver, targetFile, opts) {
     for (const h of hits) deckIssues.push(`出現禁用說法「${h.word}」：${h.where}（含畫面外的隱藏區塊與備註）`);
     deckFacts.push(`禁用詞 ${cfg.forbidden.length} 項（${cfg.forbiddenFrom}）：全文命中 ${hits.length} 項`);
   }
+  const deckMeta = await driver.evaluate(() => ({ lost: (window.DECK && window.DECK.fontsMissing) || [], pages: (window.DECK && window.DECK.samplePages) || null,
+    webfont: Boolean(document.querySelector('link[href*="fonts.googleapis.com/css"]')) }));
+  if (deckMeta.lost.length) deckIssues.push(`字型沒有包進檔案：${deckMeta.lost.join('、')}。別台機器會看到別的字，照 assemble.py 的說明處理後重新組裝`);
+  else if (deckMeta.webfont) deckFacts.push('字型用外連：沒有網路時會換成別的字');
+  if (deckMeta.pages) deckFacts.push(`這是樣張，只有第 ${deckMeta.pages.join('、')} 頁`);
   deckFacts.push(`正文最小字級下限 ${cfg.minFont || 18}px（${cfg.minFontFrom || '預設'}）`);
 
   const liveliness = await driver.evaluate(() => {

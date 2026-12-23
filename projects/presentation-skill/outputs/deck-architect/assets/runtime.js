@@ -8,6 +8,7 @@
  *      (data-step / data-step-hide / data-step-only / data-step-from, deferred inner primitives,
  *       backward navigation lands on previous slide's final step, ?still=1 & print expand to final state)
  *  - 60fps compositor-only 6 narrative transitions + cross-slide Magic Move (data-morph)
+ *  - `camera` transition: two pages share one scene and the camera travels from one to the other (data-camera)
  *  - Lifecycle event bus (#stage): deck:slideenter, deck:slideleave, deck:stepchange, deck:still, deck:lowpower
  *    (consumed by on-demand modules: ambient-fx, media, flow-carousel, coverflow)
  */
@@ -1142,6 +1143,52 @@
     return anims;
   }
 
+  // ---------------------------------------------------------------- one camera, two pages (data-transition="camera")
+  // The later page paints the earlier page's scene again inside its own [data-camera] layer, at the place it
+  // would have after the camera has moved on. Both pages mark the same spot of that scene with
+  // [data-camera-anchor="key"]; the distance between the two marks IS the camera move, so there is no
+  // number to keep in sync. Resting positions live in the page's own CSS: still, print and instant jumps
+  // need nothing from here.
+  let camFlight = null;   // { rig: slide that owns the moving layers, other: the page it came from, dx, dy }
+
+  function shiftOf(el) {
+    const t = getComputedStyle(el).transform;
+    if (!t || t === 'none') return { x: 0, y: 0 };
+    const m = new DOMMatrix(t);
+    return { x: m.m41, y: m.m42 };
+  }
+
+  // Where the view currently is, measured in the page's own coordinates (0,0 = at rest).
+  // Read BEFORE cleanupFlight cancels the animations, so an interrupted move folds back from where it is.
+  function cameraView(sl) {
+    if (!camFlight || !sl) return { x: 0, y: 0 };
+    const rig = camFlight.rig.querySelector('[data-camera]');
+    if (!rig || (sl !== camFlight.rig && sl !== camFlight.other)) return { x: 0, y: 0 };
+    const now = shiftOf(rig);
+    const x = now.x - camFlight.restX, y = now.y - camFlight.restY;
+    return sl === camFlight.rig ? { x, y } : { x: x - camFlight.dx, y: y - camFlight.dy };
+  }
+
+  // Distance between the shared marks of the earlier and the later page, in stage px. Call at rest only.
+  function cameraMove(earlier, later) {
+    if (!earlier || !later || !later.querySelector('[data-camera]')) return null;
+    const s = stageScale();
+    for (const b of later.querySelectorAll('[data-camera] [data-camera-anchor]')) {
+      const a = [...earlier.querySelectorAll('[data-camera-anchor]')].find(e => e.dataset.cameraAnchor === b.dataset.cameraAnchor);
+      if (!a) continue;
+      const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+      const sa = earlier.getBoundingClientRect(), sb = later.getBoundingClientRect();
+      return { dx: ((ra.left - sa.left) - (rb.left - sb.left)) / s, dy: ((ra.top - sa.top) - (rb.top - sb.top)) / s };
+    }
+    return null;
+  }
+
+  // Everything on a page that is not part of the moving scene: it steps aside while the camera travels.
+  function cameraForeground(sl) {
+    return [...sl.children].filter(el => !/^(STYLE|SCRIPT)$/.test(el.tagName)
+      && !el.matches('[data-camera], [data-camera-keep], [data-layer="bg"], .back') && !el.querySelector('[data-camera]'));
+  }
+
   // ---------------------------------------------------------------- flight cleanup (zero lockout, zero WAAPI fill:forwards leak!)
   function cancelElementAnims(el) {
     if (!el || typeof el.getAnimations !== 'function') return;
@@ -1151,6 +1198,7 @@
   }
 
   function cleanupFlight(keepPrev, keepNext) {
+    camFlight = null;
     for (const a of activeAnims) { try { a.cancel(); } catch (_) {} }
     activeAnims.clear();
     for (const a of persistedAnims) { try { a.cancel(); } catch (_) {} }
@@ -1240,6 +1288,7 @@
     next.style.transform = '';
     next.style.clipPath = '';
 
+    const camStart = cameraView(prev);   // read before cleanupFlight() below resets a move in progress
     const morphPairs = (!skipTransition && next.dataset.kind !== 'shock') ? collectMorphPairs(prev, next) : [];
 
     cleanupFlight(skipTransition ? null : prev, next);
@@ -1262,6 +1311,7 @@
     if (skipTransition) {
       stage.classList.add('no-trans');
       if (prev && prev !== next) prev.classList.remove('active', 'leaving');
+      next.classList.remove('leaving');
       next.classList.add('active');
       next.style.opacity = '';
       next.style.transform = '';
@@ -1273,7 +1323,13 @@
       stage.offsetWidth;
       requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.remove('no-trans')));
     } else {
-      const kind = resolveTransition(prev, next, dir, morphPairs);
+      let kind = resolveTransition(prev, next, dir, morphPairs);
+      const camRig = dir > 0 ? next : prev;
+      const cam = kind === 'camera' ? cameraMove(dir > 0 ? prev : next, camRig) : null;
+      if (kind === 'camera' && !cam) {
+        console.warn('[deck] camera transition: pages ' + (prevIdx + 1) + ' and ' + (n + 1) + ' share no [data-camera-anchor]; using a plain cross-fade.');
+        kind = 'cross';
+      }
       const cfg = slideMotion(next);
       const morphedIds = new Set(morphPairs.map(p => p.id));
 
@@ -1297,6 +1353,7 @@
           cancelAnim(cIn);
           prev.classList.remove('leaving', 'active');
           clearGuidanceState(prev);
+          next.classList.remove('leaving');
           next.classList.add('active');
           later(() => {
             if (token !== navToken) return;
@@ -1318,13 +1375,54 @@
       } else {
         prev.classList.remove('active');
         prev.classList.add('leaving', 'in-flight');
+        next.classList.remove('leaving');   // folding back: this page may have been on its way out
         next.classList.add('active', 'in-flight');
 
         const waits = [];
         const forwardsAnims = [];
         let contentDelay = 160;
 
-        if (kind === 'iris') {
+        if (kind === 'camera') {
+          const rigs = [...camRig.querySelectorAll('[data-camera]')].filter(el => !el.parentElement.closest('[data-camera]'));
+          const at = (x, y) => 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
+          const from = dir > 0 ? { x: camStart.x + cam.dx, y: camStart.y + cam.dy } : camStart;
+          const to = dir > 0 ? { x: 0, y: 0 } : { x: cam.dx, y: cam.dy };
+          const full = Math.hypot(cam.dx, cam.dy) || 1;
+          const left = Math.hypot(to.x - from.x, to.y - from.y) / full;
+          const base = parseFloat(camRig.dataset.cameraMs) || parseFloat(getComputedStyle(camRig).getPropertyValue('--camera-ms')) || 1800;
+          const dur = Math.round(base * Math.min(1.35, Math.max(0.4, left)));
+          const hold = left > 0.98 && left < 1.02 ? 120 : 0;   // a fresh start waits for the old page's words to clear
+          const rest = rigs.length ? shiftOf(rigs[0]) : { x: 0, y: 0 };
+          camFlight = { rig: camRig, other: dir > 0 ? prev : next, dx: cam.dx, dy: cam.dy, restX: rest.x, restY: rest.y };
+          for (const el of rigs) {
+            const a = trackAnim(el.animate(
+              [{ transform: at(from.x, from.y) }, { transform: at(to.x, to.y) }],
+              { duration: dur, delay: hold, easing: 'cubic-bezier(0.6, 0.02, 0.25, 1)', fill: 'both', composite: 'add' }
+            ), true);
+            forwardsAnims.push(a);
+            waits.push(a.finished);
+          }
+          if (dir > 0) {
+            // The scene underneath is identical, so this fade only clears the old page's words.
+            if (hold) trackAnim(next.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' }));
+            contentDelay = Math.round(hold + dur * 0.8);
+            for (const el of cameraForeground(next)) {
+              trackAnim(el.animate([{ opacity: 0, offset: 0 }], { duration: 420, delay: contentDelay, easing: 'ease-out', fill: 'backwards' }));
+            }
+          } else {
+            prev.style.zIndex = '5';
+            next.style.zIndex = '4';
+            for (const el of cameraForeground(prev)) {
+              forwardsAnims.push(trackAnim(el.animate([{ opacity: getComputedStyle(el).opacity }, { opacity: 0 }], { duration: 220, easing: 'ease-out', fill: 'forwards' }), true));
+            }
+            // Landed on the shared view: lift the old page off so the words underneath come back.
+            const lift = trackAnim(prev.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, delay: hold + dur, easing: 'ease-out', fill: 'forwards' }), true);
+            forwardsAnims.push(lift);
+            waits.push(lift.finished);
+            contentDelay = hold + dur;
+          }
+          if (morphPairs.length) waits.push(...launchMorphClones(morphPairs, dur));
+        } else if (kind === 'iris') {
           const origin = (dir > 0 ? next.dataset.irisOrigin : prev.dataset.irisOrigin) || '48% 72%';
           if (dir > 0) {
             const aIn = trackAnim(next.animate(
@@ -1445,6 +1543,7 @@
 
         Promise.all(waits).then(() => {
           if (token !== navToken) return;
+          camFlight = null;
           morphLayer.innerHTML = '';
           for (const { fromEl, toEl } of morphPairs) {
             fromEl.style.visibility = '';
@@ -1476,6 +1575,7 @@
       instant: skipTransition,
       initial: animateInitial,
       enterDelay,
+      camera: camFlight ? { dx: camFlight.dx, dy: camFlight.dy } : null,
       restAtFinal,
       still: isStill(),
       reducedMotion: isReducedMotion(),

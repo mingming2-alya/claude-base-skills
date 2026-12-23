@@ -1,9 +1,9 @@
 ---
 name: deck-architect
-description: 兩大主柱驅動的簡報架構與互動舞台技能（v5.5.0），成品是投影片或往下捲的網頁：【主柱 1｜架構與內容】偵察子代理分批隔離附件（防雷零腦補＋選用色稿雙軌取色）、零重讀收碎片，依頁面角色與抽象海拔破框架構，契約子代理產出 slide_plan、ASCII 線框與條件式互動契約；【主柱 2｜排版與呈現】關鍵實作頁活體比稿與自明單層活範本，依視距階梯與閱讀拍序，100% 派乾淨 Builder 與單輪 Critic 交付從容慢板互動 HTML 與 PDF。凡規劃、製作或改寫任何簡報、投影片、PPT、deck、提案、報告、演講、發表會、年度成果、週報、教學課程、作品集或產品介紹網頁皆適用。Use for any presentation, slides, pitch deck or talk.
+description: 兩大主柱驅動的簡報架構與互動舞台技能（v5.6.0），成品是投影片或往下捲的網頁：【主柱 1｜架構與內容】偵察子代理分批隔離附件（防雷零腦補＋選用色稿雙軌取色）、零重讀收碎片，依頁面角色與抽象海拔破框架構，契約子代理產出 slide_plan、ASCII 線框與條件式互動契約；【主柱 2｜排版與呈現】關鍵實作頁活體比稿與自明單層活範本，依視距階梯與閱讀拍序，100% 派乾淨 Builder 與單輪 Critic 交付從容慢板互動 HTML 與 PDF。凡規劃、製作或改寫任何簡報、投影片、PPT、deck、提案、報告、演講、發表會、年度成果、週報、教學課程、作品集或產品介紹網頁皆適用。Use for any presentation, slides, pitch deck or talk.
 ---
 
-# Deck Architect v5.5.0：兩大主柱 × 透明五關 × 全程零膨脹子代理舞台
+# Deck Architect v5.6.0：兩大主柱 × 透明五關 × 全程零膨脹子代理舞台
 
 ## 兩大核心主柱與職責邊界
 
@@ -36,7 +36,7 @@ Round 0（偵察子代理 100% 分批隔離讀附件＋零腦補防雷 → 亮 5
 
 > **快速模式（例行週會／趕時間）**：Round 0 硬限制照問（有附件同樣派偵察子代理隔離）→ 合併為單輪精簡架構與逐頁清單確認（Gate 1b）→ **跳過 Gate 2a/2b 的風格比稿與 Critic**，直接派乾淨 Builder 子代理套用推薦風格；**配色仍用真的第一張內容頁換三組給使用者選**（每期都做的報告沿用上一期，不用再問），再產出 `deck.html` 送 Gate 3。
 >
-> **小份合併**：內容頁 3 張以內，或只做一份捲動網頁時，1a 和 1b 放同一張表單，2a 和 2b 合成一次看。同意仍然要拿到，只是少填幾次表單。
+> **小份合併**：內容頁 3 張以內，或只做一份捲動網頁時，1a 和 1b 放同一張表單，2a 和 2b 合成一次看。同意仍然要拿到，只是少填幾次表單。1a、1b 合併時先用白話逐頁清單加一張草圖問，選完才派起草子代理（`references/grill.md` 第一節第 5 條）。
 >
 > **成品是往下捲的網頁時**：五關照走，讀 `references/scroll-page.md`。不寫 `storyboard.yaml`、不跑 `assemble.py` 與 `check.mjs`；從 `templates/scroll-page.html` 起手，用 `scripts/scroll_check.mjs` 檢查。
 
@@ -98,7 +98,7 @@ decks/<name>/
 3. **⛔ Gate 2a 表單拍板**：展示活體樣張（遠端一律直開各目標 `deck.html`，禁巢狀 `<iframe>`），每套附 **「內容結合亮點」與「跨風格混搭建議」**，請使用者選擇單一風格或混搭、明暗極性與 3 組驗證過的 OKLCH 配色（`oklch.py --palette`；若有色稿雙軌採樣則優先對齊）。**配色一律用真的頁面換色截圖給使用者看**（投影片用比稿那一頁，捲動網頁用第一個畫面），不要只給色塊或文字；選完它就是成品的一頁。
 
 ### Gate 2b｜合成 `deck.css` 與定版活範本「沒走鐘」確認　⛔ 關卡 2b
-1. **無論單選或混搭**，派乾淨 Builder 子代理建立最終 `deck.css`、更新 `storyboard.yaml` 呈現設定（同章 >2 頁若採頁內自訂定位條可設 `chapters[].tabs: false`），合成 **定版活範本（`1–2` 張實作頁：`signature` 核心頁 ＋ 另一種異質構圖頁）**，過 `check.mjs --jpg --motion` ＋ 單輪 Critic。
+1. **無論單選或混搭**，派乾淨 Builder 子代理建立最終 `deck.css`、更新 `storyboard.yaml` 呈現設定（同章 >2 頁若採頁內自訂定位條可設 `chapters[].tabs: false`），合成 **定版活範本（`1–2` 張實作頁：`signature` 核心頁 ＋ 另一種異質構圖頁）**，用 `assemble.py --only <頁碼>` 只組這幾頁（見 `references/samples.md`），過 `check.mjs --jpg --motion` ＋ 單輪 Critic。
 2. **⛔ Gate 2b 表單確認（必花 1 輪，防混搭、自明編碼、海拔、視距或拍序走鐘）**：確認空間異質、自明三律、單層留白、圖文同格切齊與從容慢板閱讀拍序沒走鐘後，活範本留駐 `slides/` 作為全場標竿。
 
 ### Gate 3｜100% 子代理精雕 ＋ 單輪有界 Critic → 極致 HTML 與 PDF 收尾　⛔ 關卡 3
@@ -111,6 +111,7 @@ decks/<name>/
    python3 <skill>/scripts/assemble.py decks/<name>/storyboard.yaml --write-upgrade-list
    node <skill>/scripts/check.mjs decks/<name>/deck.html --jpg --motion --pdf
    ```
+   - `assemble.py` 會把**字型（只留用到的字）和本機的圖**包進 `deck.html`，需要 `pip install fonttools brotli`。字型先找 npm 的 `@fontsource`，再找 Google Fonts；**抓不到會印 `[ERROR]` 並以失敗結束，不會默默換字**，先處理再交付。
    - `check.mjs` 嚴守**物理與工程真壞掉**邊界（像素 WCAG、溢出、`<18px`、JS 錯誤、`#stage > .slide` 非 `absolute`、禁 `<g data-draw>`、全場 `data-step` 實測與 `check/filmstrip-sXX.jpg` 分鏡條）。必須 0 錯誤通過。另有四項全冊客觀檢查：`--pdf` 核對 PDF 頁數等於投影片頁數；同資料夾 `storyboard.yaml` 的 `constraints.forbidden` 全文掃描（含抽屜、隱藏步驟、講者備註、無障礙標籤）；文字互相重疊；`meta.min_font` 可調正文字級下限（預設 `18`，遠距投影設 `24`）。
 3. **單輪有界只讀 Critic**：派 **1 位乾淨只讀 Critic 子代理**檢視 `check/slide-*.jpg` ＋ `check/filmstrip-sXX.jpg` ＋ `slide_plan` ＋ `lint.py` 軟提醒（重點把關自明三律、視距階梯大舞台佔比、`0-step` 閱讀拍序與單一導航控鍵；每關最多派 Builder 自修 1 輪即停）。
 4. **⛔ Gate 3 交付與乾淨收尾在 HTML**：

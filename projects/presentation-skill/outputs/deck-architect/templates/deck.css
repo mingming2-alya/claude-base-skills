@@ -5,6 +5,9 @@
  *   第一段換成選定風格的字體聲音（styles/<id>.md），第二段換成 oklch.py --palette 驗過的配色（styles/color-system.md）。
  * - 支援主焦點色（--accent）與可選第二語意主色（--accent-2，用於「機制×成果」或「正常×風險」正交維度分工）。
  * - 預設掛載「全風格統一從容慢板」敘事動效節奏（--stagger-base: 240; cubic-bezier(0.22, 1, 0.36, 1)）。
+ * - 字型照第一行的 @fonts 寫就好：assemble.py 會只留用到的字、包進檔案。自己有字型檔就放 fonts/，用 @font-face 指過去。
+ * - 本機的圖直接寫 url(assets/xxx.webp)，也會自動包進去；同一張用很多次只存一份。
+ * - 這裡的規則不會限定在單頁。零件的類別名加前綴（例如 .w-plant），不要跟頁面的類別撞名。
  * - 注意：.slide 必須維持底盤 shell.css 的 position: absolute，切勿在 deck.css 覆寫為 relative/static。
  */
 

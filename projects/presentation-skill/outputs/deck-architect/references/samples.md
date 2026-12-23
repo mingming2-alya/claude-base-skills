@@ -24,6 +24,14 @@
 ```bash
 node <skill>/scripts/check.mjs decks/<name>/samples/opt-a/deck.html --jpg --motion
 ```
+**只想先看幾頁時，用 `--only` 組樣張**，不用 `--force`，也不用等其他頁寫好：
+```bash
+python3 <skill>/scripts/assemble.py decks/<name>/storyboard.yaml --only 1,2     # 頁碼，或頁面的 id／檔名：--only 01-cover,02-auto
+node <skill>/scripts/check.mjs decks/<name>/deck-samples.html --jpg --motion
+```
+- 輸出是 `deck-samples.html`，不會蓋掉正式的 `deck.html`。頁碼照完成後的整份算（含自動插入的目錄頁）。
+- 這時只檢查選到的頁。章節數、必現詞、總頁數、時間要等整份組裝才檢查，所以**樣張通過不代表整份通過**。
+
 接著派 **1 位乾淨只讀 Critic 子代理**一次檢視 A/B/C 三張截圖（與 `filmstrip-s01.jpg` 分鏡條），確認零解釋贅字、零溢出、三套風格視覺個性截然不同（若有明顯瑕疵最多自修 1 輪）。
 
 ### 3. 三組配色：用真的頁面換色給使用者看
@@ -60,7 +68,7 @@ python3 <skill>/scripts/oklch.py --palette --bg '<底色>' --focus '<貼題>,<�
 2. **派乾淨 Builder 子代理合成定版活範本（`1–2` 張真實頁）**：
    - 若全場主頁僅 **1–2 頁**：直接完成主頁定版片段放入 `slides/`；
    - 若全場 **≥3 頁**：合成 **第 1 張（該關鍵招牌頁定版）＋ 第 2 張（`keynote` 補反極性封面或大扉頁；`briefing`/`pitch` 補另一種代表構圖頁）**放入 `slides/`；
-   - 組裝預覽並通過 `check.mjs --jpg --motion`（確認 0 錯誤、步進分鏡條正常）＋ **1 輪只讀 Critic 複核**。
+   - 用 `assemble.py --only <頁碼>` 組裝預覽並通過 `check.mjs --jpg --motion`（確認 0 錯誤、步進分鏡條正常）＋ **1 輪只讀 Critic 複核**。
 3. **⛔ Gate 2b 表單確認（「沒走鐘」簽核）**：
    - 展示定版活範本（靜態截圖、步進分鏡條與可點擊 `deck.html`），請使用者確認：**① 字重層次與留白呼吸、② 雙語意色與底紙面積比例、③ 按 `→` 試播的從容慢板動效節奏** 皆符合預期、完全沒走鐘。
    - 使用者點頭同意後，這 `1–2` 張 `slides/*.html` 即刻鎖定為 **Live Style Anchor（定版活範本）**，原封不動保留進正式簡報，並作為 Gate 3 所有分批 Builder 子代理的硬標竿。

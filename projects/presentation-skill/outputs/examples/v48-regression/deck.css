@@ -6,7 +6,7 @@
  * - 第三段是自由畫布的基礎排版：references/recipes/ 的配方假設這些 class 已存在
  *   （.slide.canvas、.hd、.title、.sub、.foot-note）。風格需要時可以覆寫，但不要刪掉，
  *   否則配方貼進來會變成標題縮在左上角、沒有邊距。
- * - 第一行的 @fonts 註解會被 assemble.py 讀成 Google Fonts 連結；離線時由底盤的系統字體頂替。
+ * - 第一行的 @fonts 註解寫要用的字型；由 assemble.py 裁切後包進檔案。
  */
 
 /* 1. 字體（換成選定風格的字體聲音） */

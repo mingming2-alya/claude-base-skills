@@ -1,0 +1,51 @@
+# 示範與回歸測試用，內容是虛構的示範題目
+meta:
+  title: 陽台種番茄
+  delivery: read
+  stage_mode: pitch
+  style: illustration
+  mode: light
+  nav_mode: divider-only
+  toc: none
+  min_font: 46
+  lang: zh-Hant
+structure:
+  start: 想在陽台種點東西，但沒試過
+  destination: 知道盆子要多深、要等多久
+  axis: time
+  direction: 種下 → 收成
+constraints:
+  must_include: [30 公分, 90 天]
+chapters:
+  - {id: soil, label: 土裡}
+  - {id: harvest, label: 收成}
+slides:
+  - type: cover
+    file: slides/01-cover.html
+    slide_plan:
+      job: resonance
+      reveal: 0-step
+      zones: ["1 左上：題目", "2 右側：盆子和番茄苗"]
+      visual_encoding: 番茄苗長在盆子上，下一頁鏡頭往下就看到同一個盆子的裡面
+      anchors: [陽台種番茄]
+  - chapter: soil
+    file: slides/02-soil.html
+    title: 土裡的樣子
+    layout: scene
+    signature: true
+    slide_plan:
+      job: mechanism
+      reveal: 0-step
+      zones: ["1 左上：標題", "2 左側：三十公分的尺", "3 右側：剖開的盆子"]
+      visual_encoding: 尺的長度就是土的深度，從土面量到盆底
+      anchors: [30 公分]
+  - chapter: harvest
+    file: slides/03-harvest.html
+    title: 收成
+    layout: scene
+    slide_plan:
+      job: magnitude
+      reveal: 0-step
+      zones: ["1 左側：90 天", "2 右側：一碗番茄"]
+      visual_encoding: 同一個陽台往右看，桌上那一碗就是結果
+      anchors: [90 天]

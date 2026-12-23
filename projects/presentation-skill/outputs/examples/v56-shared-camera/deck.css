@@ -1,0 +1,15 @@
+/* @fonts family=Chiron+GoRound+TC:wght@700;900 */
+/* 示範：字型與圖都寫一般的寫法，assemble.py 會自己裁切、內嵌 */
+:root {
+  --font-display: "Chiron GoRound TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --font-body: var(--font-display); --font-label: var(--font-display); --font-number: var(--font-display);
+  --enter-easing: cubic-bezier(0.22, 1, 0.36, 1); --stagger-base: 260; --morph-ms: 780;
+  --light-bg: #e3cda9; --light-fg: #1f3b35; --light-fg-2: #35544c; --light-accent: #a8321f; --light-accent-text: #a8321f;
+}
+.slide.canvas { padding: 0; font-family: var(--font-display); }
+/* 三頁共用的長景。零件名字加 w- 前綴，才不會跟頁面的類別撞名 */
+.w-world { position: absolute; width: 3840px; height: 2160px; background: url(assets/world.svg) 0 0 / 100% 100% no-repeat; }
+.w-plant { position: absolute; left: 960px; top: 100px; width: 760px; height: 800px; background: url("assets/plant.svg") 0 0 / 100% 100% no-repeat; transform-origin: 50% 100%; animation: w-sway 5.2s ease-in-out infinite; }
+@keyframes w-sway { 0%, 100% { transform: rotate(-1deg); } 50% { transform: rotate(1.2deg); } }
+.slide.canvas h1, .slide.canvas h2 { margin: 0; font-weight: 900; line-height: 1.1; color: var(--fg); }
+.slide.canvas p { margin: 0; font-weight: 900; line-height: 1.3; color: var(--fg-2); }
