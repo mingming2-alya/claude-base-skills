@@ -3121,3 +3121,6 @@
 - **檢查**：模板用手機三種撥法加桌機兩種滾輪走到底再滑回頂，0 錯誤；CPU 降速 4 倍中位數每格 16.7 毫秒；自動滑動途中按住會停、放開會接著滑；故意弄壞的版本檢查程式抓得到。投影片那條路用解壓出來的技能包重跑 `v48-regression`，0 錯誤。技能裡掃過產品名與產品專屬字眼，沒有。
 - **沒有做的**：iPhone 實機；捲動網頁走完整五關。
 - **同步的檔案**：`outputs/deck-architect/`（11 改、3 新）、`outputs/deck-architect.skill`、`outputs/examples/scroll-page-demo/`、`outputs/style-taxonomy/review/build_gaps.py`、`STATUS.md`、`LOG.md`、`CANDIDATES.md`。
+
+- **表單回覆（2026-12-23）**：三塊規則＝「可以，定案」；示範頁在她手機上＝「順，沒問題」；投影片版與短版＝「合成一件」。
+- **換對話**：做投影片是另一件工作，開新對話接手，步驟在 `STATUS.md` 最上面。
