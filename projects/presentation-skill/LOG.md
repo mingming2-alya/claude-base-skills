@@ -3156,3 +3156,6 @@
 - **檢查**：兩份回歸測試與上一份 5 頁投影片，用解壓出來的技能包跑，0 錯誤；5 頁靜止畫面與定案版不同像素 0.00%；鏡頭換頁在處理器降速 4 倍時中位數每格 16.7 毫秒；故意弄壞的輸入（動太快、字在動、沒標記、兩頁沒有共用的點、字型不存在、缺圖、備註有禁用詞、封面規格寫錯）都抓得到；不裝 Playwright 的備用瀏覽器也跑過。技能裡掃過產品名，沒有。
 - **沒有做的**：iPhone 實機；Google Fonts 這條路；獨立審查；頁面沒有派子代理（這次改的是技能，不是做簡報）。
 - **同步的檔案**：`outputs/deck-architect/`（16 改、1 新）、`outputs/deck-architect.skill`、`outputs/examples/v56-shared-camera/`（新）、`outputs/examples/v48-regression/`、`outputs/style-taxonomy/review/build_four.py`、`STATUS.md`、`LOG.md`、`CANDIDATES.md`。
+
+- **表單回覆（2026-12-23）**：四個缺口與「我先決定的」＝「可以，定案」；鏡頭換頁示範在她手機上＝「順，速度剛好」；下一件＝「補其他插畫畫風的示範」（沒有選推薦的「用工作上的真簡報試一次」）。
+- **換對話**：補畫風示範是另一件工作，開新對話接手，步驟在 `STATUS.md` 最上面。
